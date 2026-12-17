@@ -118,7 +118,7 @@
       display: inline-flex;
       align-items: center;
       border-radius: 9999px;
-      padding: 3px;
+      padding: 2px;
       background: var(--md-sys-color-surface-container);
       border: 1px solid var(--md-sys-color-outline-variant);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
@@ -134,18 +134,57 @@
       justify-content: center;
       transition: background-color 150ms ease, transform 150ms var(--motion-spring);
     }
+    .wk-header-pill-btn svg {
+      width: 17px !important;
+      height: 17px !important;
+      flex-shrink: 0;
+      display: block;
+    }
     @media (min-width: 640px) {
-      .wk-header-pill-btn { width: 40px; height: 40px; }
+      .wk-header-pill-btn { width: 38px; height: 38px; }
+      .wk-header-pill-btn svg { width: 18px !important; height: 18px !important; }
     }
     .wk-header-pill-btn:hover { background: var(--md-sys-color-surface-container-high); }
     .wk-header-pill-btn:active { transform: scale(0.92); }
     .wk-header-pill-divider {
       width: 1px;
-      height: 18px;
+      height: 16px;
       background: var(--md-sys-color-outline-variant);
       flex-shrink: 0;
-      margin: 0 1px;
+      margin: 0 2px;
     }
+    .wk-bell-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: #f59e0b;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+    .wk-bell-badge.hidden { display: none; }
+    .wk-reset-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .wk-reset-pill.hidden { display: none; }
     @keyframes wkSpinOnce {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
@@ -172,14 +211,14 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: calc(96px + var(--wk-inset-bottom));
+      height: calc(82px + var(--wk-inset-bottom));
       pointer-events: none;
       z-index: 28;
       background: linear-gradient(
         to bottom,
         rgba(15, 23, 42, 0) 0%,
-        rgba(15, 23, 42, 0.16) 52%,
-        rgba(10, 14, 24, 0.36) 100%
+        rgba(15, 23, 42, 0.14) 55%,
+        rgba(10, 14, 24, 0.32) 100%
       );
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -190,27 +229,27 @@
       background: linear-gradient(
         to bottom,
         rgba(4, 7, 13, 0) 0%,
-        rgba(4, 7, 13, 0.28) 52%,
-        rgba(4, 7, 13, 0.56) 100%
+        rgba(4, 7, 13, 0.24) 55%,
+        rgba(4, 7, 13, 0.50) 100%
       );
     }
     .wk-bottom-nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 2px;
       position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: calc(12px + var(--wk-inset-bottom));
-      height: 60px;
-      padding: 6px;
+      left: 16px;
+      right: 16px;
+      bottom: calc(10px + var(--wk-inset-bottom));
+      height: 52px;
+      padding: 4px 5px;
       border-radius: 9999px;
       background: rgba(10, 14, 24, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.10);
       backdrop-filter: blur(22px) saturate(1.4);
       -webkit-backdrop-filter: blur(22px) saturate(1.4);
-      box-shadow: 0 12px 32px -6px rgba(2, 6, 23, 0.42), 0 4px 12px rgba(2, 6, 23, 0.22);
+      box-shadow: 0 10px 28px -6px rgba(2, 6, 23, 0.42), 0 3px 10px rgba(2, 6, 23, 0.20);
       z-index: 30;
     }
     html.wk-dark .wk-bottom-nav {
@@ -218,49 +257,73 @@
       border-color: rgba(255, 255, 255, 0.10);
     }
     .wk-bottom-nav .wk-nav-item {
-      flex: 0 0 44px;
-      height: 48px;
+      flex: 1 1 0%;
+      min-width: 38px;
+      height: 42px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0;
-      padding: 0;
-      color: rgba(255, 255, 255, 0.68);
+      padding: 0 4px;
+      color: rgba(255, 255, 255, 0.64);
       background: transparent;
       border: none;
       cursor: pointer;
       overflow: hidden;
-      transition: flex-grow 320ms cubic-bezier(0.22, 1, 0.36, 1),
-                  flex-basis 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      transition: flex 300ms cubic-bezier(0.22, 1, 0.36, 1),
                   background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
                   color 180ms ease,
                   padding 260ms cubic-bezier(0.22, 1, 0.36, 1),
                   transform 160ms var(--motion-spring);
     }
-    .wk-bottom-nav .wk-nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .wk-bottom-nav .wk-nav-item svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .wk-bottom-nav .wk-nav-item.active svg {
+      width: 17px;
+      height: 17px;
+    }
     .wk-bottom-nav .wk-nav-label {
       display: none;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.1;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1;
       white-space: nowrap;
-      letter-spacing: -0.01em;
+      letter-spacing: 0;
     }
     .wk-bottom-nav .wk-nav-item.active {
-      flex: 1 1 auto;
-      min-width: 0;
-      padding: 0 12px;
+      flex: 0 0 auto;
+      padding: 0 13px;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
     }
-    .wk-bottom-nav .wk-nav-item.active .wk-nav-label { display: inline-block; }
-    .wk-bottom-nav .wk-nav-item:active { transform: scale(0.95); }
+    .wk-bottom-nav .wk-nav-item.active .wk-nav-label {
+      display: inline-flex;
+      align-items: center;
+    }
+    .wk-bottom-nav .wk-nav-item:not(.active):hover {
+      color: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .wk-bottom-nav .wk-nav-item:active { transform: scale(0.94); }
+    @keyframes wkNavActiveIn {
+      from { opacity: 0.72; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .scroll-area.fade-in ~ .wk-bottom-nav .wk-nav-item.active {
+      animation: wkNavActiveIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
     @media (max-width: 359px) {
-      .wk-bottom-nav { left: 10px; right: 10px; padding: 5px; gap: 2px; height: 58px; }
-      .wk-bottom-nav .wk-nav-item { flex: 0 0 38px; height: 46px; }
-      .wk-bottom-nav .wk-nav-item.active { padding: 0 9px; gap: 5px; }
+      .wk-bottom-nav { left: 10px; right: 10px; padding: 4px; gap: 1px; height: 50px; }
+      .wk-bottom-nav .wk-nav-item { min-width: 32px; height: 40px; padding: 0 2px; }
+      .wk-bottom-nav .wk-nav-item svg { width: 17px; height: 17px; }
+      .wk-bottom-nav .wk-nav-item.active { padding: 0 10px; gap: 5px; }
+      .wk-bottom-nav .wk-nav-item.active svg { width: 16px; height: 16px; }
       .wk-bottom-nav .wk-nav-label { font-size: 11px; }
     }
     @media (min-width: 768px) {
@@ -281,7 +344,7 @@
     .scroll-area {
       flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
       padding-top: 2px;
-      padding-bottom: calc(134px + var(--wk-inset-bottom));
+      padding-bottom: calc(114px + var(--wk-inset-bottom));
       touch-action: pan-y; scrollbar-width: none; -ms-overflow-style: none;
     }
     .wk-login-safe { padding-top: calc(16px + var(--wk-inset-top)); padding-bottom: calc(16px + var(--wk-inset-bottom)); }
@@ -399,7 +462,7 @@
     .wk-contact-pick-btn:active { transform: scale(0.96); }
     .fab-btn {
       position: fixed;
-      bottom: calc(86px + var(--wk-inset-bottom));
+      bottom: calc(74px + var(--wk-inset-bottom));
       right: 16px;
       z-index: 35;
       min-height: 48px;
@@ -411,7 +474,7 @@
     .nawak-float-btn {
       position: absolute;
       right: 16px;
-      bottom: calc(88px + var(--wk-inset-bottom));
+      bottom: calc(76px + var(--wk-inset-bottom));
       z-index: 38;
       width: 52px;
       height: 52px;
@@ -428,7 +491,7 @@
       transition: transform 180ms var(--motion-spring);
     }
     .nawak-float-btn.nawak-above-fab {
-      bottom: calc(140px + var(--wk-inset-bottom));
+      bottom: calc(130px + var(--wk-inset-bottom));
     }
     .nawak-float-btn:active { cursor: grabbing; transform: scale(0.92); }
     html.wk-reduced-glass .wk-glass-bar,
@@ -919,7 +982,7 @@
       color: var(--ng-done-step) !important;
     }
     @media (min-width: 640px) {
-      .app-shell.mobile-mode .fab-btn { position: absolute; bottom: calc(86px + var(--wk-inset-bottom)); right: 16px; }
+      .app-shell.mobile-mode .fab-btn { position: absolute; bottom: calc(74px + var(--wk-inset-bottom)); right: 16px; }
     }
     .ptr-bar {
       position: absolute;
@@ -1647,8 +1710,8 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem("wk_profile_extra_" + uid, JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v1.17.10";
-const APP_VERSION_CODE = 40;
+const APP_VERSION = "v1.17.11";
+const APP_VERSION_CODE = 41;
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "id.kebonagung.rt17.wargakita";
 const APP_OWNER = "itsmefsw";
@@ -5010,14 +5073,13 @@ function renderDashboard() {
   const devPart = state.wsConnected ? ` • ${Math.max(1, state.wsActiveClients || 1)} perangkat` : "";
   const duty = getTreasurerDuty();
   const roleDisplay = duty ? duty.label : perms.badge;
-  const spinCls = (window.__wkRefreshSpinUntil && Date.now() < window.__wkRefreshSpinUntil) ? ' wk-spin-once' : '';
   const header = `
     <div class="flex items-start justify-between gap-2.5">
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
         ${avatarUrl ? `<img src="${avatarUrl}" alt="Foto Profil" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl object-cover border border-slate-200 shrink-0" />` : `<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl m3-hero-tonal font-bold flex items-center justify-center text-sm shrink-0">${(state.profile.display_name || "P").slice(0,2).toUpperCase()}</div>`}
         <div class="min-w-0 flex-1">
-          <p class="text-[11px] text-slate-500 truncate">${greetingText()} • RT 17 / RW 03</p>
-          <h2 class="text-[17px] sm:text-[21px] font-bold text-slate-800 leading-tight truncate">${escHtml(state.profile.display_name || "Pengurus")}</h2>
+          <p class="text-[11px] text-slate-500 truncate">${greetingText().replace(/,\s*$/, "")} • RT 17 / RW 03</p>
+          <h2 class="text-[18px] sm:text-[20px] font-bold text-slate-800 leading-tight truncate">${escHtml(state.profile.display_name || "Pengurus")}</h2>
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
             <span class="text-[11px] font-semibold text-[#1d4ed8] truncate max-w-full">${escHtml(roleDisplay)}</span>
             <span id="wkRealtimeBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border w-fit whitespace-nowrap ${isLive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'm3-tonal-surface text-slate-600'}">
@@ -5030,17 +5092,13 @@ function renderDashboard() {
       <div class="wk-header-pill mt-0.5" role="group" aria-label="Aksi Cepat Dashboard">
         ${perms.canBroadcastInfo ? `
           <button id="openBroadcastBtn" type="button" title="Siarkan Info Warga Real-Time" class="wk-header-pill-btn text-[#1d4ed8]">
-            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.855 2.838.75.75 0 001.105-.66V6.224a.75.75 0 00-1.105-.66A23.848 23.848 0 0110.34 8.4"/></svg>
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.855 2.838.75.75 0 001.105-.66V6.224a.75.75 0 00-1.105-.66A23.848 23.848 0 0110.34 8.4"/></svg>
           </button>
           <span class="wk-header-pill-divider" aria-hidden="true"></span>
         ` : ''}
-        <button id="dashManualRefreshBtn" type="button" title="Segarkan Data Real-Time" class="wk-header-pill-btn text-slate-600${spinCls}">
-          ${IC.refresh("w-[17px] h-[17px]")}
-        </button>
-        <span class="wk-header-pill-divider" aria-hidden="true"></span>
         <button id="openNotifBtn" type="button" title="Notifikasi Warga & Persetujuan Kas" class="wk-header-pill-btn text-slate-700">
-          ${IC.bell("w-[18px] h-[18px]")}
-          <span id="wkBellBadge" class="${totalNotifCount > 0 ? '' : 'hidden '}absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">${totalNotifCount > 99 ? '99+' : totalNotifCount}</span>
+          ${IC.bell("w-4 h-4")}
+          <span id="wkBellBadge" class="wk-bell-badge${totalNotifCount > 0 ? '' : ' hidden'}">${totalNotifCount > 99 ? '99+' : totalNotifCount}</span>
         </button>
       </div>
     </div>
@@ -5213,11 +5271,11 @@ function renderWargaList() {
   const header = `
     <div class="flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <h2 class="text-[19px] sm:text-[20px] font-bold text-slate-800 leading-tight truncate">Data Warga</h2>
+        <h2 class="text-[20px] font-bold text-slate-800 leading-tight truncate">Data Warga</h2>
         <p class="text-[11px] text-slate-500 truncate">Penduduk terdata RT 17 / RW 03 Kebonagung</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="clearWargaFilterBtn" type="button" class="${hasFilter ? '' : 'hidden '}px-2.5 h-[30px] rounded-full m3-tonal-surface text-[11px] font-bold text-slate-700 hover:opacity-90 transition">Reset</button>
+        <button id="clearWargaFilterBtn" type="button" class="${hasFilter ? '' : 'hidden '}wk-reset-pill m3-tonal-surface text-slate-700 hover:opacity-90 transition">Reset</button>
         <span id="wargaCountLabel" class="wk-count-pill wk-num">${list.length} warga</span>
       </div>
     </div>
@@ -5333,7 +5391,7 @@ function renderKKList() {
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2">
-          <h2 class="text-[19px] sm:text-[20px] font-bold text-slate-800 leading-tight truncate">Data KK &amp; Iuran</h2>
+          <h2 class="text-[20px] font-bold text-slate-800 leading-tight truncate">Data KK &amp; Iuran</h2>
           <span id="kkCountLabel" class="wk-count-pill wk-num">${list.length} KK</span>
         </div>
         <p class="text-[11px] text-slate-500 mt-0.5 wk-num truncate">${hijauCnt} lunas dari ${wajibBayarCnt} KK wajib bayar (${compliancePct}%)</p>
@@ -5590,7 +5648,7 @@ function renderCashRT() {
   const header = `
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="min-w-0">
-        <h2 class="text-[19px] sm:text-[20px] font-bold text-slate-800 leading-tight">Cash RT</h2>
+        <h2 class="text-[20px] font-bold text-slate-800 leading-tight">Cash RT</h2>
         <p class="text-[11px] text-slate-500 truncate">Arus kas &amp; iuran warga RT 17</p>
       </div>
       <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
@@ -5735,7 +5793,7 @@ function renderLainnya() {
   const header = `
     <div class="flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <h2 class="text-[19px] sm:text-[20px] font-bold text-slate-800 leading-tight truncate">${tr("lainnya_title")}</h2>
+        <h2 class="text-[20px] font-bold text-slate-800 leading-tight truncate">${tr("lainnya_title")}</h2>
         <p class="text-[11px] text-slate-500 truncate">Profil, laporan RT, siaran warga &amp; personalisasi</p>
       </div>
     </div>
@@ -13991,8 +14049,8 @@ function bindScreenEvents() {
     const ch = container ? container.clientHeight : window.innerHeight;
     const navEl = document.querySelector(".wk-bottom-nav");
     const hasFloatingNav = !!(navEl && getComputedStyle(navEl).display !== "none" && navEl.offsetTop > 0);
-    const maxYClamp = hasFloatingNav ? Math.max(12, navEl.offsetTop - 60) : Math.max(8, ch - 62);
-    const bubBottomReserve = hasFloatingNav ? Math.max(90, (ch - navEl.offsetTop) + 10) : 20;
+    const maxYClamp = hasFloatingNav ? Math.max(12, navEl.offsetTop - 58) : Math.max(8, ch - 62);
+    const bubBottomReserve = hasFloatingNav ? Math.max(76, (ch - navEl.offsetTop) + 8) : 20;
     if (state.nawakPos && typeof state.nawakPos.x === "number" && typeof state.nawakPos.y === "number") {
       const maxX = Math.max(8, cw - 58);
       const cx = Math.min(maxX, Math.max(8, Math.round(state.nawakPos.x)));
@@ -14059,7 +14117,7 @@ function bindScreenEvents() {
       startX = pt.clientX; startY = pt.clientY;
       const navEl = document.querySelector(".wk-bottom-nav");
       const hasFloatingNav = !!(navEl && getComputedStyle(navEl).display !== "none" && navEl.offsetTop > 0);
-      const maxTopClamp = hasFloatingNav ? Math.max(12, navEl.offsetTop - 60) : Math.max(8, ch - 62);
+      const maxTopClamp = hasFloatingNav ? Math.max(12, navEl.offsetTop - 58) : Math.max(8, ch - 62);
       origLeft = Math.min(Math.max(8, nawakBtn.offsetLeft), Math.max(8, cw - 58));
       origTop = Math.min(Math.max(8, nawakBtn.offsetTop), maxTopClamp);
       nawakBtn.style.right = "auto";
@@ -14080,7 +14138,7 @@ function bindScreenEvents() {
       const navEl = document.querySelector(".wk-bottom-nav");
       const hasFloatingNav = !!(navEl && getComputedStyle(navEl).display !== "none" && navEl.offsetTop > 0);
       const maxX = Math.max(8, cw - 58);
-      const maxY = hasFloatingNav ? Math.max(12, navEl.offsetTop - 60) : Math.max(8, ch - 62);
+      const maxY = hasFloatingNav ? Math.max(12, navEl.offsetTop - 58) : Math.max(8, ch - 62);
       const nx = Math.min(maxX, Math.max(8, origLeft + dx));
       const ny = Math.min(maxY, Math.max(8, origTop + dy));
       nawakBtn.style.left = Math.round(nx) + "px";

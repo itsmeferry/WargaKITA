@@ -1,3 +1,13 @@
+## [1.17.11] — 2026-12-17 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 41`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+
+- **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • `v1.17.11` (`versionCode = 41`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+
+### Penyempurnaan Proporsi Floating Bottom Navbar, Pill Header Dashboard, & Vendor CSS (`versionCode = 41`)
+- **Penyempurnaan Floating Pill Bottom Navbar:** Menyesuaikan tinggi pil bawah menjadi lebih ramping (`52px`, *inner pill* `42px`), menghilangkan ruang kosong berlebih pada tab aktif (*hug icon + label* `11.5px` rata tengah optik), menyeimbangkan distribusi 4 ikon nonaktif di ruang tersisa, serta menambahkan animasi transisi masuk halus saat berganti tab (`.scroll-area.fade-in ~ .wk-bottom-nav`).
+- **Penyederhanaan & Proporsi Pill Pojok Kanan Atas Dashboard:** Menghapus tombol sync/refresh di bagian tengah pil atas sesuai masukan pengguna (menyisakan tombol Siaran Info + pemisah tipis + Notifikasi `#openNotifBtn`), serta mengunci ukuran ikon (`17px` / `18px`) dan badge notifikasi (`.wk-bell-badge`) via CSS eksplisit agar presisi di WebView *offline*.
+- **Perbaikan Kompatibilitas Tailwind Vendor & Tipografi Header:** Mengganti kelas utilitas arbitrer yang tidak terkompilasi di `vendor/tailwind/3.4.17/tailwind.min.css` (`w-[18px]`, `h-[18px]`, `h-[30px]`, `text-[17px]`, `text-[19px]`, `min-w-[18px]`), merapikan tanda baca sapaan Dashboard (`Selamat Sore • RT 17 / RW 03`), serta menyelaraskan *clearance* `.fab-btn`, NawakAI, `.wk-bottom-scrim` (`82px`), dan `#scrollArea`.
+- **Sinkronisasi Versi `v1.17.11` (`versionCode = 41`):** Memperbarui `APP_VERSION` / `APP_VERSION_CODE` di HTML web & Android, `android/app/build.gradle.kts`, `README.md`, `CHANGELOG.md`, dan workflow rilis APK.
+
 ## [1.17.10] — 2026-12-17 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 40`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 
 - **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • `v1.17.10` (`versionCode = 40`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)

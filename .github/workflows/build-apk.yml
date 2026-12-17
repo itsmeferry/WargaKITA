@@ -137,8 +137,8 @@ jobs:
             - **WargaKITA RT-17 v${{ env.VER_NAME }} (Version Code: ${{ env.VER_CODE }})** — `${{ env.APK_OUT }}` *(Signed Release Build)*
 
             ### Pembaruan Rilis v${{ env.VER_NAME }} (Version Code ${{ env.VER_CODE }})
-            - **Sticky Header Terpadu di Semua Menu:** Header seluruh layar (*Dashboard, Data Warga, Data KK & Iuran, Detail KK, Cash RT, Lainnya*) kini tetap diam di bagian atas dengan efek *frosted glass* halus saat di-scroll, serta satu pil aksi terpadu di pojok kanan atas Dashboard (Siaran Info, Refresh beranimasi, & Notifikasi).
-            - **Dynamic Floating Pill Bottom Navbar & Dark Blur Scrim:** Navigasi bawah berbentuk pil mengambang gelap dengan animasi pegas saat tab aktif melebar (ikon *filled* + label utuh anti-terpotong), ditambah lapisan *blur scrim* lembut di bawahnya.
+            - **Sticky Header Terpadu & Pill Aksi Ringkas:** Header seluruh layar (*Dashboard, Data Warga, Data KK & Iuran, Detail KK, Cash RT, Lainnya*) diam di atas dengan efek *frosted glass* saat di-scroll, dan pil aksi Dashboard disederhanakan menjadi lebih ramping (Siaran Info & Notifikasi tanpa tombol sync tengah).
+            - **Floating Pill Bottom Navbar Proporsional & Blur Scrim:** Navigasi bawah berbentuk pil gelap ramping (`52px`) dengan ikon *filled* + label rapi terpusat pada tab aktif dan ikon *outline* seimbang pada tab nonaktif, lengkap dengan lapisan *blur scrim* lembut.
             - **Perbaikan Bug, Clearance & Performa:** Debounce `90ms` pada pencarian Warga & KK, penghapusan duplikasi ID `openNotifBtn`, perlindungan tema floating navbar di 4 palet Material You, serta *clearance* presisi untuk area gulir, tombol FAB, dan posisi *drag* NawakAI.
             - **Keamanan & Pondasi v1.17:** `WebViewAssetLoader` + protokol `WKNative`, autentikasi WebSocket aman, migrasi SQL `015`, *carry-over* saldo kas RT, serta pengunduhan & pemasangan update APK langsung di dalam aplikasi.
 
