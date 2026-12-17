@@ -1,3 +1,23 @@
+## [1.17.10] — 2026-12-17 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 40`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+
+- **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • `v1.17.10` (`versionCode = 40`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+
+### Sticky Header Terpadu, Floating Pill Navbar + Blur Scrim, & Perbaikan Responsivitas (`versionCode = 40`)
+- **Sticky Header Terpadu di Semua Menu (`.wk-sticky-header`):**
+  - Memindahkan header seluruh layar (*Dashboard, Data Warga, Data KK & Iuran, Detail KK, Cash RT, Lainnya & Laporan*) ke luar area gulir (`#scrollArea`) dengan `padding-top: calc(10px + var(--wk-inset-top))` serta gradient scrim halus (`::after`) tanpa garis batas keras.
+  - Menambahkan listener scroll bertrotle `requestAnimationFrame` (`{ passive: true }`) untuk mengaktifkan efek *frosted glass* (`.is-scrolled`) saat konten digulir (`scrollTop > 8`), serta sinkronisasi otomatis saat pemulihan posisi scroll.
+  - **Dashboard:** Menggabungkan `#openBroadcastBtn`, `#dashManualRefreshBtn`, dan `#openNotifBtn` + `#wkBellBadge` ke dalam satu *rounded pill* terpadu (`.wk-header-pill`) dengan pemisah vertikal tipis (`.wk-header-pill-divider`) dan animasi putar halus (`.wk-spin-once`) saat refresh diklik.
+  - **Data Warga, Data KK & Iuran, Detail KK, Cash RT, & Lainnya:** Mempertahankan judul, subjudul, tombol Reset, *highlight pill* jumlah data (`.wk-count-pill`) yang kontras di *Light & Dark Mode*, badge Pending, serta pemilih bulan (`#prevMonthBtn` / `#nextMonthBtn`) tetap diam di bagian atas layar.
+- **Dynamic Floating Pill Bottom Navbar & Dark Blur Scrim:**
+  - Mengubah `.wk-bottom-nav` menjadi navbar pil mengambang gelap (`rgba(10, 14, 24, 0.92)` / mode gelap `rgba(4, 7, 13, 0.92)`) dengan transisi pegas halus (`cubic-bezier(0.22, 1, 0.36, 1)`): tab aktif melebar dinamis menampilkan ikon *filled* + label utuh anti-terpotong (termasuk layar sempit `< 360px` pada bahasa `ID / EN / JV`), sedangkan tab nonaktif menampilkan ikon *outline*.
+  - Menambahkan `.wk-bottom-scrim` (`backdrop-filter: blur(12px)` + *mask-image* gradasi pudar ke atas) di belakang navbar mengambang serta menyembunyikannya pada mode *Desktop Navigation Rail* dan `@media print`.
+- **Perbaikan Bug, Clearance & Peningkatan Performa:**
+  - Membatasi aturan tema `glassBarBg !important` dan warna aktif tab khusus ke `.wk-nav-rail` saja agar tidak merusak tampilan floating navbar gelap saat pergantian palet Material You atau mode gelap.
+  - Menghilangkan duplikasi `id="openNotifBtn"` pada badge Pending di *Cash RT* (beralih ke `data-open-notif="1"` + event binding terpadu `#openNotifBtn, [data-open-notif]`).
+  - Menaikkan *clearance* `.fab-btn`, posisi default `.nawak-float-btn` (termasuk kelas `.nawak-above-fab`), batas drag bawah `maxY` & `bubY` NawakAI di atas `.wk-bottom-nav`, serta `padding-bottom: calc(134px + var(--wk-inset-bottom))` pada `#scrollArea`.
+  - Menambahkan *debounce* `90ms` pada `#wargaSearchInput` dan `#kkSearchInput` (selaras dengan `#cashSearchInput`), serta tombol Reset filter instan saat mengetik.
+- **Sinkronisasi Versi `v1.17.10` (`versionCode = 40`):** Memperbarui `APP_VERSION` / `APP_VERSION_CODE` pada `index.html` dan `wargakita.html`, `android/app/build.gradle.kts`, `README.md`, `CHANGELOG.md`, serta catatan rilis otomatis APK pada `.github/workflows/build-apk.yml`.
+
 ## [1.17.9] — 2026-12-06 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 39`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 
 - **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • `v1.17.9` (`versionCode = 39`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)

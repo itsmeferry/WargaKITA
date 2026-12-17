@@ -84,7 +84,185 @@
       .app-shell:not(.mobile-mode) { height: 100dvh; max-height: 100dvh; border-radius: 0; border: none; }
     }
     .wk-nav-rail { display: none; }
-    .wk-bottom-nav { display: grid; }
+    .wk-sticky-header {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 25;
+      padding: calc(10px + var(--wk-inset-top)) 14px 10px;
+      background: transparent;
+      transition: background-color 180ms var(--motion-ease), box-shadow 180ms var(--motion-ease), backdrop-filter 180ms var(--motion-ease);
+    }
+    @media (min-width: 640px) {
+      .wk-sticky-header { padding: calc(12px + var(--wk-inset-top)) 20px 10px; }
+    }
+    .wk-sticky-header::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -14px; height: 14px;
+      pointer-events: none;
+      background: linear-gradient(to bottom, var(--wk-glass-bar-bg) 0%, transparent 100%);
+      opacity: 0.45;
+      transition: opacity 180ms var(--motion-ease);
+    }
+    .wk-sticky-header.is-scrolled {
+      background: var(--wk-glass-bar-bg);
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.10);
+    }
+    html.wk-dark .wk-sticky-header.is-scrolled {
+      box-shadow: 0 6px 22px -6px rgba(0, 0, 0, 0.42);
+    }
+    .wk-sticky-header.is-scrolled::after { opacity: 0.92; }
+    .wk-header-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9999px;
+      padding: 3px;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      flex-shrink: 0;
+    }
+    .wk-header-pill-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 150ms ease, transform 150ms var(--motion-spring);
+    }
+    @media (min-width: 640px) {
+      .wk-header-pill-btn { width: 40px; height: 40px; }
+    }
+    .wk-header-pill-btn:hover { background: var(--md-sys-color-surface-container-high); }
+    .wk-header-pill-btn:active { transform: scale(0.92); }
+    .wk-header-pill-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--md-sys-color-outline-variant);
+      flex-shrink: 0;
+      margin: 0 1px;
+    }
+    @keyframes wkSpinOnce {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .wk-spin-once svg { animation: wkSpinOnce 520ms cubic-bezier(0.22, 1, 0.36, 1) 1; }
+    .wk-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border: 1px solid rgba(29, 78, 216, 0.22);
+    }
+    html.wk-dark .wk-count-pill { border-color: rgba(96, 165, 250, 0.34); }
+    .wk-bottom-scrim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(96px + var(--wk-inset-bottom));
+      pointer-events: none;
+      z-index: 28;
+      background: linear-gradient(
+        to bottom,
+        rgba(15, 23, 42, 0) 0%,
+        rgba(15, 23, 42, 0.16) 52%,
+        rgba(10, 14, 24, 0.36) 100%
+      );
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 45%, black 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 45%, black 100%);
+    }
+    html.wk-dark .wk-bottom-scrim {
+      background: linear-gradient(
+        to bottom,
+        rgba(4, 7, 13, 0) 0%,
+        rgba(4, 7, 13, 0.28) 52%,
+        rgba(4, 7, 13, 0.56) 100%
+      );
+    }
+    .wk-bottom-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: calc(12px + var(--wk-inset-bottom));
+      height: 60px;
+      padding: 6px;
+      border-radius: 9999px;
+      background: rgba(10, 14, 24, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(22px) saturate(1.4);
+      -webkit-backdrop-filter: blur(22px) saturate(1.4);
+      box-shadow: 0 12px 32px -6px rgba(2, 6, 23, 0.42), 0 4px 12px rgba(2, 6, 23, 0.22);
+      z-index: 30;
+    }
+    html.wk-dark .wk-bottom-nav {
+      background: rgba(4, 7, 13, 0.92);
+      border-color: rgba(255, 255, 255, 0.10);
+    }
+    .wk-bottom-nav .wk-nav-item {
+      flex: 0 0 44px;
+      height: 48px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 0;
+      color: rgba(255, 255, 255, 0.68);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      overflow: hidden;
+      transition: flex-grow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  flex-basis 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  color 180ms ease,
+                  padding 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 160ms var(--motion-spring);
+    }
+    .wk-bottom-nav .wk-nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .wk-bottom-nav .wk-nav-label {
+      display: none;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+    .wk-bottom-nav .wk-nav-item.active {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 0 12px;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+    .wk-bottom-nav .wk-nav-item.active .wk-nav-label { display: inline-block; }
+    .wk-bottom-nav .wk-nav-item:active { transform: scale(0.95); }
+    @media (max-width: 359px) {
+      .wk-bottom-nav { left: 10px; right: 10px; padding: 5px; gap: 2px; height: 58px; }
+      .wk-bottom-nav .wk-nav-item { flex: 0 0 38px; height: 46px; }
+      .wk-bottom-nav .wk-nav-item.active { padding: 0 9px; gap: 5px; }
+      .wk-bottom-nav .wk-nav-label { font-size: 11px; }
+    }
     @media (min-width: 768px) {
       .app-shell:not(.mobile-mode) .wk-nav-rail {
         display: flex; width: 92px; flex-shrink: 0; flex-direction: column; align-items: center; justify-content: space-between;
@@ -93,15 +271,17 @@
         backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
         border-right: 1px solid var(--md-sys-color-outline-variant); z-index: 30;
       }
-      .app-shell:not(.mobile-mode) .wk-bottom-nav { display: none; }
-      .app-shell:not(.mobile-mode) .scroll-area { padding-top: calc(10px + var(--wk-inset-top)); padding-bottom: calc(36px + var(--wk-inset-bottom)); }
+      .app-shell:not(.mobile-mode) .wk-bottom-nav,
+      .app-shell:not(.mobile-mode) .wk-bottom-scrim { display: none; }
+      .app-shell:not(.mobile-mode) .scroll-area { padding-top: 4px; padding-bottom: calc(40px + var(--wk-inset-bottom)); }
       .app-shell:not(.mobile-mode) .fab-btn { bottom: calc(24px + var(--wk-inset-bottom)); right: 24px; }
       .app-shell:not(.mobile-mode) .nawak-float-btn { right: 24px; bottom: calc(24px + var(--wk-inset-bottom)); }
+      .app-shell:not(.mobile-mode) .nawak-float-btn.nawak-above-fab { bottom: calc(82px + var(--wk-inset-bottom)); }
     }
     .scroll-area {
       flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
-      padding-top: var(--wk-inset-top);
-      padding-bottom: calc(116px + var(--wk-inset-bottom));
+      padding-top: 2px;
+      padding-bottom: calc(134px + var(--wk-inset-bottom));
       touch-action: pan-y; scrollbar-width: none; -ms-overflow-style: none;
     }
     .wk-login-safe { padding-top: calc(16px + var(--wk-inset-top)); padding-bottom: calc(16px + var(--wk-inset-bottom)); }
@@ -177,12 +357,13 @@
     html.wk-dark .wk-arrears-year-card { background: var(--md-sys-color-surface-container-high); border-color: rgba(251, 113, 133, 0.24); }
     html.wk-dark input, html.wk-dark select, html.wk-dark textarea { background-color: var(--md-sys-color-surface-container) !important; color: var(--color-text) !important; border-color: var(--md-sys-color-outline-variant) !important; }
     html.wk-dark input::placeholder, html.wk-dark textarea::placeholder { color: var(--color-muted) !important; }
-    html.wk-dark nav { background-color: var(--wk-glass-bar-bg) !important; border-color: var(--md-sys-color-outline-variant) !important; }
+    html.wk-dark .wk-nav-rail { background-color: var(--wk-glass-bar-bg) !important; border-color: var(--md-sys-color-outline-variant) !important; }
     html.wk-dark .hover\:bg-slate-50:hover, html.wk-dark .hover\:bg-slate-100:hover { background-color: var(--md-sys-color-surface-container-high) !important; }
     html.wk-dark .hover\:bg-blue-100:hover { background-color: var(--md-primary-container) !important; }
     .flat-card { background: var(--md-sys-color-surface-container-low); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 24px; box-shadow: var(--shadow-card); transition: transform 180ms var(--motion-spring), border-color 160ms ease, background-color 160ms ease; }
     .flat-card-sm { background: var(--md-sys-color-surface-container-lowest); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 18px; }
     .m3-tonal-surface { background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 20px; }
+    .m3-tonal-surface.rounded-full, .m3-hero-tonal.rounded-full { border-radius: 9999px; }
     .m3-hero-tonal { background: var(--md-primary-container); color: var(--md-on-primary-container); border: 1px solid transparent; border-radius: 24px; }
     .m3-primary-card { background: var(--color-accent); color: var(--md-on-primary); border-radius: 26px; }
     .wk-card-inactive { background: var(--md-sys-color-surface-container); border-color: var(--md-sys-color-outline-variant); }
@@ -208,9 +389,9 @@
       .wk-bottom-sheet { border: 1px solid var(--md-sys-color-outline-variant); border-radius: 28px; }
     }
     .wk-sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: var(--md-sys-color-outline); opacity: 0.45; margin: 0 auto 8px; }
-    .wk-nav-pill { border-radius: 999px; padding: 5px 18px; transition: background-color 180ms var(--motion-ease), color 180ms var(--motion-ease), transform 220ms var(--motion-spring); }
-    .wk-nav-pill.active { background: var(--md-primary-container); color: var(--md-on-primary-container); transform: scale(1.04); }
-    .wk-nav-item:active .wk-nav-pill { transform: scale(0.92); }
+    .wk-nav-rail .wk-nav-pill { border-radius: 999px; padding: 5px 18px; transition: background-color 180ms var(--motion-ease), color 180ms var(--motion-ease), transform 220ms var(--motion-spring); }
+    .wk-nav-rail .wk-nav-pill.active { background: var(--md-primary-container); color: var(--md-on-primary-container); transform: scale(1.04); }
+    .wk-nav-rail .wk-nav-item:active .wk-nav-pill { transform: scale(0.92); }
     .btn-accent { background: var(--color-accent); color: var(--md-on-primary); border-radius: 18px; min-height: 44px; transition: filter 150ms var(--motion-ease), transform 180ms var(--motion-spring); }
     .btn-accent:hover { filter: brightness(1.06); }
     .btn-accent:active { transform: scale(0.97); }
@@ -218,7 +399,7 @@
     .wk-contact-pick-btn:active { transform: scale(0.96); }
     .fab-btn {
       position: fixed;
-      bottom: calc(84px + var(--wk-inset-bottom));
+      bottom: calc(86px + var(--wk-inset-bottom));
       right: 16px;
       z-index: 35;
       min-height: 48px;
@@ -230,7 +411,7 @@
     .nawak-float-btn {
       position: absolute;
       right: 16px;
-      bottom: calc(84px + var(--wk-inset-bottom));
+      bottom: calc(88px + var(--wk-inset-bottom));
       z-index: 38;
       width: 52px;
       height: 52px;
@@ -246,6 +427,9 @@
       filter: drop-shadow(0 8px 16px rgba(29, 78, 216, 0.38));
       transition: transform 180ms var(--motion-spring);
     }
+    .nawak-float-btn.nawak-above-fab {
+      bottom: calc(140px + var(--wk-inset-bottom));
+    }
     .nawak-float-btn:active { cursor: grabbing; transform: scale(0.92); }
     html.wk-reduced-glass .wk-glass-bar,
     html.wk-reduced-glass .wk-glass-card,
@@ -255,20 +439,30 @@
     html.wk-reduced-glass .wk-select-backdrop,
     html.wk-reduced-glass .wk-select-menu,
     html.wk-reduced-glass .nawak-bubble-card,
+    html.wk-reduced-glass .wk-sticky-header.is-scrolled,
+    html.wk-reduced-glass .wk-bottom-nav,
+    html.wk-reduced-glass .wk-bottom-scrim,
     html.wk-reduced-glass .wk-nav-rail {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
     html.wk-reduced-glass .wk-glass-bar,
+    html.wk-reduced-glass .wk-sticky-header.is-scrolled,
     html.wk-reduced-glass .wk-nav-rail { background: var(--md-sys-color-surface-container-low) !important; }
+    html.wk-reduced-glass .wk-bottom-nav { background: rgba(10, 14, 24, 0.96) !important; }
     html.wk-reduced-glass .wk-bottom-sheet,
     html.wk-reduced-glass .wk-blur-sheet { background: var(--md-sys-color-surface-container-low) !important; }
     @media (prefers-reduced-transparency: reduce) {
-      .wk-glass-bar, .wk-glass-card, .wk-bottom-sheet, .wk-blur-backdrop, .wk-blur-sheet, .wk-select-backdrop, .wk-select-menu, .nawak-bubble-card, .wk-nav-rail {
+      .wk-glass-bar, .wk-glass-card, .wk-bottom-sheet, .wk-blur-backdrop, .wk-blur-sheet, .wk-select-backdrop, .wk-select-menu, .nawak-bubble-card, .wk-sticky-header.is-scrolled, .wk-nav-rail {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         background: var(--md-sys-color-surface-container-low) !important;
       }
+      .wk-bottom-nav, .wk-bottom-scrim {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .wk-bottom-nav { background: rgba(10, 14, 24, 0.96) !important; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -725,7 +919,7 @@
       color: var(--ng-done-step) !important;
     }
     @media (min-width: 640px) {
-      .app-shell.mobile-mode .fab-btn { position: absolute; bottom: 82px; right: 16px; }
+      .app-shell.mobile-mode .fab-btn { position: absolute; bottom: calc(86px + var(--wk-inset-bottom)); right: 16px; }
     }
     .ptr-bar {
       position: absolute;
@@ -751,7 +945,7 @@
     .fade-in { animation: fadeIn 160ms var(--motion-ease); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     @media print {
-      nav, .fab-btn, .no-print { display: none !important; }
+      nav, .fab-btn, .wk-bottom-scrim, .wk-sticky-header, .no-print { display: none !important; }
       body, .app-shell { background: #ffffff !important; max-width: 100% !important; box-shadow: none !important; border: none !important; }
       .scroll-area { overflow: visible !important; padding-bottom: 0 !important; }
     }
@@ -1565,8 +1759,8 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem("wk_profile_extra_" + uid, JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v1.17.9";
-const APP_VERSION_CODE = 39;
+const APP_VERSION = "v1.17.10";
+const APP_VERSION_CODE = 40;
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "id.kebonagung.rt17.wargakita";
 const APP_OWNER = "itsmefsw";
@@ -2296,9 +2490,7 @@ function applyMaterialPaletteCSS(isDark) {
       background-color: ${tokens.surfaceLowest || tokens.surface} !important;
       border-color: ${tokens.border} !important;
     }
-    html .wk-nav-rail, html.wk-dark .wk-nav-rail,
-    html .wk-bottom-nav, html.wk-dark .wk-bottom-nav,
-    html nav, html.wk-dark nav {
+    html .wk-nav-rail, html.wk-dark .wk-nav-rail {
       background-color: ${glassBarBg} !important;
       border-color: ${tokens.border} !important;
     }
@@ -2330,13 +2522,14 @@ function applyMaterialPaletteCSS(isDark) {
     html .bg-\\[\\#eff6ff\\], html.wk-dark .bg-\\[\\#eff6ff\\],
     html .bg-\\[\\#dbeafe\\], html.wk-dark .bg-\\[\\#dbeafe\\],
     html .wk-pending-pill, html.wk-dark .wk-pending-pill,
-    html .wk-nav-pill.active, html.wk-dark .wk-nav-pill.active {
+    html .wk-count-pill, html.wk-dark .wk-count-pill,
+    html .wk-nav-rail .wk-nav-pill.active, html.wk-dark .wk-nav-rail .wk-nav-pill.active {
       background-color: ${tokens.primaryContainer} !important;
       color: ${tokens.onPrimaryContainer} !important;
       border-color: ${tokens.accent}3d !important;
     }
     html .text-\\[\\#1d4ed8\\], html.wk-dark .text-\\[\\#1d4ed8\\],
-    html .wk-nav-item.active, html.wk-dark .wk-nav-item.active,
+    html .wk-nav-rail .wk-nav-item.active, html.wk-dark .wk-nav-rail .wk-nav-item.active,
     html #nawakVoiceWave, html.wk-dark #nawakVoiceWave {
       color: ${isDark ? tokens.onPrimaryContainer : tokens.accent} !important;
     }
@@ -4557,11 +4750,36 @@ function approvalBadgeHtml(appStatus) {
 // ============================================================================
 function getNavTabsMeta() {
   return [
-    { id: "dashboard", label: tr("nav_dashboard"), svg: `<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>` },
-    { id: "warga", label: tr("nav_warga"), svg: `<path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>` },
-    { id: "kk", label: tr("nav_kk"), svg: `<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>` },
-    { id: "cash", label: tr("nav_cash"), svg: `<path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/>` },
-    { id: "lainnya", label: tr("nav_lainnya"), svg: `<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>` }
+    {
+      id: "dashboard",
+      label: tr("nav_dashboard"),
+      svg: `<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>`,
+      svgFilled: `<path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/>`
+    },
+    {
+      id: "warga",
+      label: tr("nav_warga"),
+      svg: `<path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>`,
+      svgFilled: `<path d="M4.5 6.375a4.125 4.125 0 118.25 0 4.125 4.125 0 01-8.25 0zM14.25 8.625a3.375 3.375 0 116.75 0 3.375 3.375 0 01-6.75 0zM1.5 19.125a7.125 7.125 0 0114.25 0v.003l-.001.119a.75.75 0 01-.363.63 13.067 13.067 0 01-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 01-.364-.63l-.001-.122zM17.25 19.128l-.001.144a2.25 2.25 0 01-.233.96 10.088 10.088 0 005.06-1.01.75.75 0 00.42-.643 4.875 4.875 0 00-6.957-4.611 8.586 8.586 0 011.71 5.157v.003z"/>`
+    },
+    {
+      id: "kk",
+      label: tr("nav_kk"),
+      svg: `<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>`,
+      svgFilled: `<path fill-rule="evenodd" d="M5.625 1.5c-1.036 0-1.875.84-1.875 1.875v17.25c0 1.035.84 1.875 1.875 1.875h12.75c1.035 0 1.875-.84 1.875-1.875V12.75A3.75 3.75 0 0016.5 9h-1.875a1.875 1.875 0 01-1.875-1.875V5.25A3.75 3.75 0 009 1.5H5.625zM7.5 15a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5A.75.75 0 017.5 15zm.75 2.25a.75.75 0 000 1.5H12a.75.75 0 000-1.5H8.25z" clip-rule="evenodd"/><path d="M12.971 1.816A5.23 5.23 0 0114.25 5.25v1.875c0 .207.168.375.375.375H16.5a5.23 5.23 0 013.434 1.279 9.768 9.768 0 00-6.963-6.963z"/>`
+    },
+    {
+      id: "cash",
+      label: tr("nav_cash"),
+      svg: `<path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/>`,
+      svgFilled: `<path d="M2.273 5.625A4.483 4.483 0 015.25 4.5h13.5c1.141 0 2.183.425 2.977 1.125A3 3 0 0018.75 3H5.25a3 3 0 00-2.977 2.625zM2.273 8.625A4.483 4.483 0 015.25 7.5h13.5c1.141 0 2.183.425 2.977 1.125A3 3 0 0018.75 6H5.25a3 3 0 00-2.977 2.625zM5.25 9a3 3 0 00-3 3v6a3 3 0 003 3h13.5a3 3 0 003-3v-6a3 3 0 00-3-3H15a.75.75 0 00-.75.75 2.25 2.25 0 01-4.5 0A.75.75 0 009 9H5.25z"/>`
+    },
+    {
+      id: "lainnya",
+      label: tr("nav_lainnya"),
+      svg: `<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>`,
+      svgFilled: `<path fill-rule="evenodd" d="M3 6a3 3 0 013-3h2.25a3 3 0 013 3v2.25a3 3 0 01-3 3H6a3 3 0 01-3-3V6zm9.75 0a3 3 0 013-3H18a3 3 0 013 3v2.25a3 3 0 01-3 3h-2.25a3 3 0 01-3-3V6zM3 15.75a3 3 0 013-3h2.25a3 3 0 013 3V18a3 3 0 01-3 3H6a3 3 0 01-3-3v-2.25zm9.75 0a3 3 0 013-3H18a3 3 0 013 3V18a3 3 0 01-3 3h-2.25a3 3 0 01-3-3v-2.25z" clip-rule="evenodd"/>`
+    }
   ];
 }
 
@@ -4620,36 +4838,40 @@ function render() {
   const restoreSelStart = (restoreFocusId && typeof activeEl.selectionStart === "number") ? activeEl.selectionStart : null;
   const restoreSelEnd = (restoreFocusId && typeof activeEl.selectionEnd === "number") ? activeEl.selectionEnd : null;
 
-  let bodyHtml = "";
+  let screenRes = { header: "", body: "" };
   let fabHtml = "";
   const perms = getPerms();
 
   if (state.selectedHouseholdId && state.activeTab === "kk") {
-    bodyHtml = renderHouseholdDetail(state.selectedHouseholdId);
+    screenRes = renderHouseholdDetail(state.selectedHouseholdId);
   } else if (state.activeTab === "dashboard") {
-    bodyHtml = renderDashboard();
+    screenRes = renderDashboard();
   } else if (state.activeTab === "warga") {
-    bodyHtml = renderWargaList();
+    screenRes = renderWargaList();
     if (perms.canEditWarga || perms.canAddWarga) {
       fabHtml = `<button id="openAddWargaBtn" type="button" class="fab-btn h-11 px-4 btn-accent text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap">${tr("btn_add_warga")}</button>`;
     }
   } else if (state.activeTab === "kk") {
-    bodyHtml = renderKKList();
+    screenRes = renderKKList();
     if (perms.canPay) {
       fabHtml = `<button id="openPayModalBtn" type="button" class="fab-btn h-11 px-4 btn-accent text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap">${tr("btn_pay")}</button>`;
     }
   } else if (state.activeTab === "cash") {
-    bodyHtml = renderCashRT();
+    screenRes = renderCashRT();
     if (perms.canCash) {
       fabHtml = `<button id="openAddCashBtn" type="button" class="fab-btn h-11 px-4 btn-accent text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap">${tr("btn_cash")}</button>`;
     }
   } else {
-    bodyHtml = renderLainnya();
+    screenRes = renderLainnya();
   }
+
+  const headerHtml = typeof screenRes === "string" ? "" : (screenRes?.header || "");
+  const bodyHtml = typeof screenRes === "string" ? screenRes : (screenRes?.body || "");
 
   root.innerHTML = `
     ${renderDesktopNavRail()}
     <div class="flex-1 flex flex-col min-w-0 min-h-0 relative overflow-hidden">
+      ${headerHtml ? `<header class="wk-sticky-header no-print">${headerHtml}</header>` : ""}
       <div id="ptrBar" class="ptr-bar no-print"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg></div>
       <div id="scrollArea" class="scroll-area${sameView ? '' : ' fade-in'}">
         ${state.errorMsg ? `<div class="m-3 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs no-print">${escHtml(state.errorMsg)}</div>` : ""}
@@ -4677,9 +4899,10 @@ function render() {
           </div>
         </div>
       ` : ''}
-      <button id="openNawakAIBtn" type="button" title="Geser atau ketuk NawakAI" class="nawak-float-btn" style="${state.nawakPos ? `left:${Math.round(state.nawakPos.x)}px;top:${Math.round(state.nawakPos.y)}px;right:auto;bottom:auto;` : ''}">
+      <button id="openNawakAIBtn" type="button" title="Geser atau ketuk NawakAI" class="nawak-float-btn${(fabHtml && !state.nawakPos) ? ' nawak-above-fab' : ''}" style="${state.nawakPos ? `left:${Math.round(state.nawakPos.x)}px;top:${Math.round(state.nawakPos.y)}px;right:auto;bottom:auto;` : ''}">
         ${getNawakSvg(state.nawakMood, "w-12 h-12")}
       </button>
+      <div class="wk-bottom-scrim no-print" aria-hidden="true"></div>
       ${renderBottomNav()}
     </div>
   `;
@@ -4689,9 +4912,12 @@ function render() {
     const newScrollEl = document.getElementById("scrollArea");
     if (newScrollEl && prevScrollTop > 0) {
       newScrollEl.scrollTop = prevScrollTop;
+      const hdrEl = document.querySelector(".wk-sticky-header");
+      if (hdrEl) hdrEl.classList.toggle("is-scrolled", newScrollEl.scrollTop > 8);
       requestAnimationFrame(() => {
         if (newScrollEl.isConnected && Math.abs(newScrollEl.scrollTop - prevScrollTop) > 2) {
           newScrollEl.scrollTop = prevScrollTop;
+          if (hdrEl) hdrEl.classList.toggle("is-scrolled", newScrollEl.scrollTop > 8);
         }
       });
     }
@@ -4896,38 +5122,43 @@ function renderDashboard() {
   const devPart = state.wsConnected ? ` • ${Math.max(1, state.wsActiveClients || 1)} perangkat` : "";
   const duty = getTreasurerDuty();
   const roleDisplay = duty ? duty.label : perms.badge;
-  return `
-    <div class="px-3.5 pt-[max(14px,env(safe-area-inset-top))] pb-6 sm:p-5 space-y-4">
-      <div class="flex items-start justify-between gap-2.5">
-        <div class="flex items-center gap-3 min-w-0 flex-1">
-          ${avatarUrl ? `<img src="${avatarUrl}" alt="Foto Profil" class="w-12 h-12 rounded-2xl object-cover border border-slate-200 shrink-0" />` : `<div class="w-12 h-12 rounded-2xl m3-hero-tonal font-bold flex items-center justify-center text-sm shrink-0">${(state.profile.display_name || "P").slice(0,2).toUpperCase()}</div>`}
-          <div class="min-w-0 flex-1">
-            <p class="text-[11px] text-slate-500 truncate">${greetingText()} • RT 17 / RW 03</p>
-            <h2 class="text-[18px] sm:text-[21px] font-bold text-slate-800 leading-tight truncate">${escHtml(state.profile.display_name || "Pengurus")}</h2>
-            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-1">
-              <span class="text-[11px] font-semibold text-[#1d4ed8] truncate">${escHtml(roleDisplay)}</span>
-              <span id="wkRealtimeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border w-fit whitespace-nowrap ${isLive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'm3-tonal-surface text-slate-600'}">
-                <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isLive ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
-                <span>${state.wsConnected ? 'Live WS' : (state.realtimeConnected ? 'Real-Time' : 'Sinkron')} • ${syncLabel}${devPart}</span>
-              </span>
-            </div>
+  const spinCls = (window.__wkRefreshSpinUntil && Date.now() < window.__wkRefreshSpinUntil) ? ' wk-spin-once' : '';
+  const header = `
+    <div class="flex items-start justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        ${avatarUrl ? `<img src="${avatarUrl}" alt="Foto Profil" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl object-cover border border-slate-200 shrink-0" />` : `<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl m3-hero-tonal font-bold flex items-center justify-center text-sm shrink-0">${(state.profile.display_name || "P").slice(0,2).toUpperCase()}</div>`}
+        <div class="min-w-0 flex-1">
+          <p class="text-[11px] text-slate-500 truncate">${greetingText()} • RT 17 / RW 03</p>
+          <h2 class="text-[17px] sm:text-[21px] font-bold text-slate-800 leading-tight truncate">${escHtml(state.profile.display_name || "Pengurus")}</h2>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+            <span class="text-[11px] font-semibold text-[#1d4ed8] truncate max-w-full">${escHtml(roleDisplay)}</span>
+            <span id="wkRealtimeBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border w-fit whitespace-nowrap ${isLive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'm3-tonal-surface text-slate-600'}">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isLive ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+              <span>${state.wsConnected ? 'Live WS' : (state.realtimeConnected ? 'Real-Time' : 'Sinkron')} • ${syncLabel}${devPart}</span>
+            </span>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          ${perms.canBroadcastInfo ? `
-            <button id="openBroadcastBtn" type="button" title="Siarkan Info Warga Real-Time" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl m3-tonal-surface flex items-center justify-center text-[#1d4ed8] hover:opacity-90 transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.855 2.838.75.75 0 001.105-.66V6.224a.75.75 0 00-1.105-.66A23.848 23.848 0 0110.34 8.4"/></svg>
-            </button>
-          ` : ''}
-          <button id="dashManualRefreshBtn" type="button" title="Segarkan Data Real-Time" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl m3-tonal-surface flex items-center justify-center text-slate-600 hover:opacity-90 transition">
-            ${IC.refresh("w-4 h-4")}
-          </button>
-          <button id="openNotifBtn" type="button" title="Notifikasi Warga & Persetujuan Kas" class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl m3-tonal-surface flex items-center justify-center text-slate-700 hover:opacity-90 transition">
-            ${IC.bell("w-5 h-5")}
-            <span id="wkBellBadge" class="${totalNotifCount > 0 ? '' : 'hidden '}absolute -top-1 -right-1 min-w-[19px] h-[19px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">${totalNotifCount > 99 ? '99+' : totalNotifCount}</span>
-          </button>
-        </div>
       </div>
+      <div class="wk-header-pill mt-0.5" role="group" aria-label="Aksi Cepat Dashboard">
+        ${perms.canBroadcastInfo ? `
+          <button id="openBroadcastBtn" type="button" title="Siarkan Info Warga Real-Time" class="wk-header-pill-btn text-[#1d4ed8]">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.855 2.838.75.75 0 001.105-.66V6.224a.75.75 0 00-1.105-.66A23.848 23.848 0 0110.34 8.4"/></svg>
+          </button>
+          <span class="wk-header-pill-divider" aria-hidden="true"></span>
+        ` : ''}
+        <button id="dashManualRefreshBtn" type="button" title="Segarkan Data Real-Time" class="wk-header-pill-btn text-slate-600${spinCls}">
+          ${IC.refresh("w-[17px] h-[17px]")}
+        </button>
+        <span class="wk-header-pill-divider" aria-hidden="true"></span>
+        <button id="openNotifBtn" type="button" title="Notifikasi Warga & Persetujuan Kas" class="wk-header-pill-btn text-slate-700">
+          ${IC.bell("w-[18px] h-[18px]")}
+          <span id="wkBellBadge" class="${totalNotifCount > 0 ? '' : 'hidden '}absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">${totalNotifCount > 99 ? '99+' : totalNotifCount}</span>
+        </button>
+      </div>
+    </div>
+  `;
+  const body = `
+    <div class="px-3.5 pt-1 pb-4 sm:px-5 sm:pt-1.5 sm:pb-6 space-y-4">
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <button type="button" data-nav="kk" class="flat-card p-4 text-left hover:opacity-95 transition min-w-0 flex flex-col justify-between gap-2">
@@ -4988,6 +5219,7 @@ function renderDashboard() {
       ${renderCalendarWidget()}
     </div>
   `;
+  return { header, body };
 }
 function getFilteredWargaData() {
   const q = state.wargaSearch.toLowerCase().trim();
@@ -5090,19 +5322,20 @@ function renderWargaList() {
   );
   const hasFilter = !!(state.wargaSearch.trim() || state.wargaReligionFilter !== "Semua" || state.wargaStatusFilter !== "Semua");
 
-  return `
-    <div class="p-3.5 pb-6 sm:p-5 space-y-3.5">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-[20px] font-bold text-slate-800">Data Warga</h2>
-          <p class="text-[11px] text-slate-500">Penduduk terdata RT 17 / RW 03 Kebonagung</p>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          ${hasFilter ? `<button id="clearWargaFilterBtn" type="button" class="px-3 h-8 rounded-full m3-hero-tonal text-[11px] font-semibold">Reset</button>` : ''}
-          <span id="wargaCountLabel" class="text-xs font-semibold text-slate-500 wk-num">${list.length} warga</span>
-        </div>
+  const header = `
+    <div class="flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h2 class="text-[19px] sm:text-[20px] font-bold text-slate-800 leading-tight truncate">Data Warga</h2>
+        <p class="text-[11px] text-slate-500 truncate">Penduduk terdata RT 17 / RW 03 Kebonagung</p>
       </div>
-
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="clearWargaFilterBtn" type="button" class="${hasFilter ? '' : 'hidden '}px-2.5 h-[30px] rounded-full m3-tonal-surface text-[11px] font-bold text-slate-700 hover:opacity-90 transition">Reset</button>
+        <span id="wargaCountLabel" class="wk-count-pill wk-num">${list.length} warga</span>
+      </div>
+    </div>
+  `;
+  const body = `
+    <div class="px-3.5 pt-1 pb-4 sm:px-5 sm:pt-1.5 sm:pb-6 space-y-3.5">
       <div class="flat-card p-3 space-y-2.5">
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl m3-tonal-surface">
           <button type="button" data-warga-sort="kk" class="h-9 px-2.5 rounded-xl text-[11.5px] font-bold transition truncate ${state.wargaSortMode !== 'az' ? 'm3-hero-tonal' : 'text-slate-600'}">Urut KK &amp; Tgl Lahir</button>
@@ -5126,6 +5359,7 @@ function renderWargaList() {
       </div>
     </div>
   `;
+  return { header, body };
 }
 function getFilteredKKData() {
   const q = state.kkSearch.toLowerCase().trim();
@@ -5207,24 +5441,25 @@ function renderKKList() {
     { k: "KOST", lbl: "Kost Bebas", val: `${kostCnt} KK`, activeCls: "m3-hero-tonal ring-2 ring-[#1d4ed8]/30", txtCls: "text-sky-600" },
     { k: "MENUNGGAK_BERULANG", lbl: "Menunggak", val: `${tunggakCnt} KK`, activeCls: "bg-rose-50 text-rose-700 ring-2 ring-rose-300", txtCls: "text-rose-600" }
   ];
-  return `
-    <div class="p-3.5 pb-6 sm:p-5 space-y-3.5">
-      <div class="flat-card p-4 space-y-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h2 class="text-[20px] font-bold text-slate-800 leading-tight">Data KK &amp; Iuran</h2>
-              <span id="kkCountLabel" class="px-2.5 py-0.5 rounded-full m3-hero-tonal text-[11px] font-bold wk-num whitespace-nowrap">${list.length} KK</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-0.5 wk-num">${hijauCnt} lunas dari ${wajibBayarCnt} KK wajib bayar (${compliancePct}%)</p>
-          </div>
-          <div class="h-10 px-1.5 rounded-full m3-tonal-surface inline-flex items-center gap-1 shrink-0">
-            <button id="prevMonthBtn" type="button" aria-label="Bulan Sebelumnya" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&lsaquo;</button>
-            <span class="px-2 text-xs font-bold text-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap">${IC.calendar("w-3.5 h-3.5 text-[#1d4ed8]")} ${MONTHS[state.periodMonth - 1]} ${state.periodYear}</span>
-            <button id="nextMonthBtn" type="button" aria-label="Bulan Berikutnya" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&rsaquo;</button>
-          </div>
+  const header = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2">
+          <h2 class="text-[19px] sm:text-[20px] font-bold text-slate-800 leading-tight truncate">Data KK &amp; Iuran</h2>
+          <span id="kkCountLabel" class="wk-count-pill wk-num">${list.length} KK</span>
         </div>
-
+        <p class="text-[11px] text-slate-500 mt-0.5 wk-num truncate">${hijauCnt} lunas dari ${wajibBayarCnt} KK wajib bayar (${compliancePct}%)</p>
+      </div>
+      <div class="h-9 px-1 rounded-full m3-tonal-surface inline-flex items-center gap-0.5 shrink-0">
+        <button id="prevMonthBtn" type="button" aria-label="Bulan Sebelumnya" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&lsaquo;</button>
+        <span class="px-1.5 sm:px-2 text-[11px] sm:text-xs font-bold text-slate-800 inline-flex items-center gap-1 whitespace-nowrap">${IC.calendar("w-3.5 h-3.5 text-[#1d4ed8]")} ${MONTHS[state.periodMonth - 1]} ${state.periodYear}</span>
+        <button id="nextMonthBtn" type="button" aria-label="Bulan Berikutnya" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&rsaquo;</button>
+      </div>
+    </div>
+  `;
+  const body = `
+    <div class="px-3.5 pt-1 pb-4 sm:px-5 sm:pt-1.5 sm:pb-6 space-y-3.5">
+      <div class="flat-card p-3.5 sm:p-4 space-y-3.5">
         <div class="w-full h-2 rounded-full m3-tonal-surface overflow-hidden">
           <div class="h-full rounded-full bg-[#1d4ed8] transition-all duration-300" style="width:${compliancePct}%"></div>
         </div>
@@ -5254,20 +5489,26 @@ function renderKKList() {
       </div>
     </div>
   `;
+  return { header, body };
 }
 function renderHouseholdDetail(householdId) {
   const perms = getPerms();
   const h = state.households.find(x => x.id === householdId);
-  if (!h) return "";
+  if (!h) return { header: "", body: "" };
   const rawMembers = state.residents.filter(r => r.household_id === h.id);
   const head = getEffectiveHeadMember(rawMembers);
   const members = sortKKMembers(rawMembers, head);
   const displayAddr = (head && head.address_override) || h.address;
   const sum = getHouseholdDuesSummary(h.id);
 
-  return `
-    <div class="p-3.5 pb-6 sm:p-5 space-y-3.5">
-      <div class="flex items-center gap-2.5"><button id="backToKKBtn" type="button" class="h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-700">&larr; Detail KK</button></div>
+  const header = `
+    <div class="flex items-center justify-between gap-2.5">
+      <button id="backToKKBtn" type="button" class="h-9 px-3.5 rounded-full m3-tonal-surface text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 hover:opacity-90 transition">&larr; Detail KK</button>
+      <span class="wk-count-pill wk-num">${members.length} anggota</span>
+    </div>
+  `;
+  const body = `
+    <div class="px-3.5 pt-1 pb-4 sm:px-5 sm:pt-1.5 sm:pb-6 space-y-3.5">
       <div class="flat-card p-3.5 sm:p-4 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
@@ -5384,6 +5625,7 @@ function renderHouseholdDetail(householdId) {
       </div>
     </div>
   `;
+  return { header, body };
 }
 
 function getFilteredCashTransactions(enriched = enrichCashTransactions()) {
@@ -5457,23 +5699,24 @@ function renderCashRT() {
   const { pal } = getActivePaletteTokens();
   const chartColors = pal.chartColors || CAT_COLORS;
 
-  return `
-    <div class="p-3.5 pb-6 sm:p-5 space-y-3.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-[20px] font-bold text-slate-800">Cash RT</h2>
-          <p class="text-[11px] text-slate-500">Arus kas &amp; iuran warga RT 17</p>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          ${s.pendingCount > 0 ? `<button id="openNotifBtn" type="button" class="px-3 py-1.5 rounded-full wk-pending-pill text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-nowrap">${s.pendingCount} Pending</button>` : ''}
-          <div class="h-10 px-1.5 rounded-full m3-tonal-surface inline-flex items-center gap-1">
-            <button id="prevMonthBtn" type="button" aria-label="Bulan Sebelumnya" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&lsaquo;</button>
-            <span class="px-2 text-xs font-bold text-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap">${IC.calendar("w-3.5 h-3.5 text-[#1d4ed8]")} ${MONTHS[state.periodMonth - 1]} ${state.periodYear}</span>
-            <button id="nextMonthBtn" type="button" aria-label="Bulan Berikutnya" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&rsaquo;</button>
-          </div>
+  const header = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h2 class="text-[19px] sm:text-[20px] font-bold text-slate-800 leading-tight">Cash RT</h2>
+        <p class="text-[11px] text-slate-500 truncate">Arus kas &amp; iuran warga RT 17</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+        ${s.pendingCount > 0 ? `<button data-open-notif="1" type="button" class="px-2.5 h-9 rounded-full wk-pending-pill text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap">${s.pendingCount} Pending</button>` : ''}
+        <div class="h-9 px-1 rounded-full m3-tonal-surface inline-flex items-center gap-0.5">
+          <button id="prevMonthBtn" type="button" aria-label="Bulan Sebelumnya" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&lsaquo;</button>
+          <span class="px-1.5 sm:px-2 text-[11px] sm:text-xs font-bold text-slate-800 inline-flex items-center gap-1 whitespace-nowrap">${IC.calendar("w-3.5 h-3.5 text-[#1d4ed8]")} ${MONTHS[state.periodMonth - 1]} ${state.periodYear}</span>
+          <button id="nextMonthBtn" type="button" aria-label="Bulan Berikutnya" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&rsaquo;</button>
         </div>
       </div>
-
+    </div>
+  `;
+  const body = `
+    <div class="px-3.5 pt-1 pb-4 sm:px-5 sm:pt-1.5 sm:pb-6 space-y-3.5">
       <div class="m3-primary-card p-5 flex items-center justify-between gap-3.5">
         <div class="flex items-center gap-3.5 min-w-0">
           <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">${IC.creditCard("w-6 h-6")}</div>
@@ -5583,6 +5826,7 @@ function renderCashRT() {
       </div>
     </div>
   `;
+  return { header, body };
 }
 
 function renderLainnya() {
@@ -5600,15 +5844,16 @@ function renderLainnya() {
   }).filter(h => h._totalUnpaid > 0).sort((a, b) => a.headName.localeCompare(b.headName, "id"));
   const activePalId = MATERIAL_PALETTES[state.themePalette] ? state.themePalette : "samudra";
 
-  return `
-    <div class="p-3.5 pb-6 sm:p-5 space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-[20px] font-bold text-slate-800">${tr("lainnya_title")}</h2>
-          <p class="text-[11px] text-slate-500">Profil, laporan RT, siaran warga &amp; personalisasi</p>
-        </div>
+  const header = `
+    <div class="flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h2 class="text-[19px] sm:text-[20px] font-bold text-slate-800 leading-tight truncate">${tr("lainnya_title")}</h2>
+        <p class="text-[11px] text-slate-500 truncate">Profil, laporan RT, siaran warga &amp; personalisasi</p>
       </div>
-
+    </div>
+  `;
+  const body = `
+    <div class="px-3.5 pt-1 pb-4 sm:px-5 sm:pt-1.5 sm:pb-6 space-y-4">
       <div class="flat-card p-4 space-y-3 no-print">
         ${(() => {
           const extra = getProfileExtra(state.profile.id);
@@ -5928,15 +6173,24 @@ function renderLainnya() {
       </div>
     </div>
   `;
+  return { header, body };
 }
 
 function renderBottomNav() {
   const tabs = getNavTabsMeta();
   return `
-    <nav class="wk-bottom-nav wk-glass-bar sticky bottom-0 inset-x-0 border-t border-slate-200 grid grid-cols-5 w-full px-1 pt-1.5 pb-[max(10px,var(--wk-inset-bottom))] min-h-[72px] z-30 shrink-0 no-print">
+    <nav class="wk-bottom-nav no-print" aria-label="Navigasi Bawah">
       ${tabs.map(t => {
         const active = state.activeTab === t.id;
-        return `<button type="button" data-nav="${t.id}" class="wk-nav-item ${active ? 'active' : 'text-slate-500'} w-full min-w-0 min-h-[52px] flex flex-col items-center justify-center gap-0.5 py-0.5"><span class="wk-nav-pill ${active ? 'active' : ''} inline-flex items-center justify-center"><svg class="w-[19px] h-[19px] shrink-0" fill="none" stroke="currentColor" stroke-width="${active ? '2.1' : '1.7'}" viewBox="0 0 24 24">${t.svg}</svg></span><span class="text-[10.5px] leading-tight ${active ? 'font-bold' : 'font-medium'} whitespace-nowrap truncate max-w-full px-0.5">${t.label}</span></button>`;
+        return `
+          <button type="button" data-nav="${t.id}" aria-label="${t.label}" aria-current="${active ? 'page' : 'false'}" class="wk-nav-item ${active ? 'active' : ''}">
+            ${active
+              ? `<svg class="shrink-0" fill="currentColor" viewBox="0 0 24 24">${t.svgFilled || t.svg}</svg>`
+              : `<svg class="shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">${t.svg}</svg>`
+            }
+            <span class="wk-nav-label">${t.label}</span>
+          </button>
+        `;
       }).join("")}
     </nav>
   `;
@@ -13810,10 +14064,40 @@ function bindLoginEvents() {
 function bindScreenEvents() {
   setupPullToRefresh();
   setupCustomSelectPickers(document);
-  document.querySelectorAll("[data-nav]").forEach(btn => btn.onclick = () => { state.activeTab = btn.getAttribute("data-nav"); state.selectedHouseholdId = null; triggerNawakContextualTip(state.activeTab); render(); });
-  document.querySelectorAll("#openNotifBtn").forEach(b => { b.onclick = () => showNotificationsModal(); });
+  const stickyHdrEl = document.querySelector(".wk-sticky-header");
+  const scrollAreaEl = document.getElementById("scrollArea");
+  if (stickyHdrEl && scrollAreaEl) {
+    let scrollTicking = false;
+    const syncStickyHeader = () => {
+      scrollTicking = false;
+      stickyHdrEl.classList.toggle("is-scrolled", scrollAreaEl.scrollTop > 8);
+    };
+    syncStickyHeader();
+    scrollAreaEl.addEventListener("scroll", () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(syncStickyHeader);
+    }, { passive: true });
+  }
+  document.querySelectorAll("[data-nav]").forEach(btn => btn.onclick = () => {
+    clearTimeout(window.__wkWargaSearchT);
+    clearTimeout(window.__wkKkSearchT);
+    state.activeTab = btn.getAttribute("data-nav");
+    state.selectedHouseholdId = null;
+    triggerNawakContextualTip(state.activeTab);
+    render();
+  });
+  document.querySelectorAll("#openNotifBtn, [data-open-notif]").forEach(b => { b.onclick = () => showNotificationsModal(); });
   document.querySelectorAll("#openBroadcastBtn, #railBroadcastBtn, [data-open-broadcast]").forEach(b => { b.onclick = () => showBroadcastCenterModal(); });
-  const dashRefBtn = document.getElementById("dashManualRefreshBtn"); if (dashRefBtn) dashRefBtn.onclick = () => { showToast("Menyegarkan data real-time..."); loadAllData(false); };
+  const dashRefBtn = document.getElementById("dashManualRefreshBtn");
+  if (dashRefBtn) dashRefBtn.onclick = () => {
+    window.__wkRefreshSpinUntil = Date.now() + 560;
+    dashRefBtn.classList.remove("wk-spin-once");
+    void dashRefBtn.offsetWidth;
+    dashRefBtn.classList.add("wk-spin-once");
+    showToast("Menyegarkan data real-time...");
+    loadAllData(false);
+  };
   document.querySelectorAll("[data-warga-sort]").forEach(b => b.onclick = () => {
     state.wargaSortMode = b.getAttribute("data-warga-sort");
     try { localStorage.setItem("wk_warga_sort_mode", state.wargaSortMode); } catch (_) {}
@@ -13825,11 +14109,14 @@ function bindScreenEvents() {
     const container = nbtn.offsetParent || document.querySelector(".app-shell");
     const cw = container ? container.clientWidth : window.innerWidth;
     const ch = container ? container.clientHeight : window.innerHeight;
+    const navEl = document.querySelector(".wk-bottom-nav");
+    const hasFloatingNav = !!(navEl && getComputedStyle(navEl).display !== "none" && navEl.offsetTop > 0);
+    const maxYClamp = hasFloatingNav ? Math.max(12, navEl.offsetTop - 60) : Math.max(8, ch - 62);
+    const bubBottomReserve = hasFloatingNav ? Math.max(90, (ch - navEl.offsetTop) + 10) : 20;
     if (state.nawakPos && typeof state.nawakPos.x === "number" && typeof state.nawakPos.y === "number") {
       const maxX = Math.max(8, cw - 58);
-      const maxY = Math.max(8, ch - 62);
       const cx = Math.min(maxX, Math.max(8, Math.round(state.nawakPos.x)));
-      const cy = Math.min(maxY, Math.max(8, Math.round(state.nawakPos.y)));
+      const cy = Math.min(maxYClamp, Math.max(8, Math.round(state.nawakPos.y)));
       nbtn.style.right = "auto";
       nbtn.style.bottom = "auto";
       nbtn.style.left = cx + "px";
@@ -13854,7 +14141,7 @@ function bindScreenEvents() {
     let bubX = isRight ? (bx - bubW - 14) : (bx + bw + 14);
     bubX = Math.max(10, Math.min(Math.max(10, cw - bubW - 10), bubX));
     const bubH = nbub.offsetHeight || 114;
-    let bubY = Math.max(12, Math.min(Math.max(12, ch - bubH - 78), botCy - bubH / 2));
+    let bubY = Math.max(12, Math.min(Math.max(12, ch - bubH - bubBottomReserve), botCy - bubH / 2));
     nbub.style.left = Math.round(bubX) + "px";
     nbub.style.top = Math.round(bubY) + "px";
     nbub.style.right = "auto";
@@ -13890,8 +14177,11 @@ function bindScreenEvents() {
       const ch = container ? container.clientHeight : window.innerHeight;
       dragging = true; moved = false;
       startX = pt.clientX; startY = pt.clientY;
+      const navEl = document.querySelector(".wk-bottom-nav");
+      const hasFloatingNav = !!(navEl && getComputedStyle(navEl).display !== "none" && navEl.offsetTop > 0);
+      const maxTopClamp = hasFloatingNav ? Math.max(12, navEl.offsetTop - 60) : Math.max(8, ch - 62);
       origLeft = Math.min(Math.max(8, nawakBtn.offsetLeft), Math.max(8, cw - 58));
-      origTop = Math.min(Math.max(8, nawakBtn.offsetTop), Math.max(8, ch - 62));
+      origTop = Math.min(Math.max(8, nawakBtn.offsetTop), maxTopClamp);
       nawakBtn.style.right = "auto";
       nawakBtn.style.bottom = "auto";
       nawakBtn.style.left = Math.round(origLeft) + "px";
@@ -13907,8 +14197,10 @@ function bindScreenEvents() {
       const container = nawakBtn.offsetParent || document.querySelector(".app-shell");
       const cw = container ? container.clientWidth : window.innerWidth;
       const ch = container ? container.clientHeight : window.innerHeight;
+      const navEl = document.querySelector(".wk-bottom-nav");
+      const hasFloatingNav = !!(navEl && getComputedStyle(navEl).display !== "none" && navEl.offsetTop > 0);
       const maxX = Math.max(8, cw - 58);
-      const maxY = Math.max(8, ch - 62);
+      const maxY = hasFloatingNav ? Math.max(12, navEl.offsetTop - 60) : Math.max(8, ch - 62);
       const nx = Math.min(maxX, Math.max(8, origLeft + dx));
       const ny = Math.min(maxY, Math.max(8, origTop + dy));
       nawakBtn.style.left = Math.round(nx) + "px";
@@ -14075,21 +14367,28 @@ function bindScreenEvents() {
   const ws = document.getElementById("wargaSearchInput");
   if (ws) ws.oninput = (e) => {
     state.wargaSearch = e.target.value;
-    const filtered = getFilteredWargaData();
-    const box = document.getElementById("wargaListContainer");
-    const cnt = document.getElementById("wargaCountLabel");
-    if (cnt) cnt.textContent = `${filtered.length} warga`;
-    if (box) {
+    clearTimeout(window.__wkWargaSearchT);
+    window.__wkWargaSearchT = setTimeout(() => {
+      const box = document.getElementById("wargaListContainer");
+      if (!box) return;
+      const filtered = getFilteredWargaData();
+      const cnt = document.getElementById("wargaCountLabel");
+      if (cnt) cnt.textContent = `${filtered.length} warga`;
+      const rst = document.getElementById("clearWargaFilterBtn");
+      if (rst) {
+        const hf = !!(state.wargaSearch.trim() || state.wargaReligionFilter !== "Semua" || state.wargaStatusFilter !== "Semua");
+        rst.classList.toggle("hidden", !hf);
+      }
       box.innerHTML = renderWargaCardsHtml(filtered);
       box.querySelectorAll("[data-view-warga]").forEach(btn => btn.onclick = () => showWargaDetailModal(btn.getAttribute("data-view-warga")));
-    }
+    }, 90);
   };
   const wRelSel = document.getElementById("wargaReligionFilterSel");
   if (wRelSel) wRelSel.onchange = (e) => { state.wargaReligionFilter = e.target.value; render(); };
   const wStSel = document.getElementById("wargaStatusFilterSel");
   if (wStSel) wStSel.onchange = (e) => { state.wargaStatusFilter = e.target.value; render(); };
   const clrWFilterBtn = document.getElementById("clearWargaFilterBtn");
-  if (clrWFilterBtn) clrWFilterBtn.onclick = () => { state.wargaSearch = ""; state.wargaReligionFilter = "Semua"; state.wargaStatusFilter = "Semua"; render(); };
+  if (clrWFilterBtn) clrWFilterBtn.onclick = () => { clearTimeout(window.__wkWargaSearchT); state.wargaSearch = ""; state.wargaReligionFilter = "Semua"; state.wargaStatusFilter = "Semua"; render(); };
   document.querySelectorAll("[data-view-warga]").forEach(b => b.onclick = () => showWargaDetailModal(b.getAttribute("data-view-warga")));
   const addWBtn = document.getElementById("openAddWargaBtn"); if (addWBtn) addWBtn.onclick = showAddWargaModal;
 
@@ -14111,14 +14410,16 @@ function bindScreenEvents() {
   const kks = document.getElementById("kkSearchInput");
   if (kks) kks.oninput = (e) => {
     state.kkSearch = e.target.value;
-    const filtered = getFilteredKKData();
-    const box = document.getElementById("kkListContainer");
-    const cnt = document.getElementById("kkCountLabel");
-    if (cnt) cnt.textContent = `${filtered.length} KK`;
-    if (box) {
+    clearTimeout(window.__wkKkSearchT);
+    window.__wkKkSearchT = setTimeout(() => {
+      const box = document.getElementById("kkListContainer");
+      if (!box) return;
+      const filtered = getFilteredKKData();
+      const cnt = document.getElementById("kkCountLabel");
+      if (cnt) cnt.textContent = `${filtered.length} KK`;
       box.innerHTML = renderKKCardsHtml(filtered);
       box.querySelectorAll("[data-open-kk]").forEach(btn => btn.onclick = () => { state.selectedHouseholdId = btn.getAttribute("data-open-kk"); render(); });
-    }
+    }, 90);
   };
   const kkColSel = document.getElementById("kkColorFilterSel");
   if (kkColSel) kkColSel.onchange = (e) => { state.kkColorFilter = e.target.value; render(); };

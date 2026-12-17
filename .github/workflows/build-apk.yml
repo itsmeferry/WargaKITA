@@ -137,10 +137,10 @@ jobs:
             - **WargaKITA RT-17 v${{ env.VER_NAME }} (Version Code: ${{ env.VER_CODE }})** — `${{ env.APK_OUT }}` *(Signed Release Build)*
 
             ### Pembaruan Rilis v${{ env.VER_NAME }} (Version Code ${{ env.VER_CODE }})
-            - **Keamanan Android WebView & Origin Bridge:** Penyajian aset lokal melalui `WebViewAssetLoader` (`https://appassets.androidplatform.net`), jembatan pesan terketik `WKNative` (`WebMessageCompat`) ber-origin ketat, pemblokiran skema `intent://` tidak tepercaya, serta bundel aset vendor lokal terverifikasi SHA-256. *(Catatan: setelah pembaruan dari versi <= 38, cukup login ulang 1× karena peningkatan keamanan origin WebView).*
-            - **Keamanan Backend WebSocket & Integritas Finansial SQL (`015`):** Autentikasi WebSocket pasca-koneksi tanpa query parameter `?token=`, pembatasan payload & rate limit, idempotensi pembayaran deterministik, serta kesiapan migrasi `015_security_and_financial_hardening.sql`.
-            - **Pusat Notifikasi Android 17 & Carry-Over Saldo Kas RT:** Gestur swipe hapus notifikasi satuan + tombol **Bersihkan**, badge proporsional, serta Saldo Awal Kas RT lanjutan otomatis lintas bulan.
-            - **Pembaruan Dokumentasi & CI Validasi:** Desain ulang `README.md` bergaya Material You, sinkronisasi `CHANGELOG.md`, dan validasi otomatis unit test + emulator Android KVM API 33.
+            - **Sticky Header Terpadu di Semua Menu:** Header seluruh layar (*Dashboard, Data Warga, Data KK & Iuran, Detail KK, Cash RT, Lainnya*) kini tetap diam di bagian atas dengan efek *frosted glass* halus saat di-scroll, serta satu pil aksi terpadu di pojok kanan atas Dashboard (Siaran Info, Refresh beranimasi, & Notifikasi).
+            - **Dynamic Floating Pill Bottom Navbar & Dark Blur Scrim:** Navigasi bawah berbentuk pil mengambang gelap dengan animasi pegas saat tab aktif melebar (ikon *filled* + label utuh anti-terpotong), ditambah lapisan *blur scrim* lembut di bawahnya.
+            - **Perbaikan Bug, Clearance & Performa:** Debounce `90ms` pada pencarian Warga & KK, penghapusan duplikasi ID `openNotifBtn`, perlindungan tema floating navbar di 4 palet Material You, serta *clearance* presisi untuk area gulir, tombol FAB, dan posisi *drag* NawakAI.
+            - **Keamanan & Pondasi v1.17:** `WebViewAssetLoader` + protokol `WKNative`, autentikasi WebSocket aman, migrasi SQL `015`, *carry-over* saldo kas RT, serta pengunduhan & pemasangan update APK langsung di dalam aplikasi.
 
             ### Fitur Utama Seri v1.17
             - **Desain Android 17 (Material 3 Expressive) & Dark Mode Dinamis:** 5 tab utama, *Desktop Navigation Rail*, dan 4 palet Material You adaptif perangkat.
