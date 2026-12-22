@@ -118,8 +118,9 @@
     .wk-header-pill {
       display: inline-flex;
       align-items: center;
+      gap: 2px;
       border-radius: 9999px;
-      padding: 2px;
+      padding: 3px;
       background: var(--md-sys-color-surface-container);
       border: 1px solid var(--md-sys-color-outline-variant);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
@@ -127,8 +128,8 @@
     }
     .wk-header-pill-btn {
       position: relative;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
@@ -147,13 +148,6 @@
     }
     .wk-header-pill-btn:hover { background: var(--md-sys-color-surface-container-high); }
     .wk-header-pill-btn:active { transform: scale(0.92); }
-    .wk-header-pill-divider {
-      width: 1px;
-      height: 16px;
-      background: var(--md-sys-color-outline-variant);
-      flex-shrink: 0;
-      margin: 0 2px;
-    }
     .wk-bell-badge {
       position: absolute;
       top: -2px;
@@ -671,6 +665,282 @@
       line-height: 1.25;
       background: var(--md-primary-container);
       color: var(--md-on-primary-container);
+      flex-shrink: 0;
+    }
+    .wk-tenant-profile-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2.5px 9px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      background: #dcfce7;
+      color: #065f46;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      white-space: nowrap;
+      width: fit-content;
+    }
+    html.wk-dark .wk-tenant-profile-pill {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.32);
+    }
+    .wk-tenant-profile-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+    /* Nashira-style Bahasa (10 langs) */
+    .wk-lang-group-card {
+      border-radius: 22px;
+      overflow: hidden;
+    }
+    .wk-lang-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 13px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      color: var(--color-text);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+    .wk-lang-row:last-child { border-bottom: none; }
+    .wk-lang-row.is-active {
+      background: color-mix(in srgb, var(--md-primary-container) 34%, transparent);
+    }
+    .wk-lang-row:active {
+      background: color-mix(in srgb, var(--md-primary-container) 48%, transparent);
+    }
+    .wk-lang-code-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--color-muted);
+    }
+    .wk-lang-row.is-active .wk-lang-code-badge {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+    }
+    .wk-lang-check {
+      color: var(--color-accent);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Nashira-style Tema & Mode Tampilan */
+    .wk-theme-hero-card {
+      border-radius: 24px;
+      padding: 16px;
+    }
+    .wk-theme-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .wk-theme-mode-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: var(--color-muted);
+      transition: transform 150ms ease;
+    }
+    .wk-theme-mode-card:active { transform: scale(0.96); }
+    .wk-theme-wireframe {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1.06;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid var(--md-sys-color-outline-variant);
+      display: flex;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .wk-theme-mode-card.is-active .wk-theme-wireframe {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 1px var(--color-accent);
+    }
+    .wk-theme-mode-card.is-active {
+      color: var(--color-text);
+    }
+    .wk-wf-pane {
+      flex: 1 1 0%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 8px 8px;
+    }
+    .wk-wf-pane.is-light { background: #f8fafc; }
+    .wk-wf-pane.is-dark { background: #0f172a; }
+    .wk-wf-topbar {
+      height: 4px;
+      width: 44%;
+      margin: 0 auto;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.55);
+    }
+    .wk-wf-box {
+      border-radius: 9px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .wk-wf-pane.is-light .wk-wf-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+    .wk-wf-pane.is-dark .wk-wf-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    .wk-wf-line-muted {
+      height: 5px;
+      width: 62%;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.5);
+    }
+    .wk-wf-line-accent {
+      height: 7px;
+      width: 92%;
+      border-radius: 9999px;
+      background: var(--color-accent);
+      opacity: 0.72;
+    }
+    .wk-theme-mode-check {
+      position: absolute;
+      left: 7px;
+      bottom: 7px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: var(--color-accent);
+      color: var(--md-on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    .wk-dyn-switch {
+      position: relative;
+      width: 50px;
+      height: 30px;
+      border-radius: 9999px;
+      background: var(--md-sys-color-surface-container-highest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      padding: 3px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 200ms ease, border-color 200ms ease;
+    }
+    .wk-dyn-switch.is-on {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+    }
+    .wk-dyn-switch-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #94a3b8;
+      display: block;
+      transition: transform 200ms cubic-bezier(.22,.8,.28,1), background-color 200ms ease;
+    }
+    .wk-dyn-switch.is-on .wk-dyn-switch-thumb {
+      transform: translateX(20px);
+      background: var(--md-on-primary);
+    }
+    .wk-pal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .wk-pal-card {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 12px;
+      border-radius: 20px;
+      text-align: left;
+      background: var(--md-sys-color-surface-container-low);
+      border: 1.5px solid var(--md-sys-color-outline-variant);
+      cursor: pointer;
+      min-width: 0;
+      transition: border-color 180ms ease, background-color 180ms ease, transform 140ms ease;
+    }
+    .wk-pal-card:active { transform: scale(0.97); }
+    .wk-pal-card.is-active {
+      border-color: var(--color-accent);
+      background: color-mix(in srgb, var(--md-primary-container) 26%, var(--md-sys-color-surface-container-low));
+    }
+    .wk-pal-preview-bar {
+      width: 100%;
+      height: 36px;
+      border-radius: 12px;
+      padding: 0 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .wk-pal-preview-pill {
+      flex: 1 1 auto;
+      height: 20px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      padding: 0 7px;
+    }
+    .wk-pal-preview-pill-bar {
+      height: 5px;
+      width: 58%;
+      border-radius: 9999px;
+    }
+    .wk-pal-preview-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .wk-pal-preview-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      display: block;
+    }
+    .wk-pal-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      border: 1.8px solid var(--color-accent);
+      color: var(--color-accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
     .wk-broadcast-banner {
@@ -2507,12 +2777,13 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.0.3";
-const APP_VERSION_CODE = 53;
+const APP_VERSION = "v2.0.4";
+const APP_VERSION_CODE = 54;
 const APP_RELEASE_NOTES = [
-  "Navbar bawah diperbarui ke gaya Monokrom Elegan flat (#040404, pill aktif #1e1e20) tanpa Dynamic Color agar konsisten di semua tema.",
-  "5 pasangan ikon SVG baru (outline saat idle, filled + label saat aktif): Beranda, Warga, Iuran, Catat Kas (double bookmark), dan Lainnya.",
-  "Tampilan versi di seluruh UI tetap ringkas (v2.0.3)."
+  "Sub-halaman Bahasa baru dengan 10 pilihan bahasa (Indonesia, English, Bahasa Melayu, serta 7 bahasa daerah Nusantara) yang aktif secara live.",
+  "Sub-halaman Tema & Mode Tampilan baru berisi 3 preview mode (Sistem/Terang/Gelap), toggle Dynamic Color, dan 9 palet warna Material You.",
+  "Header Data KK & Iuran dirapikan menjadi 2 baris bersih tanpa terpotong, pill RT/RW dipisah dengan warna berbeda di tab Lainnya, tombol cepat Light/Dark tanpa pemisah di header Dashboard, dan tombol Login menjadi ringkas.",
+  "Bottom navbar Monokrom Elegan flat (#040404 / #1e1e20) tetap terkunci konsisten di semua tema."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";
@@ -2732,36 +3003,21 @@ function setNawakMood(mood, soundType = "", resetMs = 4500) {
 const RONDA_DES_2026 = [{"id":"ronda_2026-12-01","title":"Ronda Malam — Regu 1","event_date":"2026-12-01","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Selasa, 2026-12-01)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 1:\n1. Alvan Surya Prinanda\n2. Ahmad Abin\n3. Viki Anggra\n4. Ermawan\n5. Agus Warsono\n6. Sutrisno\n\nPersonel Tambahan (Warga Kost):\n7. Andintus Jama T. M. (Kost)\n8. Anjas Ngadu Timur (Kost)","_isRonda":true},{"id":"ronda_2026-12-02","title":"Ronda Malam — Regu 2","event_date":"2026-12-02","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Rabu, 2026-12-02)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 2:\n1. Agung Setyabudi\n2. Singgih\n3. Agus Wiyono\n4. Suyono\n5. Rendy\n6. Tariyono / Muchammad Ervan\n\nPersonel Tambahan (Warga Kost):\n7. Avandi Hamapati A. P. (Kost)\n8. Gregorius U. Lagoru (Kost)","_isRonda":true},{"id":"ronda_2026-12-03","title":"Ronda Malam — Regu 3","event_date":"2026-12-03","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Kamis, 2026-12-03)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 3:\n1. Farid Oktavian\n2. Eko Wahyudi / David Ferdinand Akhbar\n3. Budi Waluyo\n4. Achmad Roni\n5. Bakri\n6. Anton Darmawan\n\nPersonel Tambahan (Warga Kost):\n7. Krismon Iron Gawu (Kost)\n8. Linus Taka Leko (Kost)","_isRonda":true},{"id":"ronda_2026-12-04","title":"Ronda Malam — Regu 4","event_date":"2026-12-04","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Jumat, 2026-12-04)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 4:\n1. Luthfie Bernard Isnanda / Aldyan Rhovi Isnanda\n2. Mohammad Lukman Hakim\n3. Suyanto / M. Irianto\n4. Heri Yuli Wibowo\n5. Fibriono\n6. Agus Kariadi\n\nPersonel Tambahan (Warga Kost):\n7. Melkianus Umbu Roto (Kost)\n8. Nasaret U. Dedungara (Kost)","_isRonda":true},{"id":"ronda_2026-12-05","title":"Ronda Malam — Regu 5","event_date":"2026-12-05","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Sabtu, 2026-12-05)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 5:\n1. Novan Hermawan\n2. Sugeng P. / Mafud Nur Cholis Mulyo\n3. Nedy Djunianto\n4. Mardiono / M. Abdul Majid\n5. Agustinus Teguh Purwanto / Mamat\n6. Kasiono\n\nPersonel Tambahan (Warga Kost):\n7. Retno Umbu Kapita P. (Kost)\n8. Rion Wuta Rawa (Kost)","_isRonda":true},{"id":"ronda_2026-12-06","title":"Ronda Malam — Regu 6","event_date":"2026-12-06","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Minggu, 2026-12-06)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 6:\n1. Ferry Surya Windy\n2. Rudi Budhiono\n3. Sony Suko Hanianto\n4. Sami'un\n5. Supriyanto\n6. Teguh Mujiono\n\nPersonel Tambahan (Warga Kost):\n7. Triventus Yulianto Lake (Kost)\n8. Andintus Jama T. M. (Kost)","_isRonda":true},{"id":"ronda_2026-12-07","title":"Ronda Malam — Regu 7","event_date":"2026-12-07","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Senin, 2026-12-07)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 7:\n1. Octavian Wahyu Sampurna\n2. Didi Tugiono\n3. Jeremy\n4. Priyo Dwi Leksono\n5. Wahyu Krisna Pamungkas / Sukamto\n6. Dadang Sugeng Hariyadi\n\nPersonel Tambahan (Warga Kost):\n7. Anjas Ngadu Timur (Kost)\n8. Avandi Hamapati A. P. (Kost)","_isRonda":true},{"id":"ronda_2026-12-08","title":"Ronda Malam — Regu 8","event_date":"2026-12-08","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Selasa, 2026-12-08)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 8:\n1. Kasmani Hariadi\n2. Murdani\n3. Supriyadi\n4. Jodik Purwanto\n5. Mohammad Ismail\n6. Fitakul Hamsyah\n\nPersonel Tambahan (Warga Kost):\n7. Gregorius U. Lagoru (Kost)\n8. Krismon Iron Gawu (Kost)","_isRonda":true},{"id":"ronda_2026-12-09","title":"Ronda Malam — Regu 1","event_date":"2026-12-09","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Rabu, 2026-12-09)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 1:\n1. Alvan Surya Prinanda\n2. Ahmad Abin\n3. Viki Anggra\n4. Ermawan\n5. Agus Warsono\n6. Sutrisno\n\nPersonel Tambahan (Warga Kost):\n7. Linus Taka Leko (Kost)\n8. Melkianus Umbu Roto (Kost)","_isRonda":true},{"id":"ronda_2026-12-10","title":"Ronda Malam — Regu 2","event_date":"2026-12-10","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Kamis, 2026-12-10)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 2:\n1. Agung Setyabudi\n2. Singgih\n3. Agus Wiyono\n4. Suyono\n5. Rendy\n6. Tariyono / Muchammad Ervan\n\nPersonel Tambahan (Warga Kost):\n7. Nasaret U. Dedungara (Kost)\n8. Retno Umbu Kapita P. (Kost)","_isRonda":true},{"id":"ronda_2026-12-11","title":"Ronda Malam — Regu 3","event_date":"2026-12-11","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Jumat, 2026-12-11)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 3:\n1. Farid Oktavian\n2. Eko Wahyudi / David Ferdinand Akhbar\n3. Budi Waluyo\n4. Achmad Roni\n5. Bakri\n6. Anton Darmawan\n\nPersonel Tambahan (Warga Kost):\n7. Rion Wuta Rawa (Kost)\n8. Triventus Yulianto Lake (Kost)","_isRonda":true},{"id":"ronda_2026-12-12","title":"Ronda Malam — Regu 4","event_date":"2026-12-12","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Sabtu, 2026-12-12)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 4:\n1. Luthfie Bernard Isnanda / Aldyan Rhovi Isnanda\n2. Mohammad Lukman Hakim\n3. Suyanto / M. Irianto\n4. Heri Yuli Wibowo\n5. Fibriono\n6. Agus Kariadi\n\nPersonel Tambahan (Warga Kost):\n7. Andintus Jama T. M. (Kost)\n8. Anjas Ngadu Timur (Kost)","_isRonda":true},{"id":"ronda_2026-12-13","title":"Ronda Malam — Regu 5","event_date":"2026-12-13","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Minggu, 2026-12-13)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 5:\n1. Novan Hermawan\n2. Sugeng P. / Mafud Nur Cholis Mulyo\n3. Nedy Djunianto\n4. Mardiono / M. Abdul Majid\n5. Agustinus Teguh Purwanto / Mamat\n6. Kasiono\n\nPersonel Tambahan (Warga Kost):\n7. Avandi Hamapati A. P. (Kost)\n8. Gregorius U. Lagoru (Kost)","_isRonda":true},{"id":"ronda_2026-12-14","title":"Ronda Malam — Regu 6","event_date":"2026-12-14","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Senin, 2026-12-14)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 6:\n1. Ferry Surya Windy\n2. Rudi Budhiono\n3. Sony Suko Hanianto\n4. Sami'un\n5. Supriyanto\n6. Teguh Mujiono\n\nPersonel Tambahan (Warga Kost):\n7. Krismon Iron Gawu (Kost)\n8. Linus Taka Leko (Kost)","_isRonda":true},{"id":"ronda_2026-12-15","title":"Ronda Malam — Regu 7","event_date":"2026-12-15","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Selasa, 2026-12-15)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 7:\n1. Octavian Wahyu Sampurna\n2. Didi Tugiono\n3. Jeremy\n4. Priyo Dwi Leksono\n5. Wahyu Krisna Pamungkas / Sukamto\n6. Dadang Sugeng Hariyadi\n\nPersonel Tambahan (Warga Kost):\n7. Melkianus Umbu Roto (Kost)\n8. Nasaret U. Dedungara (Kost)","_isRonda":true},{"id":"ronda_2026-12-16","title":"Ronda Malam — Regu 8","event_date":"2026-12-16","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Rabu, 2026-12-16)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 8:\n1. Kasmani Hariadi\n2. Murdani\n3. Supriyadi\n4. Jodik Purwanto\n5. Mohammad Ismail\n6. Fitakul Hamsyah\n\nPersonel Tambahan (Warga Kost):\n7. Retno Umbu Kapita P. (Kost)\n8. Rion Wuta Rawa (Kost)","_isRonda":true},{"id":"ronda_2026-12-17","title":"Ronda Malam — Regu 1","event_date":"2026-12-17","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Kamis, 2026-12-17)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 1:\n1. Alvan Surya Prinanda\n2. Ahmad Abin\n3. Viki Anggra\n4. Ermawan\n5. Agus Warsono\n6. Sutrisno\n\nPersonel Tambahan (Warga Kost):\n7. Triventus Yulianto Lake (Kost)\n8. Andintus Jama T. M. (Kost)","_isRonda":true},{"id":"ronda_2026-12-18","title":"Ronda Malam — Regu 2","event_date":"2026-12-18","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Jumat, 2026-12-18)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 2:\n1. Agung Setyabudi\n2. Singgih\n3. Agus Wiyono\n4. Suyono\n5. Rendy\n6. Tariyono / Muchammad Ervan\n\nPersonel Tambahan (Warga Kost):\n7. Anjas Ngadu Timur (Kost)\n8. Avandi Hamapati A. P. (Kost)","_isRonda":true},{"id":"ronda_2026-12-19","title":"Ronda Malam — Regu 3","event_date":"2026-12-19","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Sabtu, 2026-12-19)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 3:\n1. Farid Oktavian\n2. Eko Wahyudi / David Ferdinand Akhbar\n3. Budi Waluyo\n4. Achmad Roni\n5. Bakri\n6. Anton Darmawan\n\nPersonel Tambahan (Warga Kost):\n7. Gregorius U. Lagoru (Kost)\n8. Krismon Iron Gawu (Kost)","_isRonda":true},{"id":"ronda_2026-12-20","title":"Ronda Malam — Regu 4","event_date":"2026-12-20","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Minggu, 2026-12-20)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 4:\n1. Luthfie Bernard Isnanda / Aldyan Rhovi Isnanda\n2. Mohammad Lukman Hakim\n3. Suyanto / M. Irianto\n4. Heri Yuli Wibowo\n5. Fibriono\n6. Agus Kariadi\n\nPersonel Tambahan (Warga Kost):\n7. Linus Taka Leko (Kost)\n8. Melkianus Umbu Roto (Kost)","_isRonda":true},{"id":"ronda_2026-12-21","title":"Ronda Malam — Regu 5","event_date":"2026-12-21","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Senin, 2026-12-21)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 5:\n1. Novan Hermawan\n2. Sugeng P. / Mafud Nur Cholis Mulyo\n3. Nedy Djunianto\n4. Mardiono / M. Abdul Majid\n5. Agustinus Teguh Purwanto / Mamat\n6. Kasiono\n\nPersonel Tambahan (Warga Kost):\n7. Nasaret U. Dedungara (Kost)\n8. Retno Umbu Kapita P. (Kost)","_isRonda":true},{"id":"ronda_2026-12-22","title":"Ronda Malam — Regu 6","event_date":"2026-12-22","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Selasa, 2026-12-22)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 6:\n1. Ferry Surya Windy\n2. Rudi Budhiono\n3. Sony Suko Hanianto\n4. Sami'un\n5. Supriyanto\n6. Teguh Mujiono\n\nPersonel Tambahan (Warga Kost):\n7. Rion Wuta Rawa (Kost)\n8. Triventus Yulianto Lake (Kost)","_isRonda":true},{"id":"ronda_2026-12-23","title":"Ronda Malam — Regu 7","event_date":"2026-12-23","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Rabu, 2026-12-23)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 7:\n1. Octavian Wahyu Sampurna\n2. Didi Tugiono\n3. Jeremy\n4. Priyo Dwi Leksono\n5. Wahyu Krisna Pamungkas / Sukamto\n6. Dadang Sugeng Hariyadi\n\nPersonel Tambahan (Warga Kost):\n7. Andintus Jama T. M. (Kost)\n8. Anjas Ngadu Timur (Kost)","_isRonda":true},{"id":"ronda_2026-12-24","title":"Ronda Malam — Regu 8","event_date":"2026-12-24","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Kamis, 2026-12-24)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 8:\n1. Kasmani Hariadi\n2. Murdani\n3. Supriyadi\n4. Jodik Purwanto\n5. Mohammad Ismail\n6. Fitakul Hamsyah\n\nPersonel Tambahan (Warga Kost):\n7. Avandi Hamapati A. P. (Kost)\n8. Gregorius U. Lagoru (Kost)","_isRonda":true},{"id":"ronda_2026-12-25","title":"Ronda Malam — Regu 1","event_date":"2026-12-25","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Jumat, 2026-12-25)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 1:\n1. Alvan Surya Prinanda\n2. Ahmad Abin\n3. Viki Anggra\n4. Ermawan\n5. Agus Warsono\n6. Sutrisno\n\nPersonel Tambahan (Warga Kost):\n7. Krismon Iron Gawu (Kost)\n8. Linus Taka Leko (Kost)","_isRonda":true},{"id":"ronda_2026-12-26","title":"Ronda Malam — Regu 2","event_date":"2026-12-26","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Sabtu, 2026-12-26)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 2:\n1. Agung Setyabudi\n2. Singgih\n3. Agus Wiyono\n4. Suyono\n5. Rendy\n6. Tariyono / Muchammad Ervan\n\nPersonel Tambahan (Warga Kost):\n7. Melkianus Umbu Roto (Kost)\n8. Nasaret U. Dedungara (Kost)","_isRonda":true},{"id":"ronda_2026-12-27","title":"Ronda Malam — Regu 3","event_date":"2026-12-27","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Minggu, 2026-12-27)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 3:\n1. Farid Oktavian\n2. Eko Wahyudi / David Ferdinand Akhbar\n3. Budi Waluyo\n4. Achmad Roni\n5. Bakri\n6. Anton Darmawan\n\nPersonel Tambahan (Warga Kost):\n7. Retno Umbu Kapita P. (Kost)\n8. Rion Wuta Rawa (Kost)","_isRonda":true},{"id":"ronda_2026-12-28","title":"Ronda Malam — Regu 4","event_date":"2026-12-28","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Senin, 2026-12-28)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 4:\n1. Luthfie Bernard Isnanda / Aldyan Rhovi Isnanda\n2. Mohammad Lukman Hakim\n3. Suyanto / M. Irianto\n4. Heri Yuli Wibowo\n5. Fibriono\n6. Agus Kariadi\n\nPersonel Tambahan (Warga Kost):\n7. Triventus Yulianto Lake (Kost)\n8. Andintus Jama T. M. (Kost)","_isRonda":true},{"id":"ronda_2026-12-29","title":"Ronda Malam — Regu 5","event_date":"2026-12-29","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Selasa, 2026-12-29)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 5:\n1. Novan Hermawan\n2. Sugeng P. / Mafud Nur Cholis Mulyo\n3. Nedy Djunianto\n4. Mardiono / M. Abdul Majid\n5. Agustinus Teguh Purwanto / Mamat\n6. Kasiono\n\nPersonel Tambahan (Warga Kost):\n7. Anjas Ngadu Timur (Kost)\n8. Avandi Hamapati A. P. (Kost)","_isRonda":true},{"id":"ronda_2026-12-30","title":"Ronda Malam — Regu 6","event_date":"2026-12-30","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Rabu, 2026-12-30)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 6:\n1. Ferry Surya Windy\n2. Rudi Budhiono\n3. Sony Suko Hanianto\n4. Sami'un\n5. Supriyanto\n6. Teguh Mujiono\n\nPersonel Tambahan (Warga Kost):\n7. Gregorius U. Lagoru (Kost)\n8. Krismon Iron Gawu (Kost)","_isRonda":true},{"id":"ronda_2026-12-31","title":"Ronda Malam — Regu 7","event_date":"2026-12-31","event_time":"22:30","location":"Pos Kamling RT 17 / RW 03 Kebonagung","description":"Jadwal Ronda Malam RT 17 / RW 03 Kebonagung (Kamis, 2026-12-31)\nWaktu: 22:30 - 04:00 WIB | Wajib Absen Kehadiran\n\nRegu 7:\n1. Octavian Wahyu Sampurna\n2. Didi Tugiono\n3. Jeremy\n4. Priyo Dwi Leksono\n5. Wahyu Krisna Pamungkas / Sukamto\n6. Dadang Sugeng Hariyadi\n\nPersonel Tambahan (Warga Kost):\n7. Linus Taka Leko (Kost)\n8. Melkianus Umbu Roto (Kost)","_isRonda":true}];
 
 const CAT_COLORS = ["#2563eb", "#0284c7", "#4f46e5", "#d97706", "#0d9488", "#64748b", "#38bdf8", "#818cf8"];
+const LEGACY_PALETTE_MAP = {
+  dinamis: "wargakita_green",
+  zamrud: "wargakita_green",
+  violet: "lavender_violet",
+  koral: "koral_senja"
+};
 const MATERIAL_PALETTES = {
-  dinamis: {
-    id: "dinamis",
-    name: "Dinamis Perangkat",
-    subtitle: "Selaras Material You Android 17",
-    swatch: "#2563eb",
-    chartColors: ["#2563eb", "#0ea5e9", "#6366f1", "#10b981", "#f59e0b", "#64748b"],
-    light: {
-      bg: "#f3f6fc", surface: "#ffffff", surfaceLowest: "#ffffff", surfaceLow: "#f8fafe",
-      surfaceSubtle: "#eaf0fa", surfaceHigh: "#dfe8f6", surfaceHighest: "#d3e0f2",
-      border: "#d5e0f2", outline: "#94a3b8", text: "#0f172a", muted: "#52637a", accent: "#1d4ed8",
-      onPrimary: "#ffffff", primaryContainer: "#dbeafe", onPrimaryContainer: "#1e3a8a",
-      secondary: "#0284c7", secondaryContainer: "#e0f2fe", tertiary: "#4f46e5", tertiaryContainer: "#e0e7ff",
-      barMuted: "#93c5fd", barActive: "#1d4ed8"
-    },
-    dark: {
-      bg: "#0b1120", surface: "#111a2e", surfaceLowest: "#080d1a", surfaceLow: "#111a2e",
-      surfaceSubtle: "#16223a", surfaceHigh: "#1c2b47", surfaceHighest: "#243554",
-      border: "#263654", outline: "#475569", text: "#f8fafc", muted: "#94a3b8", accent: "#60a5fa",
-      onPrimary: "#062147", primaryContainer: "#1e3a8a", onPrimaryContainer: "#dbeafe",
-      secondary: "#38bdf8", secondaryContainer: "#0c4a6e", tertiary: "#818cf8", tertiaryContainer: "#312e81",
-      barMuted: "#2563eb", barActive: "#facc15"
-    }
-  },
   samudra: {
     id: "samudra",
-    name: "Samudra WargaKITA",
-    subtitle: "Tegas & Klasik",
-    swatch: "#2563eb",
-    chartColors: ["#2563eb", "#38bdf8", "#6366f1", "#f59e0b", "#14b8a6", "#64748b"],
+    name: "Samudra Blue",
+    subtitle: "Ocean & Sky Blue sejuk",
+    swatch: "#3b82f6",
+    previewDark: { bg: "#101a28", capsule: "#1d3d61", pill: "#86baff", dots: ["#86baff", "#cbd5e1", "#e9c496"] },
+    previewLight: { bg: "#e8f1fc", capsule: "#c9e0fb", pill: "#1d4ed8", dots: ["#2563eb", "#64748b", "#d97706"] },
+    chartColors: ["#2563eb", "#38bdf8", "#6366f1", "#14b8a6", "#f59e0b", "#64748b"],
     light: {
       bg: "#f3f6fc", surface: "#ffffff", surfaceLowest: "#ffffff", surfaceLow: "#f8fafe",
       surfaceSubtle: "#eaf0fa", surfaceHigh: "#dfe8f6", surfaceHighest: "#d3e0f2",
@@ -2779,11 +3035,13 @@ const MATERIAL_PALETTES = {
       barMuted: "#2563eb", barActive: "#facc15"
     }
   },
-  zamrud: {
-    id: "zamrud",
-    name: "Zamrud Asri",
-    subtitle: "Sejuk & Segar",
+  wargakita_green: {
+    id: "wargakita_green",
+    name: "WargaKITA Green",
+    subtitle: "Default Emerald & Mint tenang",
     swatch: "#059669",
+    previewDark: { bg: "#0e1d17", capsule: "#134733", pill: "#6ee7b7", dots: ["#6ee7b7", "#9fb8ab", "#e9c496"] },
+    previewLight: { bg: "#e7f6ef", capsule: "#c6eedb", pill: "#047857", dots: ["#10b981", "#64748b", "#d97706"] },
     chartColors: ["#10b981", "#14b8a6", "#06b6d4", "#84cc16", "#0ea5e9", "#64748b"],
     light: {
       bg: "#f2f8f5", surface: "#ffffff", surfaceLowest: "#ffffff", surfaceLow: "#f7fbf9",
@@ -2802,11 +3060,38 @@ const MATERIAL_PALETTES = {
       barMuted: "#047857", barActive: "#facc15"
     }
   },
-  violet: {
-    id: "violet",
-    name: "Violet Senja",
-    subtitle: "Ekspresif & Rapi",
-    swatch: "#7c3aed",
+  mint_lavender: {
+    id: "mint_lavender",
+    name: "Mint & Lavender",
+    subtitle: "Pastel Mint, Periwinkle & Charcoal",
+    swatch: "#2dd4bf",
+    previewDark: { bg: "#101a1b", capsule: "#154b44", pill: "#6ee7b7", dots: ["#6ee7b7", "#b7c4ff", "#d8b4fe"] },
+    previewLight: { bg: "#eafaf5", capsule: "#c9f3e7", pill: "#0f766e", dots: ["#10b981", "#6366f1", "#a855f7"] },
+    chartColors: ["#10b981", "#818cf8", "#c084fc", "#14b8a6", "#38bdf8", "#64748b"],
+    light: {
+      bg: "#f3f7f8", surface: "#ffffff", surfaceLowest: "#ffffff", surfaceLow: "#f8fbfb",
+      surfaceSubtle: "#e8f2f1", surfaceHigh: "#dce9e8", surfaceHighest: "#cfe0df",
+      border: "#cfe0de", outline: "#839fa0", text: "#141d22", muted: "#53686f", accent: "#0f766e",
+      onPrimary: "#ffffff", primaryContainer: "#ccfbf1", onPrimaryContainer: "#115e59",
+      secondary: "#6366f1", secondaryContainer: "#e0e7ff", tertiary: "#9333ea", tertiaryContainer: "#f3e8ff",
+      barMuted: "#99f6e4", barActive: "#0f766e"
+    },
+    dark: {
+      bg: "#0b1114", surface: "#121a1f", surfaceLowest: "#080d0f", surfaceLow: "#141e23",
+      surfaceSubtle: "#1b282e", surfaceHigh: "#22333b", surfaceHighest: "#2b4049",
+      border: "#293d45", outline: "#4e6770", text: "#f1f5f9", muted: "#98acb5", accent: "#6ee7b7",
+      onPrimary: "#062b22", primaryContainer: "#134e4a", onPrimaryContainer: "#ccfbf1",
+      secondary: "#a5b4fc", secondaryContainer: "#312e81", tertiary: "#d8b4fe", tertiaryContainer: "#581c87",
+      barMuted: "#0f766e", barActive: "#c4b5fd"
+    }
+  },
+  lavender_violet: {
+    id: "lavender_violet",
+    name: "Lavender Violet",
+    subtitle: "Soft Violet & Iris lembut",
+    swatch: "#8b5cf6",
+    previewDark: { bg: "#171225", capsule: "#3b2369", pill: "#d8b4fe", dots: ["#d8b4fe", "#c4b5fd", "#f9a8d4"] },
+    previewLight: { bg: "#f3effe", capsule: "#e2d6fc", pill: "#6d28d9", dots: ["#7c3aed", "#8b5cf6", "#ec4899"] },
     chartColors: ["#8b5cf6", "#6366f1", "#ec4899", "#a855f7", "#06b6d4", "#94a3b8"],
     light: {
       bg: "#f6f4fc", surface: "#ffffff", surfaceLowest: "#ffffff", surfaceLow: "#faf8fe",
@@ -2825,11 +3110,63 @@ const MATERIAL_PALETTES = {
       barMuted: "#6d28d9", barActive: "#f472b6"
     }
   },
-  koral: {
-    id: "koral",
-    name: "Koral Hangat",
-    subtitle: "Ramah & Energik",
+  lime_citrus: {
+    id: "lime_citrus",
+    name: "Lime Citrus",
+    subtitle: "Chartreuse & Olive segar",
+    swatch: "#84cc16",
+    previewDark: { bg: "#171c0e", capsule: "#364d14", pill: "#bef264", dots: ["#bef264", "#c5d19b", "#86efac"] },
+    previewLight: { bg: "#f4f9e8", capsule: "#e1f2be", pill: "#4d7c0f", dots: ["#65a30d", "#84cc16", "#10b981"] },
+    chartColors: ["#65a30d", "#84cc16", "#10b981", "#eab308", "#0d9488", "#64748b"],
+    light: {
+      bg: "#f5f8ef", surface: "#ffffff", surfaceLowest: "#ffffff", surfaceLow: "#fafcf6",
+      surfaceSubtle: "#ebf2de", surfaceHigh: "#e0ebc9", surfaceHighest: "#d3e2b6",
+      border: "#d5e2be", outline: "#95a874", text: "#1a2210", muted: "#5c6a49", accent: "#4d7c0f",
+      onPrimary: "#ffffff", primaryContainer: "#ecfccb", onPrimaryContainer: "#365314",
+      secondary: "#15803d", secondaryContainer: "#dcfce7", tertiary: "#ca8a04", tertiaryContainer: "#fef9c3",
+      barMuted: "#bef264", barActive: "#4d7c0f"
+    },
+    dark: {
+      bg: "#0e1209", surface: "#141a0d", surfaceLowest: "#090c06", surfaceLow: "#171e10",
+      surfaceSubtle: "#212b17", surfaceHigh: "#2c391f", surfaceHighest: "#374827",
+      border: "#344425", outline: "#596e43", text: "#f4f8ec", muted: "#a4b38f", accent: "#bef264",
+      onPrimary: "#1f3006", primaryContainer: "#365314", onPrimaryContainer: "#ecfccb",
+      secondary: "#86efac", secondaryContainer: "#14532d", tertiary: "#fde047", tertiaryContainer: "#713f12",
+      barMuted: "#4d7c0f", barActive: "#fde047"
+    }
+  },
+  krem_hangat: {
+    id: "krem_hangat",
+    name: "Krem Hangat",
+    subtitle: "Warm Sand & Amber ramah mata",
+    swatch: "#d97706",
+    previewDark: { bg: "#1d1610", capsule: "#543a1f", pill: "#f5c18a", dots: ["#f5c18a", "#d6c7b2", "#86efac"] },
+    previewLight: { bg: "#fbf3e7", capsule: "#f3dfbf", pill: "#b45309", dots: ["#d97706", "#78716c", "#059669"] },
+    chartColors: ["#d97706", "#ea580c", "#10b981", "#b45309", "#ca8a04", "#78716c"],
+    light: {
+      bg: "#fbf7f0", surface: "#ffffff", surfaceLowest: "#ffffff", surfaceLow: "#fdfaf5",
+      surfaceSubtle: "#f5ede0", surfaceHigh: "#ede1cc", surfaceHighest: "#e4d3b8",
+      border: "#e5d5bc", outline: "#b49c7c", text: "#241910", muted: "#75604b", accent: "#b45309",
+      onPrimary: "#ffffff", primaryContainer: "#fef3c7", onPrimaryContainer: "#78350f",
+      secondary: "#78716c", secondaryContainer: "#f5f5f4", tertiary: "#059669", tertiaryContainer: "#d1fae5",
+      barMuted: "#fcd34d", barActive: "#b45309"
+    },
+    dark: {
+      bg: "#14100c", surface: "#1c1711", surfaceLowest: "#0e0b08", surfaceLow: "#1f1913",
+      surfaceSubtle: "#2b231b", surfaceHigh: "#382e24", surfaceHighest: "#45392d",
+      border: "#3f3327", outline: "#6e5c4a", text: "#faf4ec", muted: "#b7a593", accent: "#fdba74",
+      onPrimary: "#3b1c04", primaryContainer: "#78350f", onPrimaryContainer: "#fef3c7",
+      secondary: "#d6d3d1", secondaryContainer: "#44403c", tertiary: "#6ee7b7", tertiaryContainer: "#064e3b",
+      barMuted: "#b45309", barActive: "#fde047"
+    }
+  },
+  koral_senja: {
+    id: "koral_senja",
+    name: "Koral Senja",
+    subtitle: "Terracotta & Coral hangat",
     swatch: "#ea580c",
+    previewDark: { bg: "#1e1312", capsule: "#5c2720", pill: "#fca5a5", dots: ["#fda4af", "#fdba74", "#cbd5e1"] },
+    previewLight: { bg: "#fdf1ee", capsule: "#fad6ce", pill: "#c2410c", dots: ["#e11d48", "#ea580c", "#64748b"] },
     chartColors: ["#f97316", "#f59e0b", "#fb7185", "#eab308", "#14b8a6", "#94a3b8"],
     light: {
       bg: "#fbf6f2", surface: "#ffffff", surfaceLowest: "#ffffff", surfaceLow: "#fdfaf7",
@@ -2840,15 +3177,70 @@ const MATERIAL_PALETTES = {
       barMuted: "#fdba74", barActive: "#c2410c"
     },
     dark: {
-      bg: "#111318", surface: "#161920", surfaceLowest: "#0c0e12", surfaceLow: "#181b22",
-      surfaceSubtle: "#222631", surfaceHigh: "#2b303d", surfaceHighest: "#363c4c",
-      border: "#2c313d", outline: "#525a6e", text: "#f8fafc", muted: "#9ca3af", accent: "#fb923c",
+      bg: "#151011", surface: "#1d1618", surfaceLowest: "#0f0b0c", surfaceLow: "#21191b",
+      surfaceSubtle: "#2e2225", surfaceHigh: "#3b2c30", surfaceHighest: "#47353a",
+      border: "#423035", outline: "#6e5258", text: "#fff5f5", muted: "#bfa5a8", accent: "#fb923c",
       onPrimary: "#3b1704", primaryContainer: "#7c2d12", onPrimaryContainer: "#ffedd5",
       secondary: "#fbbf24", secondaryContainer: "#78350f", tertiary: "#fb7185", tertiaryContainer: "#881337",
-      barMuted: "#7c3816", barActive: "#facc15"
+      barMuted: "#9a3412", barActive: "#fde047"
+    }
+  },
+  teal_nusantara: {
+    id: "teal_nusantara",
+    name: "Teal Nusantara",
+    subtitle: "Cyan & Deep Teal elegan",
+    swatch: "#0d9488",
+    previewDark: { bg: "#0c1c1e", capsule: "#124e55", pill: "#5eead4", dots: ["#67e8f9", "#5eead4", "#cbd5e1"] },
+    previewLight: { bg: "#e8f8f8", capsule: "#c4ecee", pill: "#0f766e", dots: ["#0891b2", "#0d9488", "#64748b"] },
+    chartColors: ["#0d9488", "#06b6d4", "#0284c7", "#10b981", "#6366f1", "#64748b"],
+    light: {
+      bg: "#f1f8f9", surface: "#ffffff", surfaceLowest: "#ffffff", surfaceLow: "#f6fbfc",
+      surfaceSubtle: "#e4f2f4", surfaceHigh: "#d4eaed", surfaceHighest: "#c3e0e4",
+      border: "#c8e1e4", outline: "#7fa5aa", text: "#0c2024", muted: "#4b6f75", accent: "#0f766e",
+      onPrimary: "#ffffff", primaryContainer: "#ccfbf1", onPrimaryContainer: "#115e59",
+      secondary: "#0891b2", secondaryContainer: "#cffafe", tertiary: "#0284c7", tertiaryContainer: "#e0f2fe",
+      barMuted: "#5eead4", barActive: "#0f766e"
+    },
+    dark: {
+      bg: "#071416", surface: "#0d1d20", surfaceLowest: "#040e10", surfaceLow: "#102226",
+      surfaceSubtle: "#162f34", surfaceHigh: "#1e3e44", surfaceHighest: "#264e56",
+      border: "#22464d", outline: "#406f78", text: "#ecfeff", muted: "#8eb5bc", accent: "#2dd4bf",
+      onPrimary: "#042f2e", primaryContainer: "#115e59", onPrimaryContainer: "#ccfbf1",
+      secondary: "#22d3ee", secondaryContainer: "#164e63", tertiary: "#38bdf8", tertiaryContainer: "#075985",
+      barMuted: "#0f766e", barActive: "#67e8f9"
+    }
+  },
+  slate_minimal: {
+    id: "slate_minimal",
+    name: "Slate Minimal",
+    subtitle: "Neutral Steel & Graphite bersih",
+    swatch: "#64748b",
+    previewDark: { bg: "#12151a", capsule: "#2d3540", pill: "#cbd5e1", dots: ["#94a3b8", "#64748b", "#e2e8f0"] },
+    previewLight: { bg: "#f1f5f9", capsule: "#dde4ec", pill: "#334155", dots: ["#475569", "#64748b", "#94a3b8"] },
+    chartColors: ["#334155", "#64748b", "#0ea5e9", "#10b981", "#f59e0b", "#94a3b8"],
+    light: {
+      bg: "#f4f6f8", surface: "#ffffff", surfaceLowest: "#ffffff", surfaceLow: "#f9fafb",
+      surfaceSubtle: "#edf0f3", surfaceHigh: "#e2e6eb", surfaceHighest: "#d5dce3",
+      border: "#d7dde4", outline: "#94a0ad", text: "#111827", muted: "#5b6675", accent: "#334155",
+      onPrimary: "#ffffff", primaryContainer: "#e2e8f0", onPrimaryContainer: "#0f172a",
+      secondary: "#475569", secondaryContainer: "#f1f5f9", tertiary: "#0284c7", tertiaryContainer: "#e0f2fe",
+      barMuted: "#94a3b8", barActive: "#334155"
+    },
+    dark: {
+      bg: "#0c0f14", surface: "#13171f", surfaceLowest: "#080a0e", surfaceLow: "#161b24",
+      surfaceSubtle: "#1f2530", surfaceHigh: "#293140", surfaceHighest: "#343e50",
+      border: "#2e3747", outline: "#546075", text: "#f1f5f9", muted: "#98a3b3", accent: "#cbd5e1",
+      onPrimary: "#0f172a", primaryContainer: "#334155", onPrimaryContainer: "#f1f5f9",
+      secondary: "#94a3b8", secondaryContainer: "#1e293b", tertiary: "#38bdf8", tertiaryContainer: "#0c4a6e",
+      barMuted: "#475569", barActive: "#38bdf8"
     }
   }
 };
+function normalizePaletteId(raw) {
+  if (!raw) return "samudra";
+  if (MATERIAL_PALETTES[raw]) return raw;
+  return LEGACY_PALETTE_MAP[raw] || "samudra";
+}
 const RAW_TRIGGER_ACTIONS = new Set(["insert", "update", "delete", "record_payment_atomic", "DEVELOPER_RESET_MONTHLY_DATA"]);
 
 const CASH_CATEGORIES = {
@@ -2872,7 +3264,8 @@ const state = {
   updateInfo: null,
   updateCheckedOnce: false,
   themeMode: localStorage.getItem("wk_theme") || "system",
-  themePalette: localStorage.getItem("wk_theme_palette") || (window.AndroidBridge && typeof window.AndroidBridge.getDevicePaletteJson === "function" ? "dinamis" : "samudra"),
+  themePalette: normalizePaletteId(localStorage.getItem("wk_theme_palette")),
+  dynamicColor: localStorage.getItem("wk_dynamic_color") || (localStorage.getItem("wk_theme_palette") === "dinamis" ? "on" : "off"),
   glassMode: localStorage.getItem("wk_glass_mode") || "on",
   lang: localStorage.getItem("wk_lang") || "id",
   cashSearch: "",
@@ -2882,6 +3275,7 @@ const state = {
   cashPage: 1,
   auditPage: 1,
   settingsOpen: false,
+  settingsSubView: "",
   yearCashTransactions: [],
   prevMonthExtraTx: [],
   nawakExportCols: ["name", "address", "kk", "nik", "rel", "dob", "phone", "status"],
@@ -3132,10 +3526,10 @@ function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
 function maskLast4(val) { return val ? "••••" + String(val).slice(-4) : "-"; }
 function greetingText() {
   const h = new Date(Date.now() + 7 * 3600000).getUTCHours();
-  if (h < 11) return "Selamat Pagi,";
-  if (h < 15) return "Selamat Siang,";
-  if (h < 18) return "Selamat Sore,";
-  return "Selamat Malam,";
+  if (h < 11) return tr("greet_morn");
+  if (h < 15) return tr("greet_noon");
+  if (h < 18) return tr("greet_eve");
+  return tr("greet_night");
 }
 
 function getDeviceDynamicPaletteRaw() {
@@ -3149,10 +3543,10 @@ function getDeviceDynamicPaletteRaw() {
 }
 
 function getActivePaletteTokens(isDark = document.documentElement.classList.contains("wk-dark")) {
-  const palId = MATERIAL_PALETTES[state.themePalette] ? state.themePalette : "samudra";
+  const palId = normalizePaletteId(state.themePalette);
   const basePal = MATERIAL_PALETTES[palId];
   const baseTokens = isDark ? basePal.dark : basePal.light;
-  if (palId === "dinamis") {
+  if ((state.dynamicColor || "off") === "on") {
     const dev = getDeviceDynamicPaletteRaw();
     if (dev && dev.supported) {
       const matchScheme = (!!dev.isDark === !!isDark);
@@ -3430,12 +3824,13 @@ function formatDbActionError(err, fallback = "Terjadi kesalahan") {
 
 function applyTheme(mode, paletteId) {
   const m = mode || state.themeMode || "system";
-  const p = paletteId && MATERIAL_PALETTES[paletteId] ? paletteId : (state.themePalette || "samudra");
+  const p = normalizePaletteId(paletteId || state.themePalette);
   state.themeMode = m;
   state.themePalette = p;
   try {
     localStorage.setItem("wk_theme", m);
     localStorage.setItem("wk_theme_palette", p);
+    localStorage.setItem("wk_dynamic_color", state.dynamicColor || "off");
     localStorage.setItem("wk_glass_mode", state.glassMode || "on");
   } catch (_) {}
   let dark = false;
@@ -3905,54 +4300,236 @@ function closeModal() {
 }
 
 
+const LANG_GROUPS = [
+  {
+    key: "lang_grp_intl",
+    fallback: "Indonesia & Internasional",
+    items: [
+      { code: "id", badge: "ID", name: "Indonesia" },
+      { code: "en", badge: "EN", name: "English" },
+      { code: "ms", badge: "MS", name: "Bahasa Melayu" }
+    ]
+  },
+  {
+    key: "lang_grp_region",
+    fallback: "Bahasa Daerah Nusantara",
+    items: [
+      { code: "jv", badge: "JV", name: "Basa Jawa" },
+      { code: "su", badge: "SU", name: "Basa Sunda" },
+      { code: "ma", badge: "MA", name: "Basa Madura" },
+      { code: "mi", badge: "MI", name: "Baso Minangkabau" },
+      { code: "bj", badge: "BJ", name: "Bahasa Banjar" },
+      { code: "ba", badge: "BA", name: "Basa Bali" },
+      { code: "bt", badge: "BT", name: "Hata Batak" }
+    ]
+  }
+];
+function getLangMeta(code) {
+  for (const g of LANG_GROUPS) {
+    const f = g.items.find(x => x.code === code);
+    if (f) return f;
+  }
+  return LANG_GROUPS[0].items[0];
+}
 const I18N = {
   id: {
-    nav_dashboard: "Dashboard", nav_warga: "Data Warga", nav_kk: "Data KK", nav_cash: "Cash RT", nav_lainnya: "Lainnya",
+    nav_dashboard: "Beranda", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Cash RT", nav_lainnya: "Lainnya",
+    warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Cash RT",
     kpi_kk: "Total KK", kpi_warga: "Total Warga", kpi_kas: "Kas RT", kpi_tunggakan: "Tunggakan",
-    income_month: "Pemasukan Bulan Ini", view_detail: "Lihat Detail ›", pull_refresh: "Tarik layar ke bawah untuk segarkan data",
+    income_month: "Pemasukan Bulan Ini", view_detail: "Lihat Detail ›", view_all: "Lihat Semua →", pull_refresh: "Tarik layar ke bawah untuk segarkan data",
     btn_add_warga: "+ Tambah Warga", btn_pay: "+ Catat Bayar", btn_cash: "+ Catat Kas",
-    lainnya_title: "Lainnya & Laporan", logout: "Keluar", photo: "Foto", edit_profile: "Edit Profil", password: "Password",
-    theme_title: "Tampilan & Tema Aplikasi", theme_light: "Terang", theme_dark: "Gelap", theme_device: "Device",
-    lang_title: "Bahasa Aplikasi", lang_sub: "Pilih bahasa antarmuka",
+    btn_login: "Login", btn_edit: "Edit", btn_save: "Simpan", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarkan",
+    lainnya_title: "Lainnya", lainnya_sub: "Pusat menu & laporan", logout: "Keluar", photo: "Foto", edit_profile: "Edit Profil", password: "Password",
+    settings_title: "Pengaturan", settings_sub: "Akun, tema, bahasa & lingkungan",
+    sec_account: "Akun & Keamanan", sec_display: "Tampilan & Bahasa", sec_app: "Lingkungan & Aplikasi",
+    theme_menu_title: "Tema & Mode Tampilan", theme_menu_sub: "Sembilan palet tema Android 17 Material You dengan mode Terang, Gelap, dan Ikuti Sistem.",
+    theme_mode_card_title: "Mode Tampilan & Material You", theme_light: "Terang", theme_dark: "Gelap", theme_system: "Sistem", theme_device: "Sistem",
+    dynamic_color_title: "Material You Dynamic Color",
+    dynamic_color_on_sub: "Aktif: mengikuti warna wallpaper perangkat Android.",
+    dynamic_color_off_sub: "Nonaktif: memakai palet warna manual pilihan Anda di bawah.",
+    palette_grid_title: "Palet Warna Material You", palette_count_lbl: "9 pilihan",
+    card_style_lbl: "Gaya Kartu",
+    lang_title: "Bahasa", lang_sub: "Pilih bahasa antarmuka aplikasi",
+    lang_grp_intl: "Indonesia & Internasional", lang_grp_region: "Bahasa Daerah Nusantara",
+    lang_lbl: "Bahasa",
+    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Tahunan", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    broadcast_title: "Siaran Info Warga", recent_activity: "Riwayat Aktivitas (3 Terbaru)", empty_activity: "Belum ada aktivitas tercatat.",
     app_title: "Aplikasi WargaKITA", dl_apk: "Unduh APK Terbaru", check_upd: "Cek Update Aplikasi",
-    greet_morn: "Selamat Pagi,", greet_noon: "Selamat Siang,", greet_eve: "Selamat Sore,", greet_night: "Selamat Malam,",
-    lang_lbl: "Bahasa", dev_panel: "Panel Khusus Developer", dev_sub: "Kontrol akses & pemeliharaan data",
+    greet_morn: "Selamat Pagi", greet_noon: "Selamat Siang", greet_eve: "Selamat Sore", greet_night: "Selamat Malam",
+    dev_panel: "Panel Khusus Developer", dev_sub: "Kontrol akses & pemeliharaan data",
     dev_reset_pass: "Ubah Password User", dev_reset_month: "Reset Data Bulan Ini ke 0",
     rep_1m: "Laporan Keuangan 1 Bulan", rep_open: "Saldo Awal", rep_in: "Total Pemasukan", rep_out: "Total Pengeluaran", rep_end: "Saldo Akhir",
     rep_in_cat: "Rincian Pemasukan per Kategori", rep_out_cat: "Rincian Pengeluaran", rep_unpaid: "Daftar KK Belum Lunas",
     btn_png: "Share / Unduh PNG", btn_pdf: "Share / Unduh PDF", btn_excel: "Export Database Warga Global (Excel)"
   },
   en: {
-    nav_dashboard: "Dashboard", nav_warga: "Residents", nav_kk: "Households", nav_cash: "RT Cash", nav_lainnya: "More",
+    nav_dashboard: "Home", nav_warga: "Residents", nav_kk: "Dues", nav_cash: "Cash RT", nav_lainnya: "More",
+    warga_title: "Residents", kk_title: "Households & Dues", cash_title: "Cash RT",
     kpi_kk: "Total Families", kpi_warga: "Residents", kpi_kas: "RT Balance", kpi_tunggakan: "Arrears",
-    income_month: "Monthly Income", view_detail: "View Details ›", pull_refresh: "Pull down to refresh data",
+    income_month: "Monthly Income", view_detail: "View Details ›", view_all: "View All →", pull_refresh: "Pull down to refresh data",
     btn_add_warga: "+ Add Resident", btn_pay: "+ Record Payment", btn_cash: "+ Record Cash",
-    lainnya_title: "More & Reports", logout: "Sign Out", photo: "Photo", edit_profile: "Edit Profile", password: "Password",
-    theme_title: "App Appearance & Theme", theme_light: "Light", theme_dark: "Dark", theme_device: "Device",
-    lang_title: "App Language", lang_sub: "Choose interface language",
+    btn_login: "Login", btn_edit: "Edit", btn_save: "Save", btn_cancel: "Cancel", btn_close: "Close", btn_broadcast: "Broadcast",
+    lainnya_title: "More", lainnya_sub: "Menu hub & reports", logout: "Sign Out", photo: "Photo", edit_profile: "Edit Profile", password: "Password",
+    settings_title: "Settings", settings_sub: "Account, theme, language & environment",
+    sec_account: "Account & Security", sec_display: "Appearance & Language", sec_app: "Environment & App",
+    theme_menu_title: "Theme & Display Mode", theme_menu_sub: "Nine Android 17 Material You palettes with Light, Dark, and System modes.",
+    theme_mode_card_title: "Display Mode & Material You", theme_light: "Light", theme_dark: "Dark", theme_system: "System", theme_device: "System",
+    dynamic_color_title: "Material You Dynamic Color",
+    dynamic_color_on_sub: "Active: follows your Android wallpaper colors.",
+    dynamic_color_off_sub: "Off: uses your selected manual palette below.",
+    palette_grid_title: "Material You Color Palettes", palette_count_lbl: "9 choices",
+    card_style_lbl: "Card Style",
+    lang_title: "Language", lang_sub: "Choose app interface language",
+    lang_grp_intl: "Indonesian & International", lang_grp_region: "Regional Languages",
+    lang_lbl: "Language",
+    bento_monthly: "Monthly Report", bento_annual: "Annual Recap", bento_database: "Resident Database", bento_dev: "Developer Panel",
+    broadcast_title: "Live Broadcast", recent_activity: "Recent Activity (Latest 3)", empty_activity: "No activity recorded yet.",
     app_title: "WargaKITA App", dl_apk: "Download Latest APK", check_upd: "Check for Updates",
-    greet_morn: "Good Morning,", greet_noon: "Good Afternoon,", greet_eve: "Good Evening,", greet_night: "Good Night,",
-    lang_lbl: "Language", dev_panel: "Developer Control Panel", dev_sub: "Access control & data maintenance",
+    greet_morn: "Good Morning", greet_noon: "Good Afternoon", greet_eve: "Good Evening", greet_night: "Good Night",
+    dev_panel: "Developer Control Panel", dev_sub: "Access control & data maintenance",
     dev_reset_pass: "Change User Password", dev_reset_month: "Reset This Month Data to 0",
     rep_1m: "Monthly Financial Report", rep_open: "Opening Balance", rep_in: "Total Income", rep_out: "Total Expense", rep_end: "Closing Balance",
     rep_in_cat: "Income Breakdown by Category", rep_out_cat: "Expense Breakdown", rep_unpaid: "Unpaid Households",
     btn_png: "Share / Download PNG", btn_pdf: "Share / Download PDF", btn_excel: "Export Global Residents (Excel)"
   },
+  ms: {
+    nav_dashboard: "Utama", nav_warga: "Penduduk", nav_kk: "Yuran", nav_cash: "Tunai RT", nav_lainnya: "Lainnya",
+    warga_title: "Data Penduduk", kk_title: "Data KK & Yuran", cash_title: "Tunai RT",
+    kpi_kk: "Jumlah KK", kpi_warga: "Jumlah Penduduk", kpi_kas: "Tabung RT", kpi_tunggakan: "Tunggakan",
+    income_month: "Pendapatan Bulan Ini", view_detail: "Lihat Butiran ›", view_all: "Lihat Semua →", pull_refresh: "Tarik ke bawah untuk segarkan data",
+    btn_add_warga: "+ Tambah Penduduk", btn_pay: "+ Rekod Bayaran", btn_cash: "+ Rekod Tunai",
+    btn_login: "Login", btn_edit: "Edit", btn_save: "Simpan", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarkan",
+    lainnya_title: "Lainnya", lainnya_sub: "Pusat menu & laporan", logout: "Log Keluar", photo: "Foto", edit_profile: "Edit Profil", password: "Kata Laluan",
+    settings_title: "Tetapan", settings_sub: "Akaun, tema, bahasa & persekitaran",
+    sec_account: "Akaun & Keselamatan", sec_display: "Paparan & Bahasa", sec_app: "Persekitaran & Aplikasi",
+    theme_menu_title: "Tema & Mod Paparan", theme_menu_sub: "Sembilan palet tema Android 17 Material You dengan mod Cerah, Gelap, dan Ikut Sistem.",
+    theme_mode_card_title: "Mod Paparan & Material You", theme_light: "Cerah", theme_dark: "Gelap", theme_system: "Sistem", theme_device: "Sistem",
+    dynamic_color_title: "Material You Dynamic Color",
+    dynamic_color_on_sub: "Aktif: ikut warna latar belakang Android.",
+    dynamic_color_off_sub: "Tidak aktif: guna palet manual pilihan di bawah.",
+    palette_grid_title: "Palet Warna Material You", palette_count_lbl: "9 pilihan",
+    card_style_lbl: "Gaya Kad",
+    lang_title: "Bahasa", lang_sub: "Pilih bahasa antara muka",
+    lang_grp_intl: "Indonesia & Antarabangsa", lang_grp_region: "Bahasa Daerah Nusantara",
+    lang_lbl: "Bahasa",
+    bento_monthly: "Laporan Bulanan", bento_annual: "Ringkasan Tahunan", bento_database: "Pangkalan Data", bento_dev: "Panel Pembangun",
+    broadcast_title: "Siaran Info Penduduk", recent_activity: "Aktiviti Terkini (3 Terbaru)", empty_activity: "Belum ada aktiviti direkod.",
+    app_title: "Aplikasi WargaKITA", dl_apk: "Muat Turun APK Terkini", check_upd: "Semak Kemas Kini",
+    greet_morn: "Selamat Pagi", greet_noon: "Selamat Tengah Hari", greet_eve: "Selamat Petang", greet_night: "Selamat Malam",
+    dev_panel: "Panel Khas Pembangun", dev_sub: "Kawalan akses & penyelenggaraan data"
+  },
   jv: {
-    nav_dashboard: "Dashboard", nav_warga: "Data Warga", nav_kk: "Data KK", nav_cash: "Kas RT", nav_lainnya: "Liyane",
+    nav_dashboard: "Omah", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Liyane",
+    warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
     kpi_kk: "Total KK", kpi_warga: "Cacah Warga", kpi_kas: "Kas RT", kpi_tunggakan: "Tunggakan",
-    income_month: "Pemasukan Wulan Iki", view_detail: "Deleng Rincian ›", pull_refresh: "Tarik layar mengisor gawe nyegerne data",
-    btn_add_warga: "+ Tambah Warga", btn_pay: "+ Catet Bayar", btn_cash: "+ Catet Kas",
-    lainnya_title: "Liyane & Laporan", logout: "Metu", photo: "Foto", edit_profile: "Owahi Profil", password: "Sandi",
-    theme_title: "Tampilan & Tema Aplikasi", theme_light: "Padhang", theme_dark: "Peteng", theme_device: "Perangkat",
-    lang_title: "Boso Aplikasi", lang_sub: "Pilih boso tampilan",
+    income_month: "Pemasukan Wulan Iki", view_detail: "Deleng Rincian ›", view_all: "Deleng Kabeh →", pull_refresh: "Tarik layar mengisor kanggo nyegerake data",
+    btn_add_warga: "+ Tambah Warga", btn_pay: "+ Cathet Bayar", btn_cash: "+ Cathet Kas",
+    btn_login: "Login", btn_edit: "Owahi", btn_save: "Simpen", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarake",
+    lainnya_title: "Liyane", lainnya_sub: "Pusat menu & laporan", logout: "Metu", photo: "Foto", edit_profile: "Owahi Profil", password: "Sandi",
+    settings_title: "Setelan", settings_sub: "Akun, tema, basa & lingkungan",
+    sec_account: "Akun & Keamanan", sec_display: "Tampilan & Basa", sec_app: "Lingkungan & Aplikasi",
+    theme_menu_title: "Tema & Mode Tampilan", theme_menu_sub: "Sangang palet tema Android 17 Material You kanthi mode Padhang, Peteng, lan Melu Sistem.",
+    theme_mode_card_title: "Mode Tampilan & Material You", theme_light: "Padhang", theme_dark: "Peteng", theme_system: "Sistem", theme_device: "Sistem",
+    dynamic_color_title: "Material You Dynamic Color",
+    dynamic_color_on_sub: "Aktif: ngetutake warna wallpaper HP Android.",
+    dynamic_color_off_sub: "Mati: nganggo palet manual pilihan sampeyan ing ngisor.",
+    palette_grid_title: "Palet Warna Material You", palette_count_lbl: "9 pilihan",
+    card_style_lbl: "Gaya Kartu",
+    lang_title: "Basa", lang_sub: "Pilih basa tampilan aplikasi",
+    lang_grp_intl: "Indonesia & Internasional", lang_grp_region: "Basa Daerah Nusantara",
+    lang_lbl: "Basa",
+    bento_monthly: "Laporan Wulan", bento_annual: "Rekap Taunan", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    broadcast_title: "Siaran Info Warga", recent_activity: "Riwayat Aktivitas (3 Anyar)", empty_activity: "Durung ana aktivitas kecathet.",
     app_title: "Aplikasi WargaKITA", dl_apk: "Unduh APK Anyar", check_upd: "Cek Update Aplikasi",
-    greet_morn: "Sugeng Enjang,", greet_noon: "Sugeng Siang,", greet_eve: "Sugeng Sonten,", greet_night: "Sugeng Dalu,",
-    lang_lbl: "Boso", dev_panel: "Panel Khusus Developer", dev_sub: "Kontrol akses & pangaturan data",
-    dev_reset_pass: "Ganti Sandi User", dev_reset_month: "Reset Data Wulan Iki dadi 0",
-    rep_1m: "Laporan Keuangan 1 Wulan", rep_open: "Saldo Awal", rep_in: "Total Pemasukan", rep_out: "Total Pengeluaran", rep_end: "Saldo Akhir",
-    rep_in_cat: "Rincian Pemasukan per Kategori", rep_out_cat: "Rincian Pengeluaran", rep_unpaid: "Daftar KK Durung Lunas",
-    btn_png: "Share / Unduh PNG", btn_pdf: "Share / Unduh PDF", btn_excel: "Export Database Warga Global (Excel)"
+    greet_morn: "Sugeng Enjang", greet_noon: "Sugeng Siang", greet_eve: "Sugeng Sonten", greet_night: "Sugeng Dalu",
+    dev_panel: "Panel Khusus Developer", dev_sub: "Kontrol akses & pangaturan data"
+  },
+  su: {
+    nav_dashboard: "Beranda", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Sanesna",
+    warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
+    kpi_kk: "Jumlah KK", kpi_warga: "Jumlah Warga", kpi_kas: "Kas RT", kpi_tunggakan: "Tunggakan",
+    income_month: "Pamasukan Bulan Ieu", view_detail: "Tingali Rincian ›", view_all: "Tingali Sadaya →", pull_refresh: "Tarik layar ka handap pikeun ngasegerkeun",
+    btn_add_warga: "+ Tambah Warga", btn_pay: "+ Catet Mayar", btn_cash: "+ Catet Kas",
+    btn_login: "Login", btn_edit: "Edit", btn_save: "Simpen", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarkeun",
+    lainnya_title: "Sanesna", lainnya_sub: "Puseur menu & laporan", logout: "Kaluar",
+    settings_title: "Pangaturan", settings_sub: "Akun, tema, basa & lingkungan",
+    sec_account: "Akun & Kaamanan", sec_display: "Tampilan & Basa", sec_app: "Lingkungan & Aplikasi",
+    theme_menu_title: "Tema & Mode Tampilan", theme_light: "Caang", theme_dark: "Poek", theme_system: "Sistem",
+    lang_title: "Basa", lang_sub: "Pilih basa tampilan aplikasi",
+    lang_grp_intl: "Indonesia & Internasional", lang_grp_region: "Basa Daerah Nusantara",
+    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Taunan", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    broadcast_title: "Siaran Info Warga", recent_activity: "Aktivitas Panganyarna (3)", empty_activity: "Teu acan aya aktivitas kacatet.",
+    greet_morn: "Wilujeng Enjing", greet_noon: "Wilujeng Siang", greet_eve: "Wilujeng Sonten", greet_night: "Wilujeng Wengi"
+  },
+  ma: {
+    nav_dashboard: "Beranda", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Laenna",
+    warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
+    btn_add_warga: "+ Tamba Warga", btn_pay: "+ Catet Bajar", btn_cash: "+ Catet Kas",
+    btn_login: "Login", btn_edit: "Oba", btn_save: "Simpen", btn_cancel: "Batal", btn_close: "Totop", btn_broadcast: "Siaraghi",
+    lainnya_title: "Laenna", lainnya_sub: "Pusat menu & laporan", logout: "Kalowar",
+    settings_title: "Pangatoran", settings_sub: "Akun, tema, bhasa & lingkungan",
+    sec_account: "Akun & Kaamanan", sec_display: "Tampilan & Bhasa", sec_app: "Lingkungan & Aplikasi",
+    theme_menu_title: "Tema & Mode Tampilan", theme_light: "Terang", theme_dark: "Peteng", theme_system: "Sistem",
+    lang_title: "Basa", lang_sub: "Pele bhasa aplikasi",
+    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Taonan", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    broadcast_title: "Siaran Info Warga", recent_activity: "Aktivitas Anyar (3)", empty_activity: "Gita bada aktivitas.",
+    greet_morn: "Selamat Lagghu", greet_noon: "Selamat Seyang", greet_eve: "Selamat Sore", greet_night: "Selamat Malem"
+  },
+  mi: {
+    nav_dashboard: "Beranda", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Lainnyo",
+    warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
+    btn_add_warga: "+ Tambah Warga", btn_pay: "+ Catat Bayia", btn_cash: "+ Catat Kas",
+    btn_login: "Login", btn_edit: "Ubah", btn_save: "Simpan", btn_cancel: "Batal", btn_close: "Tutuik", btn_broadcast: "Siarkan",
+    lainnya_title: "Lainnyo", lainnya_sub: "Pusat menu & laporan", logout: "Kalua",
+    settings_title: "Pangaturan", settings_sub: "Akun, tema, baso & lingkungan",
+    sec_account: "Akun & Kaamanan", sec_display: "Tampilan & Baso", sec_app: "Lingkungan & Aplikasi",
+    theme_menu_title: "Tema & Mode Tampilan", theme_light: "Tarang", theme_dark: "Galok", theme_system: "Sistem",
+    lang_title: "Baso", lang_sub: "Piliah baso tampilan aplikasi",
+    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Tahunan", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    broadcast_title: "Siaran Info Warga", recent_activity: "Aktivitas Tabaru (3)", empty_activity: "Alun ado aktivitas tacatat.",
+    greet_morn: "Salamaik Pagi", greet_noon: "Salamaik Siang", greet_eve: "Salamaik Sore", greet_night: "Salamaik Malam"
+  },
+  bj: {
+    nav_dashboard: "Beranda", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Lainnya",
+    warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
+    btn_add_warga: "+ Tambah Warga", btn_pay: "+ Catat Bayar", btn_cash: "+ Catat Kas",
+    btn_login: "Login", btn_edit: "Ubah", btn_save: "Simpan", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarakan",
+    lainnya_title: "Lainnya", lainnya_sub: "Pusat menu & laporan", logout: "Kaluar",
+    settings_title: "Pangaturan", settings_sub: "Akun, tema, bahasa & lingkungan",
+    sec_account: "Akun & Kaamanan", sec_display: "Tampilan & Bahasa", sec_app: "Lingkungan & Aplikasi",
+    theme_menu_title: "Tema & Mode Tampilan", theme_light: "Tarang", theme_dark: "Kadap", theme_system: "Sistem",
+    lang_title: "Bahasa", lang_sub: "Pilih bahasa tampilan aplikasi",
+    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Tahunan", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    broadcast_title: "Siaran Info Warga", recent_activity: "Aktivitas Hanyar (3)", empty_activity: "Balum ada aktivitas tacatat.",
+    greet_morn: "Salamat Pagi", greet_noon: "Salamat Siang", greet_eve: "Salamat Kamarian", greet_night: "Salamat Malam"
+  },
+  ba: {
+    nav_dashboard: "Umah", nav_warga: "Krama", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Lianan",
+    warga_title: "Data Krama", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
+    btn_add_warga: "+ Tambah Krama", btn_pay: "+ Catet Bayah", btn_cash: "+ Catet Kas",
+    btn_login: "Login", btn_edit: "Ubah", btn_save: "Simpen", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarang",
+    lainnya_title: "Lianan", lainnya_sub: "Pusat menu & laporan", logout: "Medal",
+    settings_title: "Pangaturan", settings_sub: "Akun, tema, basa & lingkungan",
+    sec_account: "Akun & Kaamanan", sec_display: "Tampilan & Basa", sec_app: "Lingkungan & Aplikasi",
+    theme_menu_title: "Tema & Mode Tampilan", theme_light: "Galang", theme_dark: "Peteng", theme_system: "Sistem",
+    lang_title: "Basa", lang_sub: "Pilih basa tampilan aplikasi",
+    bento_monthly: "Laporan Sasih", bento_annual: "Rekap Warsa", bento_database: "Database Krama", bento_dev: "Panel Developer",
+    broadcast_title: "Siaran Info Krama", recent_activity: "Aktivitas Anyar (3)", empty_activity: "Durung wenten aktivitas.",
+    greet_morn: "Rahajeng Semeng", greet_noon: "Rahajeng Tengai", greet_eve: "Rahajeng Sore", greet_night: "Rahajeng Wengi"
+  },
+  bt: {
+    nav_dashboard: "Beranda", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Asingna",
+    warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
+    btn_add_warga: "+ Tamba Warga", btn_pay: "+ Surathon", btn_cash: "+ Surathon Kas",
+    btn_login: "Login", btn_edit: "Paubah", btn_save: "Simpan", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Paboa",
+    lainnya_title: "Asingna", lainnya_sub: "Pusat menu & laporan", logout: "Kaluar",
+    settings_title: "Pangaturan", settings_sub: "Akun, tema, hata & lingkungan",
+    sec_account: "Akun & Kaamanan", sec_display: "Tampilan & Hata", sec_app: "Lingkungan & Aplikasi",
+    theme_menu_title: "Tema & Mode Tampilan", theme_light: "Tiur", theme_dark: "Holom", theme_system: "Sistem",
+    lang_title: "Hata", lang_sub: "Pillit hata aplikasi",
+    bento_monthly: "Laporan Bulan", bento_annual: "Rekap Taon", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    broadcast_title: "Paboa Info Warga", recent_activity: "Aktivitas Na Baru (3)", empty_activity: "Ndang adong dope aktivitas.",
+    greet_morn: "Horas Manogot", greet_noon: "Horas Arian", greet_eve: "Horas Botari", greet_night: "Horas Borngin"
   }
 };
 function tr(k) {
@@ -5848,7 +6425,7 @@ function render() {
     return;
   }
 
-  const nextViewKey = `${state.activeTab}::${state.selectedHouseholdId || ""}::${state.settingsOpen ? "settings" : "main"}`;
+  const nextViewKey = `${state.activeTab}::${state.selectedHouseholdId || ""}::${state.settingsOpen ? ("settings:" + (state.settingsSubView || "root")) : "main"}`;
   const sameView = window.__wkLastRenderedView === nextViewKey;
   const prevScrollEl = document.getElementById("scrollArea");
   const prevScrollTop = (sameView && prevScrollEl) ? prevScrollEl.scrollTop : 0;
@@ -6168,7 +6745,7 @@ function renderLoginScreen() {
               <button id="togglePassBtn" type="button" aria-label="Tampilkan Password" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#1d4ed8] p-1 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg></button>
             </div>
           </div>
-          <button id="loginSubmitBtn" type="submit" class="wk-login-submit btn-accent">${state.loading ? 'Memverifikasi...' : `Masuk ke ${escHtml(activeTenant.shortName)} →`}</button>
+          <button id="loginSubmitBtn" type="submit" class="wk-login-submit btn-accent">${state.loading ? 'Memverifikasi...' : 'Login'}</button>
         </form>
 
         <div class="space-y-2.5 text-center pt-1">
@@ -6359,8 +6936,10 @@ function renderDashboard() {
           <button id="openBroadcastBtn" type="button" title="Siarkan Info Warga Real-Time" class="wk-header-pill-btn text-[#1d4ed8]">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.855 2.838.75.75 0 001.105-.66V6.224a.75.75 0 00-1.105-.66A23.848 23.848 0 0110.34 8.4"/></svg>
           </button>
-          <span class="wk-header-pill-divider" aria-hidden="true"></span>
         ` : ''}
+        <button id="quickToggleThemeBtn" type="button" aria-label="Ganti Mode Terang/Gelap" title="Mode Terang / Gelap" class="wk-header-pill-btn text-slate-700">
+          ${document.documentElement.classList.contains("wk-dark") ? IC.sun("w-4 h-4") : IC.moon("w-4 h-4")}
+        </button>
         <button id="openNotifBtn" type="button" title="Notifikasi Warga & Persetujuan Kas" class="wk-header-pill-btn text-slate-700">
           ${IC.bell("w-4 h-4")}
           <span id="wkBellBadge" class="wk-bell-badge${totalNotifCount > 0 ? '' : ' hidden'}">${totalNotifCount > 99 ? '99+' : totalNotifCount}</span>
@@ -6536,7 +7115,7 @@ function renderWargaList() {
   const header = `
     <div class="flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <h2 class="text-[20px] font-bold text-slate-800 leading-tight truncate">Data Warga</h2>
+        <h2 class="text-[20px] font-bold text-slate-800 leading-tight truncate">${escHtml(tr("warga_title"))}</h2>
         <p class="text-[11px] text-slate-500 truncate">Penduduk terdata ${escHtml(getActiveTenant().name)}</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -6653,18 +7232,20 @@ function renderKKList() {
     { k: "MENUNGGAK_BERULANG", lbl: "Menunggak", val: `${tunggakCnt} KK`, activeCls: "bg-rose-50 text-rose-700 ring-2 ring-rose-300", txtCls: "text-rose-600" }
   ];
   const header = `
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-2">
-          <h2 class="text-[20px] font-bold text-slate-800 leading-tight truncate">Data KK &amp; Iuran</h2>
-          <span id="kkCountLabel" class="wk-count-pill wk-num">${list.length} KK</span>
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 class="text-[20px] font-bold text-slate-800 leading-tight whitespace-nowrap">${escHtml(tr("kk_title"))}</h2>
+          <span id="kkCountLabel" class="wk-count-pill wk-num shrink-0">${list.length} KK</span>
         </div>
-        <p class="text-[11px] text-slate-500 mt-0.5 wk-num truncate">${hijauCnt} lunas dari ${wajibBayarCnt} KK wajib bayar (${compliancePct}%)</p>
       </div>
-      <div class="h-9 px-1 rounded-full m3-tonal-surface inline-flex items-center gap-0.5 shrink-0">
-        <button id="prevMonthBtn" type="button" aria-label="Bulan Sebelumnya" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&lsaquo;</button>
-        <span class="px-1.5 sm:px-2 text-[11px] sm:text-xs font-bold text-slate-800 inline-flex items-center gap-1 whitespace-nowrap">${IC.calendar("w-3.5 h-3.5 text-[#1d4ed8]")} ${MONTHS[state.periodMonth - 1]} ${state.periodYear}</span>
-        <button id="nextMonthBtn" type="button" aria-label="Bulan Berikutnya" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&rsaquo;</button>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-[11px] text-slate-500 wk-num min-w-0">${hijauCnt} lunas dari ${wajibBayarCnt} KK wajib bayar (${compliancePct}%)</p>
+        <div class="h-8 px-1 rounded-full m3-tonal-surface inline-flex items-center gap-0.5 shrink-0">
+          <button id="prevMonthBtn" type="button" aria-label="Bulan Sebelumnya" class="w-7 h-7 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&lsaquo;</button>
+          <span class="px-1.5 text-[11px] font-bold text-slate-800 inline-flex items-center gap-1 whitespace-nowrap">${IC.calendar("w-3.5 h-3.5 text-[#1d4ed8]")} ${MONTHS[state.periodMonth - 1]} ${state.periodYear}</span>
+          <button id="nextMonthBtn" type="button" aria-label="Bulan Berikutnya" class="w-7 h-7 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&rsaquo;</button>
+        </div>
       </div>
     </div>
   `;
@@ -6913,7 +7494,7 @@ function renderCashRT() {
   const header = `
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="min-w-0">
-        <h2 class="text-[20px] font-bold text-slate-800 leading-tight">Cash RT</h2>
+        <h2 class="text-[20px] font-bold text-slate-800 leading-tight">${escHtml(tr("cash_title"))}</h2>
         <p class="text-[11px] text-slate-500 truncate">Arus kas &amp; iuran warga ${escHtml(getActiveTenant().shortName)}</p>
       </div>
       <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
@@ -7451,10 +8032,160 @@ function showAuditLogSheet(pageArg) {
   });
 }
 
-function renderSettingsView() {
-  const activePalId = MATERIAL_PALETTES[state.themePalette] ? state.themePalette : "samudra";
+function renderSettingsLangView() {
+  const activeCode = state.lang || "id";
+  const header = `
+    <div class="flex items-center justify-between gap-2">
+      <button id="closeSettingsSubBtn" type="button" aria-label="Kembali ke Pengaturan" class="wk-back-pill-btn">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <h2 class="text-lg font-bold text-slate-800 leading-tight truncate text-center flex-1">${escHtml(tr("lang_title"))}</h2>
+      <span class="w-9 h-9 shrink-0" aria-hidden="true"></span>
+    </div>
+  `;
+  const body = `
+    <div class="px-3.5 pt-1 sm:px-5 space-y-5">
+      ${LANG_GROUPS.map(grp => `
+        <div class="space-y-2">
+          <p class="text-xs font-semibold text-slate-500 px-1">${escHtml(tr(grp.key) || grp.fallback)}</p>
+          <div class="flat-card wk-lang-group-card no-print">
+            ${grp.items.map(item => {
+              const isAct = activeCode === item.code;
+              return `
+                <button type="button" data-lang-pick="${item.code}" class="wk-lang-row ${isAct ? 'is-active' : ''}">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <span class="wk-lang-code-badge">${escHtml(item.badge)}</span>
+                    <span class="text-sm font-semibold text-slate-800 truncate">${escHtml(item.name)}</span>
+                  </div>
+                  ${isAct ? `<span class="wk-lang-check" aria-label="Bahasa Aktif">${IC.check("w-5 h-5")}</span>` : ''}
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  return { header, body };
+}
+
+function renderSettingsThemeView() {
+  const activeMode = state.themeMode || "system";
+  const activePalId = normalizePaletteId(state.themePalette);
+  const dynOn = (state.dynamicColor || "off") === "on";
+  const isDarkNow = document.documentElement.classList.contains("wk-dark");
+  const modeLabel = activeMode === "dark" ? tr("theme_dark") : (activeMode === "light" ? tr("theme_light") : tr("theme_system"));
   const palList = Object.values(MATERIAL_PALETTES);
-  const shortNames = { dinamis: "Dinamis", samudra: "Samudra", zamrud: "Zamrud", violet: "Violet", koral: "Koral" };
+
+  const header = `
+    <div class="flex items-center justify-between gap-2">
+      <button id="closeSettingsSubBtn" type="button" aria-label="Kembali ke Pengaturan" class="wk-back-pill-btn">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <h2 class="text-lg font-bold text-slate-800 leading-tight truncate text-center flex-1">${escHtml(tr("theme_menu_title"))}</h2>
+      <span class="w-9 h-9 shrink-0" aria-hidden="true"></span>
+    </div>
+  `;
+  const checkSvg = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+  const body = `
+    <div class="px-3.5 pt-1 sm:px-5 space-y-4">
+      <p class="text-xs leading-relaxed text-slate-500 px-0.5">${escHtml(tr("theme_menu_sub"))}</p>
+
+      <div class="flat-card wk-theme-hero-card space-y-4 no-print">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[#1d4ed8] shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18 1.5 1.5 0 001.5-1.5v-.5a1.5 1.5 0 011.5-1.5h1.5a4.5 4.5 0 000-9A9 9 0 0012 3z"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1" fill="currentColor"/><circle cx="14.5" cy="7.5" r="1" fill="currentColor"/></svg>
+            </span>
+            <h3 class="text-sm font-bold text-slate-800 truncate">${escHtml(tr("theme_mode_card_title"))}</h3>
+          </div>
+          <span class="text-xs font-bold text-[#1d4ed8] shrink-0">${escHtml(modeLabel)}</span>
+        </div>
+
+        <div class="wk-theme-mode-grid">
+          <button type="button" data-theme-mode="system" class="wk-theme-mode-card ${activeMode === 'system' ? 'is-active' : ''}">
+            <div class="wk-theme-wireframe">
+              <div class="wk-wf-pane is-light"><span class="wk-wf-topbar"></span><div class="wk-wf-box"><span class="wk-wf-line-muted"></span><span class="wk-wf-line-accent"></span></div></div>
+              <div class="wk-wf-pane is-dark"><span class="wk-wf-topbar"></span><div class="wk-wf-box"><span class="wk-wf-line-muted"></span><span class="wk-wf-line-accent"></span></div></div>
+              ${activeMode === 'system' ? `<span class="wk-theme-mode-check">${checkSvg}</span>` : ''}
+            </div>
+            <span class="text-xs font-semibold">${escHtml(tr("theme_system"))}</span>
+          </button>
+
+          <button type="button" data-theme-mode="light" class="wk-theme-mode-card ${activeMode === 'light' ? 'is-active' : ''}">
+            <div class="wk-theme-wireframe">
+              <div class="wk-wf-pane is-light"><span class="wk-wf-topbar"></span><div class="wk-wf-box"><span class="wk-wf-line-muted"></span><span class="wk-wf-line-accent"></span></div></div>
+              ${activeMode === 'light' ? `<span class="wk-theme-mode-check">${checkSvg}</span>` : ''}
+            </div>
+            <span class="text-xs font-semibold">${escHtml(tr("theme_light"))}</span>
+          </button>
+
+          <button type="button" data-theme-mode="dark" class="wk-theme-mode-card ${activeMode === 'dark' ? 'is-active' : ''}">
+            <div class="wk-theme-wireframe">
+              <div class="wk-wf-pane is-dark"><span class="wk-wf-topbar"></span><div class="wk-wf-box"><span class="wk-wf-line-muted"></span><span class="wk-wf-line-accent"></span></div></div>
+              ${activeMode === 'dark' ? `<span class="wk-theme-mode-check">${checkSvg}</span>` : ''}
+            </div>
+            <span class="text-xs font-semibold">${escHtml(tr("theme_dark"))}</span>
+          </button>
+        </div>
+
+        <div class="border-t pt-3.5 flex items-center justify-between gap-3" style="border-color: var(--md-sys-color-outline-variant);">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-xl m3-hero-tonal flex items-center justify-center shrink-0">
+              ${IC.spark("w-5 h-5")}
+            </span>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-800 truncate">${escHtml(tr("dynamic_color_title"))}</p>
+              <p class="text-xs text-slate-500 leading-snug mt-0.5">${escHtml(dynOn ? tr("dynamic_color_on_sub") : tr("dynamic_color_off_sub"))}</p>
+            </div>
+          </div>
+          <button id="toggleDynamicColorBtn" type="button" role="switch" aria-checked="${dynOn ? 'true' : 'false'}" aria-label="Material You Dynamic Color" class="wk-dyn-switch ${dynOn ? 'is-on' : ''}">
+            <span class="wk-dyn-switch-thumb"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 no-print">
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <h3 class="text-sm font-bold text-slate-800">${escHtml(tr("palette_grid_title"))}</h3>
+          <span class="text-xs font-medium text-slate-500">${escHtml(tr("palette_count_lbl"))}</span>
+        </div>
+        <div class="wk-pal-grid">
+          ${palList.map(pal => {
+            const isAct = activePalId === pal.id && !dynOn;
+            const pv = isDarkNow ? (pal.previewDark || pal.previewLight) : (pal.previewLight || pal.previewDark);
+            return `
+              <button type="button" data-theme-palette="${pal.id}" class="wk-pal-card ${isAct ? 'is-active' : ''}">
+                <div class="flex items-center justify-between gap-1.5 min-w-0">
+                  <span class="text-[13px] font-bold text-slate-800 truncate">${escHtml(pal.name)}</span>
+                  ${isAct ? `<span class="wk-pal-check">${checkSvg}</span>` : ''}
+                </div>
+                <div class="wk-pal-preview-bar" style="background:${pv.bg};">
+                  <span class="wk-pal-preview-pill" style="background:${pv.capsule};">
+                    <span class="wk-pal-preview-pill-bar" style="background:${pv.pill};"></span>
+                  </span>
+                  <span class="wk-pal-preview-dots">
+                    ${(pv.dots || []).slice(0, 3).map(d => `<span class="wk-pal-preview-dot" style="background:${d};"></span>`).join("")}
+                  </span>
+                </div>
+                <span class="text-[11px] text-slate-500 truncate">${escHtml(pal.subtitle)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+  return { header, body };
+}
+
+function renderSettingsView() {
+  if (state.settingsSubView === "lang") return renderSettingsLangView();
+  if (state.settingsSubView === "theme") return renderSettingsThemeView();
+
+  const activePal = MATERIAL_PALETTES[normalizePaletteId(state.themePalette)] || MATERIAL_PALETTES.samudra;
+  const activeLangMeta = getLangMeta(state.lang || "id");
+  const modeText = state.themeMode === "dark" ? tr("theme_dark") : (state.themeMode === "light" ? tr("theme_light") : tr("theme_system"));
   const activeTenant = getActiveTenant();
   const header = `
     <div class="flex items-center justify-between gap-2">
@@ -7463,8 +8194,8 @@ function renderSettingsView() {
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
         <div class="min-w-0">
-          <h2 class="text-xl font-bold text-slate-800 leading-tight truncate">Pengaturan</h2>
-          <p class="text-xs text-slate-500 truncate">Akun, tema, bahasa &amp; lingkungan</p>
+          <h2 class="text-xl font-bold text-slate-800 leading-tight truncate">${escHtml(tr("settings_title"))}</h2>
+          <p class="text-xs text-slate-500 truncate">${escHtml(tr("settings_sub"))}</p>
         </div>
       </div>
       <span class="wk-bento-badge is-accent">${escHtml(activeTenant.shortName)}</span>
@@ -7473,7 +8204,7 @@ function renderSettingsView() {
   const body = `
     <div class="px-3.5 pt-1 sm:px-5 space-y-4">
       <div class="space-y-2">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Akun &amp; Keamanan</p>
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">${escHtml(tr("sec_account"))}</p>
         <div class="flat-card wk-settings-group no-print">
           <button id="openEditProfileSettingsBtn" type="button" class="wk-settings-row">
             <div class="flex items-center gap-3 min-w-0">
@@ -7510,7 +8241,7 @@ function renderSettingsView() {
             <div class="flex items-center gap-3 min-w-0">
               <span class="wk-settings-row-icon bg-rose-50 text-rose-700">${IC.lock("w-4 h-4")}</span>
               <div class="min-w-0">
-                <p class="text-sm font-bold text-rose-700 truncate">Keluar Akun</p>
+                <p class="text-sm font-bold text-rose-700 truncate">${escHtml(tr("logout"))}</p>
                 <p class="text-xs text-slate-500 truncate">Akhiri sesi pada ${escHtml(activeTenant.shortName)}</p>
               </div>
             </div>
@@ -7520,81 +8251,44 @@ function renderSettingsView() {
       </div>
 
       <div class="space-y-2">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Tampilan &amp; Bahasa</p>
-        <div class="flat-card p-4 space-y-3.5 no-print">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-[#1d4ed8] shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18 1.5 1.5 0 001.5-1.5v-.5a1.5 1.5 0 011.5-1.5h1.5a4.5 4.5 0 000-9A9 9 0 0012 3z"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1" fill="currentColor"/><circle cx="14.5" cy="7.5" r="1" fill="currentColor"/></svg>
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">${escHtml(tr("sec_display"))}</p>
+        <div class="flat-card wk-settings-group no-print">
+          <button id="openThemeSubBtn" type="button" class="wk-settings-row">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="wk-settings-row-icon is-accent wk-bento-icon">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18 1.5 1.5 0 001.5-1.5v-.5a1.5 1.5 0 011.5-1.5h1.5a4.5 4.5 0 000-9A9 9 0 0012 3z"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1" fill="currentColor"/><circle cx="14.5" cy="7.5" r="1" fill="currentColor"/></svg>
               </span>
-              <h3 class="text-sm font-bold text-slate-800 truncate">Palet Warna (Dynamic)</h3>
-            </div>
-            <button id="cycleThemeModeBtn" type="button" title="Ganti Mode Tampilan" class="w-9 h-9 rounded-full m3-tonal-surface border flex items-center justify-center text-slate-700 shrink-0">
-              ${state.themeMode === 'dark'
-                ? IC.moon("w-4 h-4")
-                : (state.themeMode === 'light'
-                  ? IC.sun("w-4 h-4")
-                  : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>`)}
-            </button>
-          </div>
-          <div class="rounded-2xl px-2 py-3 m3-tonal-surface border">
-            <div class="grid grid-cols-5 gap-1 items-start">
-              ${palList.map(pal => {
-                const isAct = activePalId === pal.id;
-                const devRaw = getDeviceDynamicPaletteRaw();
-                const cMain = pal.id === "dinamis" ? (devRaw?.accent || pal.swatch) : pal.swatch;
-                const cSoft = pal.id === "dinamis" ? (devRaw?.secondary || "#60a5fa") : (pal.chartColors?.[1] || pal.light?.secondary || pal.swatch);
-                const lbl = shortNames[pal.id] || pal.name.split(" ")[0];
-                return `
-                  <button type="button" data-theme-palette="${pal.id}" class="wk-theme-swatch-btn flex flex-col items-center gap-1.5 py-0.5 rounded-2xl focus:outline-none">
-                    <span class="wk-theme-swatch-ring ${isAct ? 'active' : ''}">
-                      <span class="w-9 h-9 rounded-full block shadow-sm" style="background: linear-gradient(135deg, ${cMain} 0%, ${cSoft} 100%);"></span>
-                    </span>
-                    <span class="truncate max-w-full px-0.5 ${isAct ? 'font-bold text-slate-800' : 'font-medium text-slate-500'}" style="font-size:10.5px;">${escHtml(lbl)}</span>
-                  </button>
-                `;
-              }).join("")}
-            </div>
-          </div>
-
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-slate-600">Mode Tema</span>
-              <div class="p-1 rounded-full m3-tonal-surface border inline-flex items-center gap-0.5">
-                ${[
-                  { id: "light", label: tr("theme_light") },
-                  { id: "dark", label: tr("theme_dark") },
-                  { id: "system", label: "Otomatis" }
-                ].map(th => `
-                  <button type="button" data-theme-mode="${th.id}" class="px-2.5 h-8 rounded-full text-xs font-semibold transition whitespace-nowrap ${state.themeMode === th.id ? 'm3-hero-tonal shadow-sm font-bold' : 'text-slate-500'}">${th.label}</button>
-                `).join("")}
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-800 truncate">${escHtml(tr("theme_menu_title"))}</p>
+                <p class="text-xs text-slate-500 truncate">${escHtml((state.dynamicColor === "on" ? "Dynamic Color" : activePal.name) + " • " + modeText)}</p>
               </div>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-slate-600">Gaya Kartu</span>
-              <div class="p-1 rounded-full m3-tonal-surface border inline-flex items-center gap-0.5">
-                <button type="button" data-glass-mode="on" class="px-3 h-8 rounded-full text-xs font-semibold transition whitespace-nowrap ${(state.glassMode || 'on') === 'on' ? 'm3-hero-tonal shadow-sm font-bold' : 'text-slate-500'}">Kaca</button>
-                <button type="button" data-glass-mode="off" class="px-3 h-8 rounded-full text-xs font-semibold transition whitespace-nowrap ${state.glassMode === 'off' ? 'm3-hero-tonal shadow-sm font-bold' : 'text-slate-500'}">Solid</button>
+            <span class="text-slate-400 text-base shrink-0" aria-hidden="true">›</span>
+          </button>
+          <button id="openLangSubBtn" type="button" class="wk-settings-row">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="wk-settings-row-icon is-green wk-bento-icon">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-800 truncate">${escHtml(tr("lang_title"))}</p>
+                <p class="text-xs text-slate-500 truncate">${escHtml(activeLangMeta.name)} (${escHtml(activeLangMeta.badge)})</p>
               </div>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-slate-600">Bahasa</span>
-              <div class="p-1 rounded-full m3-tonal-surface border inline-flex items-center gap-0.5">
-                ${[
-                  { code: "id", label: "ID" },
-                  { code: "en", label: "EN" },
-                  { code: "jv", label: "JV" }
-                ].map(l => `
-                  <button type="button" data-lang-pick="${l.code}" class="px-3 h-8 rounded-full text-xs font-bold transition whitespace-nowrap ${state.lang === l.code ? 'm3-hero-tonal shadow-sm' : 'text-slate-500'}">${l.label}</button>
-                `).join("")}
-              </div>
+            <span class="text-slate-400 text-base shrink-0" aria-hidden="true">›</span>
+          </button>
+          <div class="wk-settings-row" style="cursor:default;">
+            <span class="text-xs font-semibold text-slate-600">${escHtml(tr("card_style_lbl"))}</span>
+            <div class="p-1 rounded-full m3-tonal-surface border inline-flex items-center gap-0.5">
+              <button type="button" data-glass-mode="on" class="px-3 h-8 rounded-full text-xs font-semibold transition whitespace-nowrap ${(state.glassMode || 'on') === 'on' ? 'm3-hero-tonal shadow-sm font-bold' : 'text-slate-500'}">Kaca</button>
+              <button type="button" data-glass-mode="off" class="px-3 h-8 rounded-full text-xs font-semibold transition whitespace-nowrap ${state.glassMode === 'off' ? 'm3-hero-tonal shadow-sm font-bold' : 'text-slate-500'}">Solid</button>
             </div>
           </div>
         </div>
       </div>
 
       <div class="space-y-2">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Lingkungan &amp; Aplikasi</p>
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">${escHtml(tr("sec_app"))}</p>
         <div class="flat-card p-4 space-y-3 no-print">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
@@ -7652,18 +8346,16 @@ function renderLainnya() {
   const { yNet, activeMonths } = getAnnualRecapData();
   const shortMonths = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
   const curShortMonth = shortMonths[(state.periodMonth - 1) % 12] || "Bln";
-  const duty = getTreasurerDuty();
-  const roleLabel = duty ? duty.label : getRoleBadge(state.profile?.role);
   const roleChipText = isDev ? "SUPERUSER" : (getRoleBadge(state.profile?.role) || "PENGURUS").toUpperCase();
   const recentLogs = (state.auditLogs || []).slice(0, 3);
 
   const header = `
     <div class="flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <h2 class="text-xl font-bold text-slate-800 leading-tight truncate">Lainnya</h2>
-        <p class="text-xs text-slate-500 truncate">Pusat menu &amp; laporan ${escHtml(activeTenant.shortName)} / ${escHtml(activeTenant.rwLabel)}</p>
+        <h2 class="text-xl font-bold text-slate-800 leading-tight truncate">${escHtml(tr("lainnya_title"))}</h2>
+        <p class="text-xs text-slate-500 truncate">${escHtml(tr("lainnya_sub"))} ${escHtml(activeTenant.shortName)} / ${escHtml(activeTenant.rwLabel)}</p>
       </div>
-      <button id="openSettingsBtn" type="button" aria-label="Pengaturan" title="Pengaturan" class="wk-gear-pill-btn no-print">
+      <button id="openSettingsBtn" type="button" aria-label="${escHtml(tr("settings_title"))}" title="${escHtml(tr("settings_title"))}" class="wk-gear-pill-btn no-print">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.09a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.09a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
       </button>
     </div>
@@ -7676,15 +8368,18 @@ function renderLainnya() {
           ${avatarUrl
             ? `<img src="${avatarUrl}" alt="Foto Profil" class="w-12 h-12 rounded-2xl object-cover border border-slate-200 shrink-0" />`
             : `<div class="w-12 h-12 rounded-2xl m3-hero-tonal font-bold flex items-center justify-center text-base shrink-0">${escHtml((state.profile.display_name || "P").slice(0,2).toUpperCase())}</div>`}
-          <div class="min-w-0">
+          <div class="min-w-0 flex flex-col gap-1.5">
             <div class="flex items-center gap-1.5 min-w-0">
               <p class="text-sm font-bold text-slate-800 truncate">${escHtml(state.profile.display_name || "Pengurus")}</p>
               <span class="wk-role-chip">${escHtml(roleChipText)}</span>
             </div>
-            <p class="text-xs text-slate-500 truncate mt-0.5">${escHtml(roleLabel)} • ${escHtml(activeTenant.shortName)}</p>
+            <span class="wk-tenant-profile-pill">
+              <span class="wk-tenant-profile-dot" aria-hidden="true"></span>
+              <span>${escHtml(activeTenant.shortName)} / ${escHtml(activeTenant.rwLabel)}</span>
+            </span>
           </div>
         </div>
-        <button id="openEditProfileBtn" type="button" class="h-9 px-3.5 rounded-full m3-tonal-surface text-xs font-bold text-slate-700 shrink-0">Edit</button>
+        <button id="openEditProfileBtn" type="button" class="h-9 px-3.5 rounded-full m3-tonal-surface text-xs font-bold text-slate-700 shrink-0">${escHtml(tr("btn_edit"))}</button>
       </div>
 
       ${perms.canBroadcastInfo ? `
@@ -7694,11 +8389,11 @@ function renderLainnya() {
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.855 2.838.75.75 0 001.105-.66V6.224a.75.75 0 00-1.105-.66A23.848 23.848 0 0110.34 8.4"/></svg>
             </div>
             <div class="min-w-0">
-              <h3 class="text-sm font-bold text-slate-800 truncate">Siaran Info Warga</h3>
+              <h3 class="text-sm font-bold text-slate-800 truncate">${escHtml(tr("broadcast_title"))}</h3>
               <p class="text-xs text-slate-600 truncate">${state.wsConnected ? `Kirim notif real-time • ${Math.max(1, state.wsActiveClients || 1)} aktif` : 'Kirim notif real-time ke seluruh warga'}</p>
             </div>
           </div>
-          <button type="button" data-open-broadcast="1" class="h-9 px-4 rounded-full btn-accent text-xs font-bold shrink-0 whitespace-nowrap" style="min-height:36px;">Siarkan</button>
+          <button type="button" data-open-broadcast="1" class="h-9 px-4 rounded-full btn-accent text-xs font-bold shrink-0 whitespace-nowrap" style="min-height:36px;">${escHtml(tr("btn_broadcast"))}</button>
         </div>
       ` : ''}
 
@@ -7709,7 +8404,7 @@ function renderLainnya() {
             <span class="wk-bento-badge is-green">${escHtml(curShortMonth)}</span>
           </div>
           <div class="wk-bento-body">
-            <p class="wk-bento-title">Laporan Bulanan</p>
+            <p class="wk-bento-title">${escHtml(tr("bento_monthly"))}</p>
             <p class="wk-bento-val">${formatRp(s.kasBalance)}</p>
             <p class="wk-bento-sub">${unpaidList.length} KK belum lunas</p>
           </div>
@@ -7721,7 +8416,7 @@ function renderLainnya() {
             <span class="wk-bento-badge is-accent">${state.periodYear}</span>
           </div>
           <div class="wk-bento-body">
-            <p class="wk-bento-title">Rekap Tahunan</p>
+            <p class="wk-bento-title">${escHtml(tr("bento_annual"))}</p>
             <p class="wk-bento-val">${formatCompactRp(yNet)}</p>
             <p class="wk-bento-sub">${activeMonths} / 12 bulan aktif</p>
           </div>
@@ -7733,7 +8428,7 @@ function renderLainnya() {
             <span class="wk-bento-badge is-accent">XLSX/CSV</span>
           </div>
           <div class="wk-bento-body">
-            <p class="wk-bento-title">Database Warga</p>
+            <p class="wk-bento-title">${escHtml(tr("bento_database"))}</p>
             <p class="wk-bento-val">${state.residents.length} warga</p>
             <p class="wk-bento-sub">Template &amp; Export</p>
           </div>
@@ -7746,7 +8441,7 @@ function renderLainnya() {
               <span class="wk-bento-badge is-amber">DEV</span>
             </div>
             <div class="wk-bento-body">
-              <p class="wk-bento-title">Panel Developer</p>
+              <p class="wk-bento-title">${escHtml(tr("bento_dev"))}</p>
               <p class="wk-bento-val">Superuser</p>
               <p class="wk-bento-sub">User &amp; Reset data</p>
             </div>
@@ -7756,12 +8451,12 @@ function renderLainnya() {
 
       <div class="space-y-2 no-print">
         <div class="flex items-center justify-between gap-2 px-1">
-          <h3 class="text-xs font-bold text-slate-600">Riwayat Aktivitas (3 Terbaru)</h3>
-          <button id="openAllAuditSheetBtn" type="button" class="text-xs font-bold text-[#1d4ed8] shrink-0">Lihat Semua →</button>
+          <h3 class="text-xs font-bold text-slate-600">${escHtml(tr("recent_activity"))}</h3>
+          <button id="openAllAuditSheetBtn" type="button" class="text-xs font-bold text-[#1d4ed8] shrink-0">${escHtml(tr("view_all"))}</button>
         </div>
         <div class="flat-card px-3 py-1.5">
           ${recentLogs.length === 0
-            ? `<p class="text-xs text-slate-400 py-3 text-center">Belum ada aktivitas tercatat.</p>`
+            ? `<p class="text-xs text-slate-400 py-3 text-center">${escHtml(tr("empty_activity"))}</p>`
             : recentLogs.map(l => `
                 <button type="button" data-audit-id="${l.id}" class="wk-audit-row-btn">
                   <div class="min-w-0">
@@ -15546,8 +16241,14 @@ window.wkHandleBack = function() {
     else closeModal();
     return true;
   }
+  if (state.settingsOpen && state.settingsSubView) {
+    state.settingsSubView = "";
+    render();
+    return true;
+  }
   if (state.settingsOpen) {
     state.settingsOpen = false;
+    state.settingsSubView = "";
     render();
     return true;
   }
@@ -15655,7 +16356,7 @@ function bindLoginEvents() {
       const { data, error } = await withTimeout(db.auth.signInWithPassword({ email, password: passVal }));
       if (error || !data?.user) {
         state.loading = false;
-        if (btn) { btn.disabled = false; btn.textContent = `Masuk ke ${getActiveTenant().shortName} →`; }
+        if (btn) { btn.disabled = false; btn.textContent = "Login"; }
         showToast("Login gagal: " + (error?.message || "Cek username/password."));
         return;
       }
@@ -15663,7 +16364,7 @@ function bindLoginEvents() {
       if (pErr || !prof || !prof.is_active) {
         try { await db.auth.signOut(); } catch (_) {}
         state.loading = false;
-        if (btn) { btn.disabled = false; btn.textContent = `Masuk ke ${getActiveTenant().shortName} →`; }
+        if (btn) { btn.disabled = false; btn.textContent = "Login"; }
         showToast("Akun tidak aktif atau profil tidak ditemukan.");
         return;
       }
@@ -15681,7 +16382,7 @@ function bindLoginEvents() {
     } catch (err) {
       state.loading = false;
       const curBtn = document.getElementById("loginSubmitBtn") || btn;
-      if (curBtn) { curBtn.disabled = false; curBtn.textContent = `Masuk ke ${getActiveTenant().shortName} →`; }
+      if (curBtn) { curBtn.disabled = false; curBtn.textContent = "Login"; }
       showToast("Gagal masuk: " + (err?.message || "Periksa koneksi internet Anda."));
     }
   };
@@ -15710,10 +16411,20 @@ function bindScreenEvents() {
     clearTimeout(window.__wkKkSearchT);
     state.activeTab = btn.getAttribute("data-nav");
     state.settingsOpen = false;
+    state.settingsSubView = "";
     state.selectedHouseholdId = null;
     triggerNawakContextualTip(state.activeTab);
     render();
   });
+  const quickToggleThemeBtn = document.getElementById("quickToggleThemeBtn");
+  if (quickToggleThemeBtn) {
+    quickToggleThemeBtn.onclick = () => {
+      const isDarkNow = document.documentElement.classList.contains("wk-dark");
+      const next = isDarkNow ? "light" : "dark";
+      applyTheme(next, state.themePalette);
+      render();
+    };
+  }
   document.querySelectorAll("#openNotifBtn, [data-open-notif]").forEach(b => { b.onclick = () => showNotificationsModal(); });
   document.querySelectorAll("#openBroadcastBtn, #railBroadcastBtn, [data-open-broadcast]").forEach(b => { b.onclick = () => showBroadcastCenterModal(); });
   const dashRefBtn = document.getElementById("dashManualRefreshBtn");
@@ -16122,13 +16833,40 @@ function bindScreenEvents() {
   const openSettingsBtn = document.getElementById("openSettingsBtn");
   if (openSettingsBtn) openSettingsBtn.onclick = () => {
     state.settingsOpen = true;
+    state.settingsSubView = "";
     try { history.pushState({ wkSettings: true }, ""); } catch (_) {}
     render();
   };
   const closeSettingsBtn = document.getElementById("closeSettingsBtn");
   if (closeSettingsBtn) closeSettingsBtn.onclick = () => {
     state.settingsOpen = false;
+    state.settingsSubView = "";
     render();
+  };
+  const openThemeSubBtn = document.getElementById("openThemeSubBtn");
+  if (openThemeSubBtn) openThemeSubBtn.onclick = () => {
+    state.settingsSubView = "theme";
+    try { history.pushState({ wkSettingsSub: "theme" }, ""); } catch (_) {}
+    render();
+  };
+  const openLangSubBtn = document.getElementById("openLangSubBtn");
+  if (openLangSubBtn) openLangSubBtn.onclick = () => {
+    state.settingsSubView = "lang";
+    try { history.pushState({ wkSettingsSub: "lang" }, ""); } catch (_) {}
+    render();
+  };
+  const closeSettingsSubBtn = document.getElementById("closeSettingsSubBtn");
+  if (closeSettingsSubBtn) closeSettingsSubBtn.onclick = () => {
+    state.settingsSubView = "";
+    render();
+  };
+  const toggleDynColorBtn = document.getElementById("toggleDynamicColorBtn");
+  if (toggleDynColorBtn) toggleDynColorBtn.onclick = () => {
+    state.dynamicColor = (state.dynamicColor === "on") ? "off" : "on";
+    try { localStorage.setItem("wk_dynamic_color", state.dynamicColor); } catch (_) {}
+    applyTheme(state.themeMode, state.themePalette);
+    render();
+    showToast(state.dynamicColor === "on" ? "Material You Dynamic Color diaktifkan" : "Memakai palet warna manual");
   };
   const editProfSettingsBtn = document.getElementById("openEditProfileSettingsBtn");
   if (editProfSettingsBtn) editProfSettingsBtn.onclick = showEditProfileModal;
@@ -16145,8 +16883,12 @@ function bindScreenEvents() {
   if (!window.__wkSettingsPopstateBound) {
     window.__wkSettingsPopstateBound = true;
     window.addEventListener("popstate", () => {
-      if (state.settingsOpen) {
+      if (state.settingsOpen && state.settingsSubView) {
+        state.settingsSubView = "";
+        render();
+      } else if (state.settingsOpen) {
         state.settingsOpen = false;
+        state.settingsSubView = "";
         render();
       }
     });
@@ -16156,9 +16898,12 @@ function bindScreenEvents() {
 
   document.querySelectorAll("[data-lang-pick]").forEach(btn => {
     btn.onclick = () => {
-      state.lang = btn.getAttribute("data-lang-pick") || "id";
+      const code = btn.getAttribute("data-lang-pick") || "id";
+      state.lang = code;
       try { localStorage.setItem("wk_lang", state.lang); } catch (_) {}
+      const meta = getLangMeta(code);
       render();
+      showToast(`${tr("lang_title")}: ${meta.name}`);
     };
   });
   const cycThemeBtn = document.getElementById("cycleThemeModeBtn");
@@ -16179,6 +16924,8 @@ function bindScreenEvents() {
   });
   document.querySelectorAll("[data-theme-palette]").forEach(btn => {
     btn.onclick = () => {
+      state.dynamicColor = "off";
+      try { localStorage.setItem("wk_dynamic_color", "off"); } catch (_) {}
       applyTheme(state.themeMode, btn.getAttribute("data-theme-palette"));
       render();
     };

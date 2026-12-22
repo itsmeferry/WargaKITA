@@ -1,3 +1,15 @@
+## [2.0.4] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 54`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.4` (`versionCode = 54`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+
+### Polish Header, Profile Pill, Action Pill, Login CTA, Menu `Bahasa` (10 Bahasa) & Menu `Tema & Mode Tampilan` (`versionCode = 54`)
+- **Header `Data KK & Iuran` 2 Baris Bersih:** Memisahkan baris judul penuh **`Data KK & Iuran`** (`white-space: nowrap`, anti-terpotong) + pill jumlah KK di baris pertama, dengan subjudul progres dan pemilih bulan `< Desember 2026 >` yang seimbang tanpa overflow pada layar 360px–412px.
+- **Card Profil Tab `Lainnya`:** Menghapus teks non-pill `Superuser • Level Tertinggi` di bawah nama pengguna, memindahkan identitas lingkungan **`● RT 17 / RW 03`** ke baris kedua tepat di bawah nama sebagai pill tonal hijau/emerald yang berbeda kontras dari pill peran (`SUPERUSER`).
+- **Pill Aksi Kanan Atas Dashboard:** Menambahkan tombol toggle cepat **Light / Dark Mode** (ikon Matahari / Bulan *thin-stroke*, tersimpan ke `wk_theme`), menghapus seluruh garis pemisah vertikal (`|`), dan meratakan jarak 3 tombol (**Siaran**, **Light/Dark**, **Notif**).
+- **Tombol Login Umum:** Mengubah teks tombol submit Login dari `Masuk ke <RT> →` menjadi **`Login`** tanpa unsur nomor RT.
+- **Sub-halaman `Bahasa` (10 Bahasa, Live i18n):** Menambahkan menu khusus **`Bahasa`** di `Pengaturan` dengan 2 grup (**Indonesia & Internasional**: `ID`, `EN`, `MS`; **Bahasa Daerah Nusantara**: `JV`, `SU`, `MA`, `MI`, `BJ`, `BA`, `BT`), checkmark aktif, dukungan tombol *back* header & Android hardware back, serta translasi real-time lintas UI dengan fallback otomatis ke Bahasa Indonesia (`id`).
+- **Sub-halaman `Tema & Mode Tampilan` (9 Palet Material You + Dynamic Color):** Menambahkan menu khusus bertata letak 3 kartu preview wireframe (**Sistem**, **Terang**, **Gelap**), switch **Material You Dynamic Color** (`wk_dynamic_color`), dan grid 2 kolom **9 palet warna** (*Samudra Blue, WargaKITA Green, Mint & Lavender, Lavender Violet, Lime Citrus, Krem Hangat, Koral Senja, Teal Nusantara, Slate Minimal*).
+- **Kunci Bottom Navbar Monokrom & Versi UI Bersih:** Mempertahankan bottom navbar Monokrom Elegan flat (`#040404` / pill aktif `#1e1e20`, `box-shadow: none`, tanpa Dynamic Color) dari `v2.0.3` serta tetap menyembunyikan `Version Code` dari seluruh UI aplikasi.
+
 ## [2.0.3] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 53`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 - **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.3` (`versionCode = 53`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 
