@@ -1,3 +1,15 @@
+## [2.0.5] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 55`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.5` (`versionCode = 55`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+
+### Polish Tema, Gaya Kartu, Pill Lokasi & Bulan, Ikon Dompet, Warna Navbar & Audit Bahasa ID (`versionCode = 55`)
+- **Ikon & Spacing `Material You Dynamic Color`:** Mengganti ikon bintang dengan ikon *wand-sparkles* *thin-stroke* (`20×20` di dalam wadah `40×40`), menambahkan `gap: 14px`, `padding-top: 16px`, serta `flex: 1; min-width: 0` agar teks dan deskripsi lega dan tidak bertabrakan dengan ikon maupun garis pemisah.
+- **Pindah `Gaya Kartu` (`Kaca` | `Solid`) ke `Tema & Mode Tampilan`:** Menghapus baris `Gaya Kartu` dari kartu **Tampilan & Bahasa** di halaman utama **Pengaturan** dan memindahkannya ke dalam kartu **Mode Tampilan & Material You** di sub-halaman **Tema & Mode Tampilan** (subjudul ringkas `<Palet> • <Mode> • <Kaca/Solid>`).
+- **Subtitle `Lainnya` & Pill Lokasi Tenant:** Menghapus `RT 17 / RW 03` dari subjudul header **Lainnya** sehingga menjadi **`Pusat menu & laporan`**, serta menampilkan 2 pill berdampingan di bawah nama profil: **`● RT 17 / RW 03`** (emerald) dan nama lokasi tenant (**`Kebonagung`**, amber tonal).
+- **Penyeragaman Pill Bulan & Subtitle `Kas RT`:** Menyeragamkan ukuran pemilih bulan `< Desember 2026 >` di **Kas RT** dan **Data KK & Iuran** dengan class bersama `.wk-month-pill` (`height: 36px; min-width: 176px`), panah `24×24`, dan ikon kalender `15×15`, serta menghapus nomor RT dari subjudul **Kas RT** menjadi **`Arus kas & iuran warga`**.
+- **Ikon `Iuran` Dompet & Custom Warna Bottom Navbar:** Mengganti ikon tab **Iuran** menjadi **Dompet (*Wallet*)** outline ↔ filled, serta menambahkan opsi **Warna Bottom Navbar** (**`Monokrom`** default `#040404` / `#1e1e20` atau **`Ikuti Tema`** ultra-flat mengikuti palet aktif) yang tersimpan di `wk_navbar_color_mode`.
+- **Audit i18n Menyeluruh (10 Bahasa):** Memastikan mode **ID** konsisten berbahasa Indonesia (`Kas RT`, `Menunggu Persetujuan`, `Disetujui`, `Ditolak`, `Templat & Ekspor`, `Atur Ulang`, dll. — tanpa sisa `Cash RT` pada label UI) serta seluruh tab, navbar, header, modal, dan Pengaturan ikut berubah *live* saat mengganti ke 10 bahasa.
+- **Tampilan Versi UI Bersih:** Tetap menyembunyikan `Version Code` (`VC 55`) dari seluruh UI aplikasi (hanya menampilkan `v2.0.5`).
+
 ## [2.0.4] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 54`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 - **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.4` (`versionCode = 54`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 

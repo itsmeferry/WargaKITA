@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.0.4%20%7C%20VC%2054-0D6B65?style=for-the-badge" alt="Version 2.0.4 (VC 54)" />
+  <img src="https://img.shields.io/badge/Version-2.0.5%20%7C%20VC%2055-0D6B65?style=for-the-badge" alt="Version 2.0.5 (VC 55)" />
   <img src="https://img.shields.io/badge/Android-17%20%7C%20Material%203%20Expressive-315C75?style=for-the-badge" alt="Android 17 Material 3 Expressive" />
   <img src="https://img.shields.io/badge/Platform-Android%20%2B%20Web%20PWA-3E806F?style=for-the-badge" alt="Android and Web PWA" />
   <img src="https://img.shields.io/badge/Languages-10%20Bahasa%20(ID%C2%B7EN%C2%B7MS%C2%B7Nusantara)-7565A8?style=for-the-badge" alt="10 Languages" />
@@ -24,6 +24,11 @@
 | Direktori KK dan warga | Asisten operasional RT | Pembayaran dan laporan | Agenda dan notifikasi |
 
 ---
+
+**Sorotan rilis v2.0.5 (Version Code: 55)**
+- **Polish `Tema & Mode Tampilan` & Pindah `Gaya Kartu`:** Ikon *wand-sparkles* lega pada baris *Material You Dynamic Color*, pemindahan kontrol *Gaya Kartu* (`Kaca` | `Solid`) ke dalam sub-halaman *Tema & Mode Tampilan*, serta opsi baru **Warna Bottom Navbar** (`Monokrom` default | `Ikuti Tema` ultra-flat).
+- **Pill Lokasi, Pill Bulan Seragam & Subtitle Bersih:** Subjudul *Lainnya* bersih (*Pusat menu & laporan*) dengan pill ganda (`● RT 17 / RW 03` + `Kebonagung`), subjudul *Kas RT* bersih (*Arus kas & iuran warga*), serta ukuran pill bulan identik (`.wk-month-pill`) di *Kas RT* dan *Data KK & Iuran*.
+- **Ikon Dompet (`Iuran`) & Audit i18n Bahasa Indonesia:** Ikon tab *Iuran* berganti menjadi **Dompet** (*outline ↔ filled*) dan audit menyeluruh i18n (`Cash RT` → `Kas RT`, `Approved` → `Disetujui`, `Pending` → `Menunggu`, dll.) aktif *live* di 10 bahasa.
 
 **Sorotan rilis v2.0.4 (Version Code: 54)**
 - **Menu `Bahasa` (10 Bahasa, Live i18n):** Sub-halaman khusus berisi grup *Indonesia & Internasional* (`ID, EN, MS`) dan *Bahasa Daerah Nusantara* (`JV, SU, MA, MI, BJ, BA, BT`) dengan fallback otomatis ke Bahasa Indonesia.
@@ -60,7 +65,7 @@
 ## Daftar Isi (Menu, Sub-Menu & Kegunaan)
 
 <details open>
-<summary><strong>Navigasi Lengkap Menu & Sub-Menu WargaKITA v2.0.4 (VC 54)</strong></summary>
+<summary><strong>Navigasi Lengkap Menu & Sub-Menu WargaKITA v2.0.5 (VC 55)</strong></summary>
 
 1. [**Tab 1 — Dashboard & Pusat Kendali**](#1-tab-1--dashboard--pusat-kendali)
    - **1.1 Ringkasan KPI & Grafik Tren 6 Bulan:** Pantau total KK aktif, warga aktif, saldo kas approved, piutang iuran, dan grafik batang pemasukan 6 bulan (Desktop Navigation Rail & Mobile).
@@ -81,7 +86,7 @@
    - **4.1 Navigasi Periode Lintas Tahun & 4 Kartu Filter Cepat:** Pergantian bulan/tahun (`2026 ↔ 2027`), progres kepatuhan, dan filter *Wajib Penuh, Janda Rukem, Kost Bebas, Menunggak*.
    - **4.2 Detail KK, Urutan Anggota & Pengaturan Tunggakan Manual Beda Tahun:** Rincian piutang lintas tahun, tombol *Ingatkan WhatsApp*, dan modal koreksi tunggakan historis (`>= 2020`).
    - **4.3 Catat Pembayaran Iuran, Cicilan FIFO & QRIS Layar Penuh:** Pembayaran cicilan lintas bulan, pelunasan otomatis tahun terlama (*FIFO*), bukti wajib foto, serta **QRIS Layar Penuh DANA** dengan kecerahan layar otomatis 100%.
-5. [**Tab 4 — Cash RT & Pelaporan Petugas**](#5-tab-4--cash-rt--pelaporan-petugas)
+5. [**Tab 4 — Kas RT & Pelaporan Petugas**](#5-tab-4--cash-rt--pelaporan-petugas)
    - **5.1 Kartu Saldo, KPI & Edit Saldo Awal:** Pemantauan Saldo Approved, Pemasukan, Pengeluaran, Saldo Awal, dan Tunggakan.
    - **5.2 Grafik Donat Pemasukan Material You:** Distribusi seluruh kategori pemasukan dengan tooltip tepi luar dan palet warna sesuai tema aktif.
    - **5.3 Laporan Kas Bulanan & Per Petugas (PDF):** Perbandingan *Month-over-Month (MoM)*, cakupan otomatis sesuai Bendahara login, daftar pembayar, dan cetak PDF.
@@ -324,7 +329,7 @@ Khusus akun dengan peran **Developer Admin (`SUPERUSER`)**, tersedia **Panel Khu
 2. **Backend Express & WebSocket (`server.ts` + Supabase Realtime):** Kanal WebSocket `/ws` dan endpoint `/api/notifications/*` + saluran `wk_realtime_dashboard_<tenantId>_v1` untuk siaran info lingkungan serta sinyal pembaruan APK ke perangkat aktif.
 3. **WebView Origin Bridge & Updater APK Native (`MainActivity.kt` & `UpdateCheckReceiver.kt`):** Penyajian aset terisolasi melalui `WebViewAssetLoader` (`https://appassets.androidplatform.net`) dengan jembatan pesan terketik `WKNative` (`WebMessageCompat`), pengunduhan APK `HttpURLConnection` + pelaporan progres *real-time* + instalasi via `FileProvider` & `REQUEST_INSTALL_PACKAGES`, serta bundel dependensi vendor lokal terverifikasi SHA-256.
 4. **Asisten AI Hibrida & Offline Assets:** Supabase Edge Function `nawak-ai` + *silent fallback* NLU 5 lapis lokal + OCR & pembaca dokumen lokal (`Tesseract.js`, `PDF.js`, `Mammoth.js`, `SheetJS`, `jsPDF`) + 7 audio ElevenLabs MP3 *offline*.
-5. **Build, Pengujian & Rilis APK Otomatis:** GitHub Actions (`.github/workflows/android-feature-validation.yml`, `android-webview-vendor.yml`, dan `build-apk.yml`) memvalidasi unit test, uji instrumentasi emulator Android, integritas aset vendor, serta membangun APK Android (`versionCode = 54`, `versionName = "2.0.4"`) untuk dipublikasikan ke **GitHub Releases**.
+5. **Build, Pengujian & Rilis APK Otomatis:** GitHub Actions (`.github/workflows/android-feature-validation.yml`, `android-webview-vendor.yml`, dan `build-apk.yml`) memvalidasi unit test, uji instrumentasi emulator Android, integritas aset vendor, serta membangun APK Android (`versionCode = 55`, `versionName = "2.0.5"`) untuk dipublikasikan ke **GitHub Releases**.
 
 ---
 

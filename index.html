@@ -312,6 +312,22 @@
       color: #ffffff;
       background: transparent;
     }
+    html.wk-nav-follow-theme .wk-bottom-nav {
+      background: var(--md-sys-color-surface-container-high);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      box-shadow: none;
+    }
+    html.wk-nav-follow-theme .wk-bottom-nav .wk-nav-item {
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    html.wk-nav-follow-theme .wk-bottom-nav .wk-nav-item:not(.active):hover {
+      color: var(--md-sys-color-on-surface);
+    }
+    html.wk-nav-follow-theme .wk-bottom-nav .wk-nav-item.active {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      box-shadow: none;
+    }
     /* Flat Header RT Pill, Login Version Pill, Dev Panel Header & Changelog Box */
     .wk-rt-header-pill {
       display: inline-flex;
@@ -694,6 +710,101 @@
       border-radius: 9999px;
       background: #10b981;
       flex-shrink: 0;
+    }
+    .wk-location-profile-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2.5px 9px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid rgba(245, 158, 11, 0.30);
+      white-space: nowrap;
+      width: fit-content;
+    }
+    html.wk-dark .wk-location-profile-pill {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.32);
+    }
+    .wk-month-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
+      min-width: 176px;
+      padding: 0 8px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      gap: 6px;
+      box-sizing: border-box;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .wk-month-pill-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-muted);
+      flex-shrink: 0;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .wk-month-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.45);
+      color: var(--color-text);
+    }
+    html.wk-dark .wk-month-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .wk-month-pill-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex: 1 1 auto;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--color-text);
+      white-space: nowrap;
+    }
+    .wk-month-pill-label svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    .wk-theme-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 9999px;
+      background: var(--md-sys-color-surface-container-high);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      flex-shrink: 0;
+    }
+    .wk-theme-seg-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--color-muted);
+      white-space: nowrap;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+    .wk-theme-seg-btn.is-active {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      font-weight: 700;
     }
     /* Nashira-style Bahasa (10 langs) */
     .wk-lang-group-card {
@@ -1363,6 +1474,7 @@
     html.wk-reduced-glass .wk-sticky-header.is-scrolled,
     html.wk-reduced-glass .wk-nav-rail { background: var(--md-sys-color-surface-container-low) !important; }
     html.wk-reduced-glass .wk-bottom-nav { background: #040404 !important; border-color: rgba(255, 255, 255, 0.06) !important; }
+    html.wk-reduced-glass.wk-nav-follow-theme .wk-bottom-nav { background: var(--md-sys-color-surface-container-high) !important; border-color: var(--md-sys-color-outline-variant) !important; }
     html.wk-reduced-glass .wk-bottom-sheet,
     html.wk-reduced-glass .wk-blur-sheet { background: var(--md-sys-color-surface-container-low) !important; }
     @media (prefers-reduced-transparency: reduce) {
@@ -1376,6 +1488,7 @@
         -webkit-backdrop-filter: none !important;
       }
       .wk-bottom-nav { background: #040404 !important; border-color: rgba(255, 255, 255, 0.06) !important; }
+      html.wk-nav-follow-theme .wk-bottom-nav { background: var(--md-sys-color-surface-container-high) !important; border-color: var(--md-sys-color-outline-variant) !important; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -2777,13 +2890,13 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.0.4";
-const APP_VERSION_CODE = 54;
+const APP_VERSION = "v2.0.5";
+const APP_VERSION_CODE = 55;
 const APP_RELEASE_NOTES = [
-  "Sub-halaman Bahasa baru dengan 10 pilihan bahasa (Indonesia, English, Bahasa Melayu, serta 7 bahasa daerah Nusantara) yang aktif secara live.",
-  "Sub-halaman Tema & Mode Tampilan baru berisi 3 preview mode (Sistem/Terang/Gelap), toggle Dynamic Color, dan 9 palet warna Material You.",
-  "Header Data KK & Iuran dirapikan menjadi 2 baris bersih tanpa terpotong, pill RT/RW dipisah dengan warna berbeda di tab Lainnya, tombol cepat Light/Dark tanpa pemisah di header Dashboard, dan tombol Login menjadi ringkas.",
-  "Bottom navbar Monokrom Elegan flat (#040404 / #1e1e20) tetap terkunci konsisten di semua tema."
+  "Ikon & jarak baris Material You Dynamic Color dirapikan, Gaya Kartu (Kaca/Solid) dipindahkan ke Tema & Mode Tampilan, dan ditambahkan pilihan Warna Bottom Navbar (Monokrom / Ikuti Tema).",
+  "Subjudul Lainnya & Kas RT dirapikan tanpa unsur nomor RT, kartu profil menampilkan pill lokasi tenant (mis. Kebonagung) berdampingan dengan pill RT/RW, serta ukuran pill bulan diseragamkan di Kas RT & Data KK & Iuran.",
+  "Ikon tab Iuran diganti menjadi Dompet (Wallet) outline/filled agar serasi dengan ikon navigasi lainnya.",
+  "Audit i18n menyeluruh untuk mode Bahasa Indonesia (Kas RT, Disetujui, Menunggu Persetujuan, Templat & Ekspor, dll.) serta perubahan live di seluruh 10 bahasa."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";
@@ -3267,6 +3380,7 @@ const state = {
   themePalette: normalizePaletteId(localStorage.getItem("wk_theme_palette")),
   dynamicColor: localStorage.getItem("wk_dynamic_color") || (localStorage.getItem("wk_theme_palette") === "dinamis" ? "on" : "off"),
   glassMode: localStorage.getItem("wk_glass_mode") || "on",
+  navbarColorMode: localStorage.getItem("wk_navbar_color_mode") === "theme" ? "theme" : "mono",
   lang: localStorage.getItem("wk_lang") || "id",
   cashSearch: "",
   cashStatusFilter: "Semua",
@@ -3832,6 +3946,7 @@ function applyTheme(mode, paletteId) {
     localStorage.setItem("wk_theme_palette", p);
     localStorage.setItem("wk_dynamic_color", state.dynamicColor || "off");
     localStorage.setItem("wk_glass_mode", state.glassMode || "on");
+    localStorage.setItem("wk_navbar_color_mode", state.navbarColorMode === "theme" ? "theme" : "mono");
   } catch (_) {}
   let dark = false;
   if (m === "dark") dark = true;
@@ -3845,6 +3960,7 @@ function applyTheme(mode, paletteId) {
   }
   document.documentElement.classList.toggle("wk-dark", dark);
   document.documentElement.classList.toggle("wk-reduced-glass", (state.glassMode || "on") === "off");
+  document.documentElement.classList.toggle("wk-nav-follow-theme", state.navbarColorMode === "theme");
   applyMaterialPaletteCSS(dark);
   try {
     if (window.AndroidBridge && typeof window.AndroidBridge.setSystemBarAppearance === "function") {
@@ -4333,73 +4449,139 @@ function getLangMeta(code) {
 }
 const I18N = {
   id: {
-    nav_dashboard: "Beranda", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Cash RT", nav_lainnya: "Lainnya",
-    warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Cash RT",
+    nav_dashboard: "Beranda", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Lainnya",
+    warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
+    cash_sub: "Arus kas & iuran warga",
+    cash_bal_lbl: "Saldo Kas Saat Ini (Disetujui)",
+    cash_income: "Pemasukan", cash_expense: "Pengeluaran", cash_opening: "Saldo Awal",
+    cash_tx_title: "Riwayat Transaksi Detail", cash_tx_unit: "transaksi",
+    cash_search_ph: "Cari transaksi, kategori, atau petugas...",
+    cash_pdf_btn: "Laporan Kas Bulanan & Per Petugas (PDF)",
+    cash_donut_title: "Pemasukan per Kategori", cash_donut_sub: "Distribusi iuran & kas masuk bulan",
+    cash_carry_prev: "Lanjutan bln lalu",
+    filter_all: "Semua", filter_all_types: "Semua Tipe", filter_all_officers: "Semua Petugas",
+    status_pending: "Menunggu", status_pending_full: "Menunggu Persetujuan", status_approved: "Disetujui", status_rejected: "Ditolak",
     kpi_kk: "Total KK", kpi_warga: "Total Warga", kpi_kas: "Kas RT", kpi_tunggakan: "Tunggakan",
+    kpi_active: "Aktif", kpi_balance_prefix: "Saldo", kpi_all_verified: "Semua kas terverifikasi", kpi_active_res: "Penduduk terdata aktif",
+    kpi_paid_word: "lunas", kpi_ongoing_word: "berjalan", kpi_pending_word: "menunggu persetujuan", kpi_year_word: "Tahun",
+    trend_title: "Tren Pemasukan 6 Bulan", trend_approved_note: "Kas berstatus disetujui",
     income_month: "Pemasukan Bulan Ini", view_detail: "Lihat Detail ›", view_all: "Lihat Semua →", pull_refresh: "Tarik layar ke bawah untuk segarkan data",
     btn_add_warga: "+ Tambah Warga", btn_pay: "+ Catat Bayar", btn_cash: "+ Catat Kas",
-    btn_login: "Login", btn_edit: "Edit", btn_save: "Simpan", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarkan",
-    lainnya_title: "Lainnya", lainnya_sub: "Pusat menu & laporan", logout: "Keluar", photo: "Foto", edit_profile: "Edit Profil", password: "Password",
+    btn_login: "Login", btn_edit: "Ubah", btn_save: "Simpan", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarkan", btn_reset: "Atur Ulang",
+    btn_pick: "Pilih", btn_view: "Lihat", btn_prev: "Sebelumnya", btn_next: "Berikutnya",
+    btn_template: "Templat", btn_export_excel: "Ekspor Excel", btn_export_off: "Ekspor Nonaktif", btn_import_mass: "Impor Massal Warga (.xlsx / .csv)",
+    lainnya_title: "Lainnya", lainnya_sub: "Pusat menu & laporan", logout: "Keluar", photo: "Foto", edit_profile: "Ubah Profil", password: "Kata Sandi",
+    broadcast_sub: "Kirim notifikasi langsung ke seluruh warga",
     settings_title: "Pengaturan", settings_sub: "Akun, tema, bahasa & lingkungan",
     sec_account: "Akun & Keamanan", sec_display: "Tampilan & Bahasa", sec_app: "Lingkungan & Aplikasi",
+    set_edit_profile: "Foto & Ubah Profil", set_change_photo: "Ganti Foto Profil", set_change_photo_sub: "Simpan lokal pada perangkat ini",
+    set_change_pass: "Ubah Kata Sandi", set_change_pass_sub: "Perbarui kata sandi masuk Anda", set_logout_sub: "Akhiri sesi pada",
+    set_env_active: "Lingkungan Aktif", set_app_ver: "Versi Aplikasi", set_owner: "Pemilik", set_whats_new: "Apa yang Baru di",
+    set_switch_env: "Ganti Lingkungan", set_upd_avail: "Pembaruan tersedia:",
     theme_menu_title: "Tema & Mode Tampilan", theme_menu_sub: "Sembilan palet tema Android 17 Material You dengan mode Terang, Gelap, dan Ikuti Sistem.",
     theme_mode_card_title: "Mode Tampilan & Material You", theme_light: "Terang", theme_dark: "Gelap", theme_system: "Sistem", theme_device: "Sistem",
     dynamic_color_title: "Material You Dynamic Color",
     dynamic_color_on_sub: "Aktif: mengikuti warna wallpaper perangkat Android.",
     dynamic_color_off_sub: "Nonaktif: memakai palet warna manual pilihan Anda di bawah.",
     palette_grid_title: "Palet Warna Material You", palette_count_lbl: "9 pilihan",
-    card_style_lbl: "Gaya Kartu",
+    card_style_lbl: "Gaya Kartu", card_style_sub: "Efek kaca tembus pandang atau bidang solid.", card_glass: "Kaca", card_solid: "Solid",
+    nav_color_lbl: "Warna Bottom Navbar", nav_color_sub: "Tampilan kapsul navigasi bawah (tetap datar).", nav_mono: "Monokrom", nav_theme: "Ikuti Tema",
     lang_title: "Bahasa", lang_sub: "Pilih bahasa antarmuka aplikasi",
     lang_grp_intl: "Indonesia & Internasional", lang_grp_region: "Bahasa Daerah Nusantara",
     lang_lbl: "Bahasa",
-    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Tahunan", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Tahunan", bento_database: "Basis Data Warga", bento_dev: "Panel Pengembang",
+    bento_db_sub: "Templat & Ekspor", bento_dev_sub: "Pengguna & Atur ulang",
     broadcast_title: "Siaran Info Warga", recent_activity: "Riwayat Aktivitas (3 Terbaru)", empty_activity: "Belum ada aktivitas tercatat.",
-    app_title: "Aplikasi WargaKITA", dl_apk: "Unduh APK Terbaru", check_upd: "Cek Update Aplikasi",
+    audit_title: "Riwayat Aktivitas", audit_sub: "Ketuk item untuk rincian", page_lbl: "Hal",
+    db_title: "Impor & Ekspor Basis Data", db_sub: "Kelola data KK & warga", db_total_lbl: "Total Warga Terdaftar",
+    db_desc: "Ekspor seluruh data KK & warga terurut ke Excel (.xlsx), atau gunakan templat untuk impor massal.",
+    recap_title: "Rekap Kas Tahunan", recap_active_month: "Bulan Aktif", recap_show_12: "Lihat Semua 12 Bulan",
+    app_title: "Aplikasi WargaKITA", dl_apk: "Unduh APK Terbaru", check_upd: "Cek Pembaruan Aplikasi",
     greet_morn: "Selamat Pagi", greet_noon: "Selamat Siang", greet_eve: "Selamat Sore", greet_night: "Selamat Malam",
-    dev_panel: "Panel Khusus Developer", dev_sub: "Kontrol akses & pemeliharaan data",
-    dev_reset_pass: "Ubah Password User", dev_reset_month: "Reset Data Bulan Ini ke 0",
+    dev_panel: "Panel Khusus Pengembang", dev_sub: "Kontrol akses & pemeliharaan data", dev_manage_users: "Kelola Pengguna",
+    dev_reset_pass: "Ubah Kata Sandi Pengguna", dev_reset_month: "Atur Ulang Data Bulan Ini ke 0",
+    dev_reset_note: "Tindakan atur ulang data selalu dilindungi konfirmasi ganda.",
     rep_1m: "Laporan Keuangan 1 Bulan", rep_open: "Saldo Awal", rep_in: "Total Pemasukan", rep_out: "Total Pengeluaran", rep_end: "Saldo Akhir",
     rep_in_cat: "Rincian Pemasukan per Kategori", rep_out_cat: "Rincian Pengeluaran", rep_unpaid: "Daftar KK Belum Lunas",
-    btn_png: "Share / Unduh PNG", btn_pdf: "Share / Unduh PDF", btn_excel: "Export Database Warga Global (Excel)"
+    btn_png: "Bagikan / Unduh PNG", btn_pdf: "Bagikan / Unduh PDF", btn_excel: "Ekspor Basis Data Warga Global (Excel)",
+    btn_dl_png: "Unduh PNG", btn_dl_pdf: "Unduh PDF",
+    toast_dyn_on: "Material You Dynamic Color diaktifkan", toast_dyn_off: "Memakai palet warna manual",
+    toast_mode: "Mode tampilan", toast_nav_mono: "Navbar: Monokrom", toast_nav_theme: "Navbar: Ikuti Tema",
+    toast_card_glass: "Gaya Kartu: Kaca", toast_card_solid: "Gaya Kartu: Solid"
   },
   en: {
-    nav_dashboard: "Home", nav_warga: "Residents", nav_kk: "Dues", nav_cash: "Cash RT", nav_lainnya: "More",
-    warga_title: "Residents", kk_title: "Households & Dues", cash_title: "Cash RT",
-    kpi_kk: "Total Families", kpi_warga: "Residents", kpi_kas: "RT Balance", kpi_tunggakan: "Arrears",
+    nav_dashboard: "Home", nav_warga: "Residents", nav_kk: "Dues", nav_cash: "RT Cash", nav_lainnya: "More",
+    warga_title: "Residents", kk_title: "Households & Dues", cash_title: "RT Cash",
+    cash_sub: "Neighborhood cash flow & dues",
+    cash_bal_lbl: "Current Cash Balance (Approved)",
+    cash_income: "Income", cash_expense: "Expense", cash_opening: "Opening Balance",
+    cash_tx_title: "Transaction History", cash_tx_unit: "transactions",
+    cash_search_ph: "Search transactions, category, or collector...",
+    cash_pdf_btn: "Monthly & Officer Cash Report (PDF)",
+    cash_donut_title: "Income by Category", cash_donut_sub: "Distribution of dues & cash in",
+    cash_carry_prev: "Carried from prev. month",
+    filter_all: "All", filter_all_types: "All Types", filter_all_officers: "All Officers",
+    status_pending: "Pending", status_pending_full: "Pending Approval", status_approved: "Approved", status_rejected: "Rejected",
+    kpi_kk: "Total Families", kpi_warga: "Residents", kpi_kas: "RT Cash", kpi_tunggakan: "Arrears",
+    kpi_active: "Active", kpi_balance_prefix: "Balance", kpi_all_verified: "All cash verified", kpi_active_res: "Registered active residents",
+    kpi_paid_word: "paid", kpi_ongoing_word: "ongoing", kpi_pending_word: "pending approval", kpi_year_word: "Year",
+    trend_title: "6-Month Income Trend", trend_approved_note: "Approved cash only",
     income_month: "Monthly Income", view_detail: "View Details ›", view_all: "View All →", pull_refresh: "Pull down to refresh data",
     btn_add_warga: "+ Add Resident", btn_pay: "+ Record Payment", btn_cash: "+ Record Cash",
-    btn_login: "Login", btn_edit: "Edit", btn_save: "Save", btn_cancel: "Cancel", btn_close: "Close", btn_broadcast: "Broadcast",
+    btn_login: "Login", btn_edit: "Edit", btn_save: "Save", btn_cancel: "Cancel", btn_close: "Close", btn_broadcast: "Broadcast", btn_reset: "Reset",
+    btn_pick: "Choose", btn_view: "View", btn_prev: "Prev", btn_next: "Next",
+    btn_template: "Template", btn_export_excel: "Export Excel", btn_export_off: "Export Off", btn_import_mass: "Bulk Import (.xlsx / .csv)",
     lainnya_title: "More", lainnya_sub: "Menu hub & reports", logout: "Sign Out", photo: "Photo", edit_profile: "Edit Profile", password: "Password",
+    broadcast_sub: "Send real-time notifications to all residents",
     settings_title: "Settings", settings_sub: "Account, theme, language & environment",
     sec_account: "Account & Security", sec_display: "Appearance & Language", sec_app: "Environment & App",
+    set_edit_profile: "Photo & Edit Profile", set_change_photo: "Change Profile Photo", set_change_photo_sub: "Stored locally on this device",
+    set_change_pass: "Change Password", set_change_pass_sub: "Update your login password", set_logout_sub: "Sign out of",
+    set_env_active: "Active Environment", set_app_ver: "App Version", set_owner: "Owner", set_whats_new: "What's New in",
+    set_switch_env: "Switch Environment", set_upd_avail: "Update available:",
     theme_menu_title: "Theme & Display Mode", theme_menu_sub: "Nine Android 17 Material You palettes with Light, Dark, and System modes.",
     theme_mode_card_title: "Display Mode & Material You", theme_light: "Light", theme_dark: "Dark", theme_system: "System", theme_device: "System",
     dynamic_color_title: "Material You Dynamic Color",
     dynamic_color_on_sub: "Active: follows your Android wallpaper colors.",
     dynamic_color_off_sub: "Off: uses your selected manual palette below.",
     palette_grid_title: "Material You Color Palettes", palette_count_lbl: "9 choices",
-    card_style_lbl: "Card Style",
+    card_style_lbl: "Card Style", card_style_sub: "Frosted glass or solid surface cards.", card_glass: "Glass", card_solid: "Solid",
+    nav_color_lbl: "Bottom Navbar Color", nav_color_sub: "Bottom navigation capsule style (always flat).", nav_mono: "Monochrome", nav_theme: "Follow Theme",
     lang_title: "Language", lang_sub: "Choose app interface language",
     lang_grp_intl: "Indonesian & International", lang_grp_region: "Regional Languages",
     lang_lbl: "Language",
     bento_monthly: "Monthly Report", bento_annual: "Annual Recap", bento_database: "Resident Database", bento_dev: "Developer Panel",
+    bento_db_sub: "Template & Export", bento_dev_sub: "Users & Reset",
     broadcast_title: "Live Broadcast", recent_activity: "Recent Activity (Latest 3)", empty_activity: "No activity recorded yet.",
+    audit_title: "Activity Log", audit_sub: "Tap an item for details", page_lbl: "Page",
+    db_title: "Import & Export Database", db_sub: "Manage household & resident data", db_total_lbl: "Total Registered Residents",
+    db_desc: "Export all ordered household & resident records to Excel (.xlsx), or use the template for bulk import.",
+    recap_title: "Annual Cash Recap", recap_active_month: "Active Month", recap_show_12: "Show All 12 Months",
     app_title: "WargaKITA App", dl_apk: "Download Latest APK", check_upd: "Check for Updates",
     greet_morn: "Good Morning", greet_noon: "Good Afternoon", greet_eve: "Good Evening", greet_night: "Good Night",
-    dev_panel: "Developer Control Panel", dev_sub: "Access control & data maintenance",
+    dev_panel: "Developer Control Panel", dev_sub: "Access control & data maintenance", dev_manage_users: "Manage Users",
     dev_reset_pass: "Change User Password", dev_reset_month: "Reset This Month Data to 0",
+    dev_reset_note: "Reset actions are always protected by double confirmation.",
     rep_1m: "Monthly Financial Report", rep_open: "Opening Balance", rep_in: "Total Income", rep_out: "Total Expense", rep_end: "Closing Balance",
     rep_in_cat: "Income Breakdown by Category", rep_out_cat: "Expense Breakdown", rep_unpaid: "Unpaid Households",
-    btn_png: "Share / Download PNG", btn_pdf: "Share / Download PDF", btn_excel: "Export Global Residents (Excel)"
+    btn_png: "Share / Download PNG", btn_pdf: "Share / Download PDF", btn_excel: "Export Global Residents (Excel)",
+    btn_dl_png: "Download PNG", btn_dl_pdf: "Download PDF",
+    toast_dyn_on: "Material You Dynamic Color enabled", toast_dyn_off: "Using manual color palette",
+    toast_mode: "Display mode", toast_nav_mono: "Navbar: Monochrome", toast_nav_theme: "Navbar: Follow Theme",
+    toast_card_glass: "Card Style: Glass", toast_card_solid: "Card Style: Solid"
   },
   ms: {
-    nav_dashboard: "Utama", nav_warga: "Penduduk", nav_kk: "Yuran", nav_cash: "Tunai RT", nav_lainnya: "Lainnya",
-    warga_title: "Data Penduduk", kk_title: "Data KK & Yuran", cash_title: "Tunai RT",
+    nav_dashboard: "Utama", nav_warga: "Penduduk", nav_kk: "Yuran", nav_cash: "Tabung RT", nav_lainnya: "Lainnya",
+    warga_title: "Data Penduduk", kk_title: "Data KK & Yuran", cash_title: "Tabung RT",
+    cash_sub: "Aliran tunai & yuran penduduk", cash_bal_lbl: "Baki Tabung Semasa (Diluluskan)",
+    status_pending: "Menunggu", status_pending_full: "Menunggu Kelulusan", status_approved: "Diluluskan", status_rejected: "Ditolak",
+    filter_all: "Semua", filter_all_types: "Semua Jenis", filter_all_officers: "Semua Pegawai",
     kpi_kk: "Jumlah KK", kpi_warga: "Jumlah Penduduk", kpi_kas: "Tabung RT", kpi_tunggakan: "Tunggakan",
     income_month: "Pendapatan Bulan Ini", view_detail: "Lihat Butiran ›", view_all: "Lihat Semua →", pull_refresh: "Tarik ke bawah untuk segarkan data",
     btn_add_warga: "+ Tambah Penduduk", btn_pay: "+ Rekod Bayaran", btn_cash: "+ Rekod Tunai",
-    btn_login: "Login", btn_edit: "Edit", btn_save: "Simpan", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarkan",
-    lainnya_title: "Lainnya", lainnya_sub: "Pusat menu & laporan", logout: "Log Keluar", photo: "Foto", edit_profile: "Edit Profil", password: "Kata Laluan",
+    btn_login: "Login", btn_edit: "Sunting", btn_save: "Simpan", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarkan", btn_reset: "Set Semula",
+    btn_template: "Templat", btn_export_excel: "Eksport Excel", btn_import_mass: "Import Pukal (.xlsx / .csv)",
+    lainnya_title: "Lainnya", lainnya_sub: "Pusat menu & laporan", logout: "Log Keluar", photo: "Foto", edit_profile: "Sunting Profil", password: "Kata Laluan",
     settings_title: "Tetapan", settings_sub: "Akaun, tema, bahasa & persekitaran",
     sec_account: "Akaun & Keselamatan", sec_display: "Paparan & Bahasa", sec_app: "Persekitaran & Aplikasi",
     theme_menu_title: "Tema & Mod Paparan", theme_menu_sub: "Sembilan palet tema Android 17 Material You dengan mod Cerah, Gelap, dan Ikut Sistem.",
@@ -4408,23 +4590,29 @@ const I18N = {
     dynamic_color_on_sub: "Aktif: ikut warna latar belakang Android.",
     dynamic_color_off_sub: "Tidak aktif: guna palet manual pilihan di bawah.",
     palette_grid_title: "Palet Warna Material You", palette_count_lbl: "9 pilihan",
-    card_style_lbl: "Gaya Kad",
+    card_style_lbl: "Gaya Kad", card_style_sub: "Kesan kaca atau permukaan padat.", card_glass: "Kaca", card_solid: "Padat",
+    nav_color_lbl: "Warna Navbar Bawah", nav_color_sub: "Gaya kapsul navigasi bawah (tetap rata).", nav_mono: "Monokrom", nav_theme: "Ikut Tema",
     lang_title: "Bahasa", lang_sub: "Pilih bahasa antara muka",
     lang_grp_intl: "Indonesia & Antarabangsa", lang_grp_region: "Bahasa Daerah Nusantara",
     lang_lbl: "Bahasa",
     bento_monthly: "Laporan Bulanan", bento_annual: "Ringkasan Tahunan", bento_database: "Pangkalan Data", bento_dev: "Panel Pembangun",
+    bento_db_sub: "Templat & Eksport", bento_dev_sub: "Pengguna & Set semula",
     broadcast_title: "Siaran Info Penduduk", recent_activity: "Aktiviti Terkini (3 Terbaru)", empty_activity: "Belum ada aktiviti direkod.",
     app_title: "Aplikasi WargaKITA", dl_apk: "Muat Turun APK Terkini", check_upd: "Semak Kemas Kini",
     greet_morn: "Selamat Pagi", greet_noon: "Selamat Tengah Hari", greet_eve: "Selamat Petang", greet_night: "Selamat Malam",
-    dev_panel: "Panel Khas Pembangun", dev_sub: "Kawalan akses & penyelenggaraan data"
+    dev_panel: "Panel Khas Pembangun", dev_sub: "Kawalan akses & penyelenggaraan data", dev_manage_users: "Urus Pengguna",
+    dev_reset_pass: "Tukar Kata Laluan", dev_reset_month: "Set Semula Data Bulan Ini"
   },
   jv: {
     nav_dashboard: "Omah", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Liyane",
     warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
+    cash_sub: "Aliran kas & iuran warga", cash_bal_lbl: "Saldo Kas Saiki (Disetujui)",
+    status_pending: "Nunggu", status_pending_full: "Nunggu Persetujuan", status_approved: "Disetujui", status_rejected: "Ditolak",
+    filter_all: "Kabeh", filter_all_types: "Kabeh Tipe", filter_all_officers: "Kabeh Petugas",
     kpi_kk: "Total KK", kpi_warga: "Cacah Warga", kpi_kas: "Kas RT", kpi_tunggakan: "Tunggakan",
     income_month: "Pemasukan Wulan Iki", view_detail: "Deleng Rincian ›", view_all: "Deleng Kabeh →", pull_refresh: "Tarik layar mengisor kanggo nyegerake data",
     btn_add_warga: "+ Tambah Warga", btn_pay: "+ Cathet Bayar", btn_cash: "+ Cathet Kas",
-    btn_login: "Login", btn_edit: "Owahi", btn_save: "Simpen", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarake",
+    btn_login: "Login", btn_edit: "Owahi", btn_save: "Simpen", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarake", btn_reset: "Reset",
     lainnya_title: "Liyane", lainnya_sub: "Pusat menu & laporan", logout: "Metu", photo: "Foto", edit_profile: "Owahi Profil", password: "Sandi",
     settings_title: "Setelan", settings_sub: "Akun, tema, basa & lingkungan",
     sec_account: "Akun & Keamanan", sec_display: "Tampilan & Basa", sec_app: "Lingkungan & Aplikasi",
@@ -4434,11 +4622,13 @@ const I18N = {
     dynamic_color_on_sub: "Aktif: ngetutake warna wallpaper HP Android.",
     dynamic_color_off_sub: "Mati: nganggo palet manual pilihan sampeyan ing ngisor.",
     palette_grid_title: "Palet Warna Material You", palette_count_lbl: "9 pilihan",
-    card_style_lbl: "Gaya Kartu",
+    card_style_lbl: "Gaya Kartu", card_style_sub: "Efek kaca utawa bidang solid.", card_glass: "Kaca", card_solid: "Solid",
+    nav_color_lbl: "Warna Navbar Ngisor", nav_color_sub: "Tampilan kapsul navigasi ngisor (tetep rata).", nav_mono: "Monokrom", nav_theme: "Melu Tema",
     lang_title: "Basa", lang_sub: "Pilih basa tampilan aplikasi",
     lang_grp_intl: "Indonesia & Internasional", lang_grp_region: "Basa Daerah Nusantara",
     lang_lbl: "Basa",
-    bento_monthly: "Laporan Wulan", bento_annual: "Rekap Taunan", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    bento_monthly: "Laporan Wulan", bento_annual: "Rekap Taunan", bento_database: "Basis Data Warga", bento_dev: "Panel Developer",
+    bento_db_sub: "Templat & Ekspor", bento_dev_sub: "Panganggo & Reset",
     broadcast_title: "Siaran Info Warga", recent_activity: "Riwayat Aktivitas (3 Anyar)", empty_activity: "Durung ana aktivitas kecathet.",
     app_title: "Aplikasi WargaKITA", dl_apk: "Unduh APK Anyar", check_upd: "Cek Update Aplikasi",
     greet_morn: "Sugeng Enjang", greet_noon: "Sugeng Siang", greet_eve: "Sugeng Sonten", greet_night: "Sugeng Dalu",
@@ -4447,87 +4637,112 @@ const I18N = {
   su: {
     nav_dashboard: "Beranda", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Sanesna",
     warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
+    cash_sub: "Aliran kas & iuran warga", cash_bal_lbl: "Saldo Kas Ayeuna (Disatujuan)",
+    status_pending: "Nungguan", status_pending_full: "Nungguan Persetujuan", status_approved: "Disatujuan", status_rejected: "Ditolak",
+    filter_all: "Sadaya", filter_all_types: "Sadaya Tipe", filter_all_officers: "Sadaya Petugas",
     kpi_kk: "Jumlah KK", kpi_warga: "Jumlah Warga", kpi_kas: "Kas RT", kpi_tunggakan: "Tunggakan",
     income_month: "Pamasukan Bulan Ieu", view_detail: "Tingali Rincian ›", view_all: "Tingali Sadaya →", pull_refresh: "Tarik layar ka handap pikeun ngasegerkeun",
     btn_add_warga: "+ Tambah Warga", btn_pay: "+ Catet Mayar", btn_cash: "+ Catet Kas",
-    btn_login: "Login", btn_edit: "Edit", btn_save: "Simpen", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarkeun",
+    btn_login: "Login", btn_edit: "Robah", btn_save: "Simpen", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarkeun", btn_reset: "Reset",
     lainnya_title: "Sanesna", lainnya_sub: "Puseur menu & laporan", logout: "Kaluar",
     settings_title: "Pangaturan", settings_sub: "Akun, tema, basa & lingkungan",
     sec_account: "Akun & Kaamanan", sec_display: "Tampilan & Basa", sec_app: "Lingkungan & Aplikasi",
     theme_menu_title: "Tema & Mode Tampilan", theme_light: "Caang", theme_dark: "Poek", theme_system: "Sistem",
+    card_style_lbl: "Gaya Kartu", card_glass: "Kaca", card_solid: "Solid",
+    nav_color_lbl: "Warna Navbar Handap", nav_mono: "Monokrom", nav_theme: "Nuturkeun Tema",
     lang_title: "Basa", lang_sub: "Pilih basa tampilan aplikasi",
     lang_grp_intl: "Indonesia & Internasional", lang_grp_region: "Basa Daerah Nusantara",
-    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Taunan", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Taunan", bento_database: "Basis Data Warga", bento_dev: "Panel Developer",
     broadcast_title: "Siaran Info Warga", recent_activity: "Aktivitas Panganyarna (3)", empty_activity: "Teu acan aya aktivitas kacatet.",
     greet_morn: "Wilujeng Enjing", greet_noon: "Wilujeng Siang", greet_eve: "Wilujeng Sonten", greet_night: "Wilujeng Wengi"
   },
   ma: {
     nav_dashboard: "Beranda", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Laenna",
     warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
-    btn_add_warga: "+ Tamba Warga", btn_pay: "+ Catet Bajar", btn_cash: "+ Catet Kas",
+    cash_sub: "Arus kas & iuran warga", cash_bal_lbl: "Saldo Kas Sateya (Disatujui)",
+    status_pending: "Ngantos", status_pending_full: "Ngantos Persetujuan", status_approved: "Disatujui", status_rejected: "Ditolak",
+    filter_all: "Kabbhi", btn_add_warga: "+ Tamba Warga", btn_pay: "+ Catet Bajar", btn_cash: "+ Catet Kas",
     btn_login: "Login", btn_edit: "Oba", btn_save: "Simpen", btn_cancel: "Batal", btn_close: "Totop", btn_broadcast: "Siaraghi",
     lainnya_title: "Laenna", lainnya_sub: "Pusat menu & laporan", logout: "Kalowar",
     settings_title: "Pangatoran", settings_sub: "Akun, tema, bhasa & lingkungan",
     sec_account: "Akun & Kaamanan", sec_display: "Tampilan & Bhasa", sec_app: "Lingkungan & Aplikasi",
     theme_menu_title: "Tema & Mode Tampilan", theme_light: "Terang", theme_dark: "Peteng", theme_system: "Sistem",
+    card_style_lbl: "Gaya Kartu", card_glass: "Kaca", card_solid: "Solid",
+    nav_color_lbl: "Warna Navbar Baba", nav_mono: "Monokrom", nav_theme: "Norok Tema",
     lang_title: "Basa", lang_sub: "Pele bhasa aplikasi",
-    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Taonan", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Taonan", bento_database: "Basis Data Warga", bento_dev: "Panel Developer",
     broadcast_title: "Siaran Info Warga", recent_activity: "Aktivitas Anyar (3)", empty_activity: "Gita bada aktivitas.",
     greet_morn: "Selamat Lagghu", greet_noon: "Selamat Seyang", greet_eve: "Selamat Sore", greet_night: "Selamat Malem"
   },
   mi: {
     nav_dashboard: "Beranda", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Lainnyo",
     warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
-    btn_add_warga: "+ Tambah Warga", btn_pay: "+ Catat Bayia", btn_cash: "+ Catat Kas",
+    cash_sub: "Aliran kas & iuran warga", cash_bal_lbl: "Saldo Kas Kini (Disetujui)",
+    status_pending: "Manunggu", status_pending_full: "Manunggu Persetujuan", status_approved: "Disetujui", status_rejected: "Ditolak",
+    filter_all: "Sadonyo", btn_add_warga: "+ Tambah Warga", btn_pay: "+ Catat Bayia", btn_cash: "+ Catat Kas",
     btn_login: "Login", btn_edit: "Ubah", btn_save: "Simpan", btn_cancel: "Batal", btn_close: "Tutuik", btn_broadcast: "Siarkan",
     lainnya_title: "Lainnyo", lainnya_sub: "Pusat menu & laporan", logout: "Kalua",
     settings_title: "Pangaturan", settings_sub: "Akun, tema, baso & lingkungan",
     sec_account: "Akun & Kaamanan", sec_display: "Tampilan & Baso", sec_app: "Lingkungan & Aplikasi",
     theme_menu_title: "Tema & Mode Tampilan", theme_light: "Tarang", theme_dark: "Galok", theme_system: "Sistem",
+    card_style_lbl: "Gaya Kartu", card_glass: "Kaca", card_solid: "Solid",
+    nav_color_lbl: "Warna Navbar Bawah", nav_mono: "Monokrom", nav_theme: "Ikuti Tema",
     lang_title: "Baso", lang_sub: "Piliah baso tampilan aplikasi",
-    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Tahunan", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Tahunan", bento_database: "Basis Data Warga", bento_dev: "Panel Developer",
     broadcast_title: "Siaran Info Warga", recent_activity: "Aktivitas Tabaru (3)", empty_activity: "Alun ado aktivitas tacatat.",
     greet_morn: "Salamaik Pagi", greet_noon: "Salamaik Siang", greet_eve: "Salamaik Sore", greet_night: "Salamaik Malam"
   },
   bj: {
     nav_dashboard: "Beranda", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Lainnya",
     warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
-    btn_add_warga: "+ Tambah Warga", btn_pay: "+ Catat Bayar", btn_cash: "+ Catat Kas",
+    cash_sub: "Arus kas & iuran warga", cash_bal_lbl: "Saldo Kas Wayahini (Disetujui)",
+    status_pending: "Manunggu", status_pending_full: "Manunggu Persetujuan", status_approved: "Disetujui", status_rejected: "Ditolak",
+    filter_all: "Barataan", btn_add_warga: "+ Tambah Warga", btn_pay: "+ Catat Bayar", btn_cash: "+ Catat Kas",
     btn_login: "Login", btn_edit: "Ubah", btn_save: "Simpan", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarakan",
     lainnya_title: "Lainnya", lainnya_sub: "Pusat menu & laporan", logout: "Kaluar",
     settings_title: "Pangaturan", settings_sub: "Akun, tema, bahasa & lingkungan",
     sec_account: "Akun & Kaamanan", sec_display: "Tampilan & Bahasa", sec_app: "Lingkungan & Aplikasi",
     theme_menu_title: "Tema & Mode Tampilan", theme_light: "Tarang", theme_dark: "Kadap", theme_system: "Sistem",
+    card_style_lbl: "Gaya Kartu", card_glass: "Kaca", card_solid: "Solid",
+    nav_color_lbl: "Warna Navbar Bawah", nav_mono: "Monokrom", nav_theme: "Ikuti Tema",
     lang_title: "Bahasa", lang_sub: "Pilih bahasa tampilan aplikasi",
-    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Tahunan", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    bento_monthly: "Laporan Bulanan", bento_annual: "Rekap Tahunan", bento_database: "Basis Data Warga", bento_dev: "Panel Developer",
     broadcast_title: "Siaran Info Warga", recent_activity: "Aktivitas Hanyar (3)", empty_activity: "Balum ada aktivitas tacatat.",
     greet_morn: "Salamat Pagi", greet_noon: "Salamat Siang", greet_eve: "Salamat Kamarian", greet_night: "Salamat Malam"
   },
   ba: {
     nav_dashboard: "Umah", nav_warga: "Krama", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Lianan",
     warga_title: "Data Krama", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
-    btn_add_warga: "+ Tambah Krama", btn_pay: "+ Catet Bayah", btn_cash: "+ Catet Kas",
+    cash_sub: "Arus kas & iuran krama", cash_bal_lbl: "Saldo Kas Mangkin (Disetujui)",
+    status_pending: "Nyantos", status_pending_full: "Nyantos Persetujuan", status_approved: "Disetujui", status_rejected: "Ditolak",
+    filter_all: "Sami", btn_add_warga: "+ Tambah Krama", btn_pay: "+ Catet Bayah", btn_cash: "+ Catet Kas",
     btn_login: "Login", btn_edit: "Ubah", btn_save: "Simpen", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Siarang",
     lainnya_title: "Lianan", lainnya_sub: "Pusat menu & laporan", logout: "Medal",
     settings_title: "Pangaturan", settings_sub: "Akun, tema, basa & lingkungan",
     sec_account: "Akun & Kaamanan", sec_display: "Tampilan & Basa", sec_app: "Lingkungan & Aplikasi",
     theme_menu_title: "Tema & Mode Tampilan", theme_light: "Galang", theme_dark: "Peteng", theme_system: "Sistem",
+    card_style_lbl: "Gaya Kartu", card_glass: "Kaca", card_solid: "Solid",
+    nav_color_lbl: "Warna Navbar Beten", nav_mono: "Monokrom", nav_theme: "Nurutin Tema",
     lang_title: "Basa", lang_sub: "Pilih basa tampilan aplikasi",
-    bento_monthly: "Laporan Sasih", bento_annual: "Rekap Warsa", bento_database: "Database Krama", bento_dev: "Panel Developer",
+    bento_monthly: "Laporan Sasih", bento_annual: "Rekap Warsa", bento_database: "Basis Data Krama", bento_dev: "Panel Developer",
     broadcast_title: "Siaran Info Krama", recent_activity: "Aktivitas Anyar (3)", empty_activity: "Durung wenten aktivitas.",
     greet_morn: "Rahajeng Semeng", greet_noon: "Rahajeng Tengai", greet_eve: "Rahajeng Sore", greet_night: "Rahajeng Wengi"
   },
   bt: {
     nav_dashboard: "Beranda", nav_warga: "Warga", nav_kk: "Iuran", nav_cash: "Kas RT", nav_lainnya: "Asingna",
     warga_title: "Data Warga", kk_title: "Data KK & Iuran", cash_title: "Kas RT",
-    btn_add_warga: "+ Tamba Warga", btn_pay: "+ Surathon", btn_cash: "+ Surathon Kas",
+    cash_sub: "Arus kas & iuran warga", cash_bal_lbl: "Saldo Kas Nuaeng (Disetujui)",
+    status_pending: "Paima", status_pending_full: "Paima Persetujuan", status_approved: "Disetujui", status_rejected: "Ditolak",
+    filter_all: "Sude", btn_add_warga: "+ Tamba Warga", btn_pay: "+ Surathon", btn_cash: "+ Surathon Kas",
     btn_login: "Login", btn_edit: "Paubah", btn_save: "Simpan", btn_cancel: "Batal", btn_close: "Tutup", btn_broadcast: "Paboa",
     lainnya_title: "Asingna", lainnya_sub: "Pusat menu & laporan", logout: "Kaluar",
     settings_title: "Pangaturan", settings_sub: "Akun, tema, hata & lingkungan",
     sec_account: "Akun & Kaamanan", sec_display: "Tampilan & Hata", sec_app: "Lingkungan & Aplikasi",
     theme_menu_title: "Tema & Mode Tampilan", theme_light: "Tiur", theme_dark: "Holom", theme_system: "Sistem",
+    card_style_lbl: "Gaya Kartu", card_glass: "Kaca", card_solid: "Solid",
+    nav_color_lbl: "Warna Navbar Toru", nav_mono: "Monokrom", nav_theme: "Ihuthon Tema",
     lang_title: "Hata", lang_sub: "Pillit hata aplikasi",
-    bento_monthly: "Laporan Bulan", bento_annual: "Rekap Taon", bento_database: "Database Warga", bento_dev: "Panel Developer",
+    bento_monthly: "Laporan Bulan", bento_annual: "Rekap Taon", bento_database: "Basis Data Warga", bento_dev: "Panel Developer",
     broadcast_title: "Paboa Info Warga", recent_activity: "Aktivitas Na Baru (3)", empty_activity: "Ndang adong dope aktivitas.",
     greet_morn: "Horas Manogot", greet_noon: "Horas Arian", greet_eve: "Horas Botari", greet_night: "Horas Borngin"
   }
@@ -6336,9 +6551,9 @@ function statusBadgeHtml(status) {
 }
 
 function approvalBadgeHtml(appStatus) {
-  if (appStatus === "pending") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold wk-pending-pill inline-flex items-center gap-1">Pending Approval</span>`;
-  if (appStatus === "rejected") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-300">Rejected</span>`;
-  return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Approved</span>`;
+  if (appStatus === "pending") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold wk-pending-pill inline-flex items-center gap-1">${escHtml(tr("status_pending_full"))}</span>`;
+  if (appStatus === "rejected") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-300">${escHtml(tr("status_rejected"))}</span>`;
+  return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escHtml(tr("status_approved"))}</span>`;
 }
 
 // ============================================================================
@@ -6361,8 +6576,8 @@ function getNavTabsMeta() {
     {
       id: "kk",
       label: tr("nav_kk"),
-      svg: `<path d="M5.8 9.2h12.4a1.6 1.6 0 0 1 1.58 1.84l-.86 6.2A3 3 0 0 1 15.95 20H8.05a3 3 0 0 1-2.97-2.76l-.86-6.2A1.6 1.6 0 0 1 5.8 9.2Z"/><path d="M8.8 9.2V7.8a3.2 3.2 0 1 1 6.4 0v1.4"/><path d="M12 13.6v.01"/>`,
-      svgFilled: `<path d="M12 3.8a4 4 0 0 1 4 4v.8h2.2a2.4 2.4 0 0 1 2.38 2.74l-.86 6.2a3.8 3.8 0 0 1-3.77 3.26H8.05a3.8 3.8 0 0 1-3.77-3.26l-.86-6.2A2.4 2.4 0 0 1 5.8 8.6H8v-.8a4 4 0 0 1 4-4Zm0 1.8a2.2 2.2 0 0 0-2.2 2.2v.8h4.4v-.8A2.2 2.2 0 0 0 12 5.6Zm0 6.6a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Z"/>`
+      svg: `<path d="M4.2 8.2A2.7 2.7 0 0 1 6.9 5.5h10.2a2.7 2.7 0 0 1 2.7 2.7v8.2a2.7 2.7 0 0 1-2.7 2.7H6.9a2.7 2.7 0 0 1-2.7-2.7V8.2Z"/><path d="M19.8 10.2h-4.1a2.1 2.1 0 1 0 0 4.2h4.1"/><circle cx="15.8" cy="12.3" r="0.6" fill="currentColor" stroke="none"/>`,
+      svgFilled: `<path d="M6.8 5.2h10.4a3 3 0 0 1 3 3v1.2h-4.4a2.9 2.9 0 1 0 0 5.8h4.4v1.2a3 3 0 0 1-3 3H6.8a3 3 0 0 1-3-3V8.2a3 3 0 0 1 3-3Z"/><path d="M15.8 10.9h4.6v2.8h-4.6a1.4 1.4 0 1 1 0-2.8Z"/>`
     },
     {
       id: "cash",
@@ -6953,45 +7168,45 @@ function renderDashboard() {
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <button type="button" data-nav="kk" class="flat-card p-4 text-left hover:opacity-95 transition min-w-0 flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[12px] font-semibold text-slate-500 truncate">${tr("kpi_kk")} Aktif</span>
+            <span class="text-[12px] font-semibold text-slate-500 truncate">${escHtml(tr("kpi_kk"))} ${escHtml(tr("kpi_active"))}</span>
             <span class="text-slate-400 shrink-0">${IC.idCard("w-4 h-4")}</span>
           </div>
           <div>
             <p class="text-2xl sm:text-[26px] font-extrabold text-slate-900 leading-none wk-num">${s.totalKK}</p>
-            <p class="text-[11px] text-slate-500 mt-1.5 wk-num truncate">${s.greenCount} lunas • ${Math.max(0, s.totalKK - s.greenCount)} berjalan</p>
+            <p class="text-[11px] text-slate-500 mt-1.5 wk-num truncate">${s.greenCount} ${escHtml(tr("kpi_paid_word"))} • ${Math.max(0, s.totalKK - s.greenCount)} ${escHtml(tr("kpi_ongoing_word"))}</p>
           </div>
         </button>
 
         <button type="button" data-nav="warga" class="flat-card p-4 text-left hover:opacity-95 transition min-w-0 flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[12px] font-semibold text-slate-500 truncate">${tr("kpi_warga")} Aktif</span>
+            <span class="text-[12px] font-semibold text-slate-500 truncate">${escHtml(tr("kpi_warga"))} ${escHtml(tr("kpi_active"))}</span>
             <span class="text-slate-400 shrink-0">${IC.users("w-4 h-4")}</span>
           </div>
           <div>
             <p class="text-2xl sm:text-[26px] font-extrabold text-slate-900 leading-none wk-num">${s.totalWarga}</p>
-            <p class="text-[11px] text-slate-500 mt-1.5 truncate">Penduduk terdata aktif</p>
+            <p class="text-[11px] text-slate-500 mt-1.5 truncate">${escHtml(tr("kpi_active_res"))}</p>
           </div>
         </button>
 
         <button type="button" data-nav="cash" class="m3-hero-tonal p-4 text-left hover:opacity-95 transition min-w-0 flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[12px] font-semibold opacity-90 truncate">Saldo ${tr("kpi_kas")}</span>
+            <span class="text-[12px] font-semibold opacity-90 truncate">${escHtml(tr("kpi_balance_prefix"))} ${escHtml(tr("kpi_kas"))}</span>
             <span class="opacity-85 shrink-0">${IC.wallet("w-4 h-4")}</span>
           </div>
           <div>
             <p class="text-[18px] sm:text-[20px] font-extrabold leading-tight wk-num truncate">${formatRp(s.kasBalance)}</p>
-            <p class="text-[11px] opacity-85 mt-1.5 truncate">${s.pendingCount > 0 ? s.pendingCount + ' transaksi pending ACC' : 'Semua kas terverifikasi'}</p>
+            <p class="text-[11px] opacity-85 mt-1.5 truncate">${s.pendingCount > 0 ? s.pendingCount + ' ' + escHtml(tr("kpi_pending_word")) : escHtml(tr("kpi_all_verified"))}</p>
           </div>
         </button>
 
         <button type="button" data-nav="kk" class="flat-card p-4 text-left hover:opacity-95 transition min-w-0 flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[12px] font-semibold text-slate-500 truncate">${tr("kpi_tunggakan")} Iuran</span>
+            <span class="text-[12px] font-semibold text-slate-500 truncate">${escHtml(tr("kpi_tunggakan"))}</span>
             <span class="text-slate-400 shrink-0">${IC.clock("w-4 h-4")}</span>
           </div>
           <div>
             <p class="text-[18px] sm:text-[20px] font-extrabold text-amber-600 leading-tight wk-num truncate">${formatRp(s.totalTunggakan)}</p>
-            <p class="text-[11px] text-slate-500 mt-1.5 truncate">Tahun ${state.periodYear}${s.priorYearTunggakan > 0 ? ' (+ Lintas Tahun)' : ''}</p>
+            <p class="text-[11px] text-slate-500 mt-1.5 truncate">${escHtml(tr("kpi_year_word"))} ${state.periodYear}${s.priorYearTunggakan > 0 ? ' (+ Lintas Tahun)' : ''}</p>
           </div>
         </button>
       </div>
@@ -6999,10 +7214,10 @@ function renderDashboard() {
       <div class="flat-card p-4 sm:p-5 space-y-3">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <h3 class="text-[15px] sm:text-base font-bold text-slate-800 leading-snug">Tren Pemasukan 6 Bulan</h3>
-            <p class="text-[11.5px] text-slate-500 mt-0.5">${tr("income_month")}: <strong class="text-[#1d4ed8] wk-num">${formatRp(s.income)}</strong> • Kas berstatus disetujui</p>
+            <h3 class="text-[15px] sm:text-base font-bold text-slate-800 leading-snug">${escHtml(tr("trend_title"))}</h3>
+            <p class="text-[11.5px] text-slate-500 mt-0.5">${escHtml(tr("income_month"))}: <strong class="text-[#1d4ed8] wk-num">${formatRp(s.income)}</strong> • ${escHtml(tr("trend_approved_note"))}</p>
           </div>
-          <button type="button" data-nav="cash" class="px-3.5 h-9 rounded-2xl m3-tonal-surface text-xs font-semibold text-[#1d4ed8] hover:opacity-90 shrink-0 whitespace-nowrap">${tr("view_detail")}</button>
+          <button type="button" data-nav="cash" class="px-3.5 h-9 rounded-2xl m3-tonal-surface text-xs font-semibold text-[#1d4ed8] hover:opacity-90 shrink-0 whitespace-nowrap">${escHtml(tr("view_detail"))}</button>
         </div>
         <div class="relative h-48 sm:h-52 pt-1"><canvas id="dashboardIncomeChart"></canvas></div>
       </div>
@@ -7119,7 +7334,7 @@ function renderWargaList() {
         <p class="text-[11px] text-slate-500 truncate">Penduduk terdata ${escHtml(getActiveTenant().name)}</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="clearWargaFilterBtn" type="button" class="${hasFilter ? '' : 'hidden '}wk-reset-pill m3-tonal-surface text-slate-700 hover:opacity-90 transition">Reset</button>
+        <button id="clearWargaFilterBtn" type="button" class="${hasFilter ? '' : 'hidden '}wk-reset-pill m3-tonal-surface text-slate-700 hover:opacity-90 transition">${escHtml(tr("btn_reset"))}</button>
         <span id="wargaCountLabel" class="wk-count-pill wk-num">${list.length} warga</span>
       </div>
     </div>
@@ -7240,11 +7455,11 @@ function renderKKList() {
         </div>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <p class="text-[11px] text-slate-500 wk-num min-w-0">${hijauCnt} lunas dari ${wajibBayarCnt} KK wajib bayar (${compliancePct}%)</p>
-        <div class="h-8 px-1 rounded-full m3-tonal-surface inline-flex items-center gap-0.5 shrink-0">
-          <button id="prevMonthBtn" type="button" aria-label="Bulan Sebelumnya" class="w-7 h-7 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&lsaquo;</button>
-          <span class="px-1.5 text-[11px] font-bold text-slate-800 inline-flex items-center gap-1 whitespace-nowrap">${IC.calendar("w-3.5 h-3.5 text-[#1d4ed8]")} ${MONTHS[state.periodMonth - 1]} ${state.periodYear}</span>
-          <button id="nextMonthBtn" type="button" aria-label="Bulan Berikutnya" class="w-7 h-7 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&rsaquo;</button>
+        <p class="text-[11px] text-slate-500 wk-num min-w-0">${hijauCnt} ${escHtml(tr("kpi_paid_word"))} dari ${wajibBayarCnt} KK wajib bayar (${compliancePct}%)</p>
+        <div class="wk-month-pill m3-tonal-surface">
+          <button id="prevMonthBtn" type="button" aria-label="Bulan Sebelumnya" class="wk-month-pill-btn">&lsaquo;</button>
+          <span class="wk-month-pill-label">${IC.calendar("text-[#1d4ed8]")} <span>${MONTHS[state.periodMonth - 1]} ${state.periodYear}</span></span>
+          <button id="nextMonthBtn" type="button" aria-label="Bulan Berikutnya" class="wk-month-pill-btn">&rsaquo;</button>
         </div>
       </div>
     </div>
@@ -7495,14 +7710,14 @@ function renderCashRT() {
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="min-w-0">
         <h2 class="text-[20px] font-bold text-slate-800 leading-tight">${escHtml(tr("cash_title"))}</h2>
-        <p class="text-[11px] text-slate-500 truncate">Arus kas &amp; iuran warga ${escHtml(getActiveTenant().shortName)}</p>
+        <p class="text-[11px] text-slate-500 truncate">${escHtml(tr("cash_sub"))}</p>
       </div>
       <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
-        ${s.pendingCount > 0 ? `<button data-open-notif="1" type="button" class="px-2.5 h-9 rounded-full wk-pending-pill text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap">${s.pendingCount} Pending</button>` : ''}
-        <div class="h-9 px-1 rounded-full m3-tonal-surface inline-flex items-center gap-0.5">
-          <button id="prevMonthBtn" type="button" aria-label="Bulan Sebelumnya" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&lsaquo;</button>
-          <span class="px-1.5 sm:px-2 text-[11px] sm:text-xs font-bold text-slate-800 inline-flex items-center gap-1 whitespace-nowrap">${IC.calendar("w-3.5 h-3.5 text-[#1d4ed8]")} ${MONTHS[state.periodMonth - 1]} ${state.periodYear}</span>
-          <button id="nextMonthBtn" type="button" aria-label="Bulan Berikutnya" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-white/60 transition">&rsaquo;</button>
+        ${s.pendingCount > 0 ? `<button data-open-notif="1" type="button" class="px-2.5 h-9 rounded-full wk-pending-pill text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap">${s.pendingCount} ${escHtml(tr("status_pending"))}</button>` : ''}
+        <div class="wk-month-pill m3-tonal-surface">
+          <button id="prevMonthBtn" type="button" aria-label="Bulan Sebelumnya" class="wk-month-pill-btn">&lsaquo;</button>
+          <span class="wk-month-pill-label">${IC.calendar("text-[#1d4ed8]")} <span>${MONTHS[state.periodMonth - 1]} ${state.periodYear}</span></span>
+          <button id="nextMonthBtn" type="button" aria-label="Bulan Berikutnya" class="wk-month-pill-btn">&rsaquo;</button>
         </div>
       </div>
     </div>
@@ -7513,25 +7728,25 @@ function renderCashRT() {
         <div class="flex items-center gap-3.5 min-w-0">
           <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">${IC.creditCard("w-6 h-6")}</div>
           <div class="min-w-0">
-            <p class="text-xs opacity-85 font-medium">Saldo Kas Saat Ini (Approved)</p>
+            <p class="text-xs opacity-85 font-medium">${escHtml(tr("cash_bal_lbl"))}</p>
             <p class="text-[22px] sm:text-[26px] font-extrabold leading-tight wk-num truncate">${formatRp(s.kasBalance)}</p>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        <div class="flat-card p-3.5 min-w-0"><p class="text-[11px] text-slate-500">Pemasukan</p><p class="text-sm sm:text-base font-bold text-emerald-600 mt-1 wk-num truncate">+${formatRp(s.income)}</p></div>
-        <div class="flat-card p-3.5 min-w-0"><p class="text-[11px] text-slate-500">Pengeluaran</p><p class="text-sm sm:text-base font-bold text-rose-600 mt-1 wk-num truncate">-${formatRp(s.expense)}</p></div>
+        <div class="flat-card p-3.5 min-w-0"><p class="text-[11px] text-slate-500">${escHtml(tr("cash_income"))}</p><p class="text-sm sm:text-base font-bold text-emerald-600 mt-1 wk-num truncate">+${formatRp(s.income)}</p></div>
+        <div class="flat-card p-3.5 min-w-0"><p class="text-[11px] text-slate-500">${escHtml(tr("cash_expense"))}</p><p class="text-sm sm:text-base font-bold text-rose-600 mt-1 wk-num truncate">-${formatRp(s.expense)}</p></div>
         <div class="flat-card p-3.5 min-w-0">
           <div class="flex items-center justify-between gap-1">
-            <p class="text-[11px] text-slate-500 truncate">Saldo Awal</p>
-            ${perms.canEditOpening ? `<button id="editOpeningBtn" type="button" class="text-[11px] font-semibold text-[#1d4ed8] underline shrink-0">Edit</button>` : ''}
+            <p class="text-[11px] text-slate-500 truncate">${escHtml(tr("cash_opening"))}</p>
+            ${perms.canEditOpening ? `<button id="editOpeningBtn" type="button" class="text-[11px] font-semibold text-[#1d4ed8] underline shrink-0">${escHtml(tr("btn_edit"))}</button>` : ''}
           </div>
           <p class="text-sm sm:text-base font-bold text-[#1d4ed8] mt-1 wk-num truncate">${formatRp(state.openingBalance)}</p>
           ${(() => {
             const cm = state.openingCarryMeta;
             if (state.openingBalanceSource === "carryover" && cm && (cm.autoAmount !== 0 || cm.anchorAmount !== 0 || cm.priorInSinceAnchor > 0)) {
-              return `<p class="text-[10px] text-slate-400 mt-0.5 truncate">Lanjutan bln lalu</p>`;
+              return `<p class="text-[10px] text-slate-400 mt-0.5 truncate">${escHtml(tr("cash_carry_prev"))}</p>`;
             }
             if (state.openingBalanceSource === "manual" && cm && cm.autoAmount !== state.openingBalance) {
               return `<p class="text-[10px] text-amber-600 mt-0.5 truncate">Manual (otomatis ${formatRp(cm.autoAmount)})</p>`;
@@ -7539,21 +7754,21 @@ function renderCashRT() {
             return "";
           })()}
         </div>
-        <div class="flat-card p-3.5 min-w-0"><p class="text-[11px] text-slate-500 truncate">${tr("kpi_tunggakan")}</p><p class="text-sm sm:text-base font-bold text-amber-600 mt-1 wk-num truncate">${formatRp(s.totalTunggakan)}</p></div>
+        <div class="flat-card p-3.5 min-w-0"><p class="text-[11px] text-slate-500 truncate">${escHtml(tr("kpi_tunggakan"))}</p><p class="text-sm sm:text-base font-bold text-amber-600 mt-1 wk-num truncate">${formatRp(s.totalTunggakan)}</p></div>
       </div>
 
       ${(perms.canExportReports && (perms.canCash || perms.canApprove)) ? `
         <button id="openCashMonthlyPdfBtn" type="button" class="w-full h-11 px-4 rounded-2xl m3-hero-tonal text-xs font-bold flex items-center justify-center gap-2 hover:opacity-95 transition">
           ${IC.doc("w-4 h-4 shrink-0")}
-          <span>Laporan Kas Bulanan &amp; Per Petugas (PDF)</span>
+          <span>${escHtml(tr("cash_pdf_btn"))}</span>
         </button>
       ` : ''}
 
       <div class="flat-card p-4 sm:p-5 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Pemasukan per Kategori</h3>
-            <p class="text-[11px] text-slate-500">Distribusi iuran &amp; kas masuk bulan ${MONTHS[state.periodMonth - 1]}</p>
+            <h3 class="text-sm font-bold text-slate-800">${escHtml(tr("cash_donut_title"))}</h3>
+            <p class="text-[11px] text-slate-500">${escHtml(tr("cash_donut_sub"))} ${MONTHS[state.periodMonth - 1]}</p>
           </div>
         </div>
         <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
@@ -7587,24 +7802,24 @@ function renderCashRT() {
 
       <div class="flat-card p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-slate-800">Riwayat Transaksi Detail</h3>
-          <span id="cashCountBadge" class="text-[11px] text-slate-500 wk-num">${filteredList.length} transaksi</span>
+          <h3 class="text-sm font-bold text-slate-800">${escHtml(tr("cash_tx_title"))}</h3>
+          <span id="cashCountBadge" class="text-[11px] text-slate-500 wk-num">${filteredList.length} ${escHtml(tr("cash_tx_unit"))}</span>
         </div>
         <div class="space-y-2">
-          <input id="cashSearchInput" type="text" value="${escHtml(state.cashSearch)}" placeholder="Cari transaksi, kategori, atau petugas..." class="w-full h-10 px-3.5 rounded-2xl m3-tonal-surface text-xs focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]" />
+          <input id="cashSearchInput" type="text" value="${escHtml(state.cashSearch)}" placeholder="${escHtml(tr("cash_search_ph"))}" class="w-full h-10 px-3.5 rounded-2xl m3-tonal-surface text-xs focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]" />
           <div class="grid grid-cols-4 gap-1.5">
-            ${[{k:"Semua",l:"Semua"},{k:"pending",l:"Pending"},{k:"approved",l:"Approved"},{k:"rejected",l:"Rejected"}].map(f => `
-              <button type="button" data-cash-status="${f.k}" class="h-9 px-1 rounded-xl text-[11px] font-semibold truncate transition ${state.cashStatusFilter === f.k ? 'm3-hero-tonal' : 'm3-tonal-surface text-slate-600'}">${f.l}</button>
+            ${[{k:"Semua",l:tr("filter_all")},{k:"pending",l:tr("status_pending")},{k:"approved",l:tr("status_approved")},{k:"rejected",l:tr("status_rejected")}].map(f => `
+              <button type="button" data-cash-status="${f.k}" class="h-9 px-1 rounded-xl text-[11px] font-semibold truncate transition ${state.cashStatusFilter === f.k ? 'm3-hero-tonal' : 'm3-tonal-surface text-slate-600'}">${escHtml(f.l)}</button>
             `).join("")}
           </div>
           <div class="grid grid-cols-2 gap-2">
             <select id="cashTypeFilterSel" aria-label="Filter Tipe Transaksi" class="w-full h-10 px-3 rounded-2xl m3-tonal-surface text-[11.5px] font-semibold">
-              <option value="Semua" ${state.cashTypeFilter==="Semua"?"selected":""}>Semua Tipe</option>
-              <option value="income" ${state.cashTypeFilter==="income"?"selected":""}>Pemasukan</option>
-              <option value="expense" ${state.cashTypeFilter==="expense"?"selected":""}>Pengeluaran</option>
+              <option value="Semua" ${state.cashTypeFilter==="Semua"?"selected":""}>${escHtml(tr("filter_all_types"))}</option>
+              <option value="income" ${state.cashTypeFilter==="income"?"selected":""}>${escHtml(tr("cash_income"))}</option>
+              <option value="expense" ${state.cashTypeFilter==="expense"?"selected":""}>${escHtml(tr("cash_expense"))}</option>
             </select>
             <select id="cashCollectorFilterSel" aria-label="Filter Petugas" class="w-full h-10 px-3 rounded-2xl m3-tonal-surface text-[11.5px] font-semibold">
-              <option value="Semua" ${state.cashCollectorFilter==="Semua"?"selected":""}>Semua Petugas</option>
+              <option value="Semua" ${state.cashCollectorFilter==="Semua"?"selected":""}>${escHtml(tr("filter_all_officers"))}</option>
               ${getActiveOfficerList().map(o => `<option value="${escHtml(o)}" ${state.cashCollectorFilter===o?"selected":""}>${escHtml(o)}</option>`).join("")}
             </select>
           </div>
@@ -7831,8 +8046,8 @@ function showMonthlyReportSheet() {
 
       ${perms.canExportReports ? `
         <div class="grid grid-cols-2 gap-2 pt-1 shrink-0 no-print">
-          <button id="openShareReportBtn" type="button" class="h-11 px-2 btn-accent text-xs font-semibold flex items-center justify-center gap-1.5">${IC.image("w-4 h-4 shrink-0")}<span>Unduh PNG</span></button>
-          <button id="sharePdfReportBtn" type="button" class="h-11 px-2 rounded-2xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 flex items-center justify-center gap-1.5">${IC.doc("w-4 h-4 shrink-0")}<span>Unduh PDF</span></button>
+          <button id="openShareReportBtn" type="button" class="h-11 px-2 btn-accent text-xs font-semibold flex items-center justify-center gap-1.5">${IC.image("w-4 h-4 shrink-0")}<span>${escHtml(tr("btn_dl_png"))}</span></button>
+          <button id="sharePdfReportBtn" type="button" class="h-11 px-2 rounded-2xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 flex items-center justify-center gap-1.5">${IC.doc("w-4 h-4 shrink-0")}<span>${escHtml(tr("btn_dl_pdf"))}</span></button>
         </div>
       ` : ''}
     </div>
@@ -7852,10 +8067,10 @@ function showAnnualRecapSheet() {
       <div class="wk-sheet-handle sm:hidden shrink-0"></div>
       <div class="flex items-center justify-between gap-2 shrink-0">
         <div class="min-w-0">
-          <h3 class="text-base font-bold text-slate-800">Rekap Kas Tahunan ${state.periodYear}</h3>
-          <p class="text-xs text-slate-500 mt-0.5">${activeMonths} / 12 bulan aktif (Approved) • Net ${yNet >= 0 ? '+' : ''}${formatRp(yNet)}</p>
+          <h3 class="text-base font-bold text-slate-800">${escHtml(tr("recap_title"))} ${state.periodYear}</h3>
+          <p class="text-xs text-slate-500 mt-0.5">${activeMonths} / 12 bulan aktif (${escHtml(tr("status_approved"))}) • Bersih ${yNet >= 0 ? '+' : ''}${formatRp(yNet)}</p>
         </div>
-        <button id="closeModalBtn" type="button" aria-label="Tutup" class="w-9 h-9 rounded-full m3-tonal-surface text-slate-500 flex items-center justify-center shrink-0">×</button>
+        <button id="closeModalBtn" type="button" aria-label="${escHtml(tr("btn_close"))}" class="w-9 h-9 rounded-full m3-tonal-surface text-slate-500 flex items-center justify-center shrink-0">×</button>
       </div>
       <div class="wk-modal-sheet-body space-y-3.5">
         <div class="wk-kpi-grid-2">
@@ -7871,16 +8086,16 @@ function showAnnualRecapSheet() {
         <div class="p-3.5 rounded-2xl m3-hero-tonal space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold">${curRow.mName} ${state.periodYear}</span>
-            <span class="wk-bento-badge" style="background:rgba(255,255,255,0.28);color:inherit;">Bulan Aktif</span>
+            <span class="wk-bento-badge" style="background:rgba(255,255,255,0.28);color:inherit;">${escHtml(tr("recap_active_month"))}</span>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs wk-num">
             <span class="font-semibold">Masuk: +${formatRp(curRow.inc)}</span>
             <span class="font-semibold">Keluar: -${formatRp(curRow.exp)}</span>
-            <span class="font-extrabold">Net: ${formatRp(curRow.net)}</span>
+            <span class="font-extrabold">Bersih: ${formatRp(curRow.net)}</span>
           </div>
         </div>
         <button id="toggleAll12MonthsBtn" type="button" aria-expanded="false" class="w-full h-10 rounded-2xl m3-tonal-surface text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5">
-          <span>Lihat Semua 12 Bulan</span>
+          <span>${escHtml(tr("recap_show_12"))}</span>
           <span id="toggle12MonthsChevron" aria-hidden="true">▾</span>
         </button>
         <div id="all12MonthsList" class="hidden space-y-1">
@@ -7917,26 +8132,26 @@ function showDatabaseSheet() {
       <div class="wk-sheet-handle sm:hidden"></div>
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <h3 class="text-base font-bold text-slate-800">Import &amp; Export Database</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Kelola data KK &amp; warga ${escHtml(getActiveTenant().shortName)}</p>
+          <h3 class="text-base font-bold text-slate-800">${escHtml(tr("db_title"))}</h3>
+          <p class="text-xs text-slate-500 mt-0.5">${escHtml(tr("db_sub"))} ${escHtml(getActiveTenant().shortName)}</p>
         </div>
-        <button id="closeModalBtn" type="button" aria-label="Tutup" class="w-9 h-9 rounded-full m3-tonal-surface text-slate-500 flex items-center justify-center shrink-0">×</button>
+        <button id="closeModalBtn" type="button" aria-label="${escHtml(tr("btn_close"))}" class="w-9 h-9 rounded-full m3-tonal-surface text-slate-500 flex items-center justify-center shrink-0">×</button>
       </div>
       <div class="p-3.5 rounded-2xl m3-tonal-surface flex items-center justify-between gap-2">
-        <span class="text-xs font-semibold text-slate-600">Total Warga Terdaftar</span>
+        <span class="text-xs font-semibold text-slate-600">${escHtml(tr("db_total_lbl"))}</span>
         <span class="wk-bento-badge is-accent wk-num">${state.residents.length} warga</span>
       </div>
-      <p class="text-xs text-slate-500 leading-relaxed">Export seluruh data KK &amp; warga terurut ke Excel (.xlsx), atau gunakan template untuk import massal.</p>
+      <p class="text-xs text-slate-500 leading-relaxed">${escHtml(tr("db_desc"))}</p>
       <div class="grid grid-cols-2 gap-2">
-        <button id="downloadWargaTplBtn" type="button" class="h-11 px-2 rounded-2xl m3-tonal-surface text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5">${IC.download("w-4 h-4 shrink-0")}<span>Template</span></button>
+        <button id="downloadWargaTplBtn" type="button" class="h-11 px-2 rounded-2xl m3-tonal-surface text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5">${IC.download("w-4 h-4 shrink-0")}<span>${escHtml(tr("btn_template"))}</span></button>
         ${perms.canExportReports
-          ? `<button id="exportWargaExcelBtn" type="button" class="h-11 px-2 rounded-2xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 flex items-center justify-center gap-1.5">${IC.table("w-4 h-4 shrink-0")}<span>Export Excel</span></button>`
-          : `<span class="h-11 px-2 rounded-2xl m3-tonal-surface text-slate-400 text-xs font-medium flex items-center justify-center">Export Off</span>`}
+          ? `<button id="exportWargaExcelBtn" type="button" class="h-11 px-2 rounded-2xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 flex items-center justify-center gap-1.5">${IC.table("w-4 h-4 shrink-0")}<span>${escHtml(tr("btn_export_excel"))}</span></button>`
+          : `<span class="h-11 px-2 rounded-2xl m3-tonal-surface text-slate-400 text-xs font-medium flex items-center justify-center">${escHtml(tr("btn_export_off"))}</span>`}
       </div>
       ${perms.canAddWarga ? `
         <label class="w-full h-11 btn-accent text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
           ${IC.upload("w-4 h-4 shrink-0")}
-          <span>Import Massal Warga (.xlsx / .csv)</span>
+          <span>${escHtml(tr("btn_import_mass"))}</span>
           <input id="importWargaFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
         </label>
       ` : ''}
@@ -7957,19 +8172,19 @@ function showDevPanelSheet() {
         <div class="flex items-center gap-3 min-w-0">
           <span class="wk-dev-icon-box" aria-hidden="true">${IC.lock("w-4 h-4")}</span>
           <div class="min-w-0">
-            <h3 class="text-base font-bold text-slate-800 leading-tight truncate">${tr("dev_panel")}</h3>
-            <p class="text-xs text-slate-500 truncate mt-0.5">${tr("dev_sub")}</p>
+            <h3 class="text-base font-bold text-slate-800 leading-tight truncate">${escHtml(tr("dev_panel"))}</h3>
+            <p class="text-xs text-slate-500 truncate mt-0.5">${escHtml(tr("dev_sub"))}</p>
           </div>
         </div>
-        <button id="closeModalBtn" type="button" aria-label="Tutup" class="wk-dev-close-btn">×</button>
+        <button id="closeModalBtn" type="button" aria-label="${escHtml(tr("btn_close"))}" class="wk-dev-close-btn">×</button>
       </div>
       <div class="space-y-3">
         <div class="grid grid-cols-2 gap-2.5">
-          <button id="openManageUsersBtn" type="button" class="h-11 px-3 rounded-full m3-hero-tonal text-xs font-bold flex items-center justify-center gap-1.5">${IC.user("w-4 h-4 shrink-0")}<span>Kelola User</span></button>
-          <button id="openResetOtherPassBtn" type="button" class="h-11 px-3 rounded-full m3-tonal-surface border text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5">${IC.key("w-4 h-4 shrink-0")}<span>${tr("dev_reset_pass")}</span></button>
+          <button id="openManageUsersBtn" type="button" class="h-11 px-3 rounded-full m3-hero-tonal text-xs font-bold flex items-center justify-center gap-1.5">${IC.user("w-4 h-4 shrink-0")}<span>${escHtml(tr("dev_manage_users"))}</span></button>
+          <button id="openResetOtherPassBtn" type="button" class="h-11 px-3 rounded-full m3-tonal-surface border text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5">${IC.key("w-4 h-4 shrink-0")}<span>${escHtml(tr("dev_reset_pass"))}</span></button>
         </div>
-        <button id="openResetMonthBtn" type="button" class="w-full h-11 px-4 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-center gap-1.5">${IC.trash("w-4 h-4 shrink-0")}<span>${tr("dev_reset_month")}</span></button>
-        <p class="text-xs text-slate-500 text-center">Aksi reset data selalu dilindungi konfirmasi ganda.</p>
+        <button id="openResetMonthBtn" type="button" class="w-full h-11 px-4 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-center gap-1.5">${IC.trash("w-4 h-4 shrink-0")}<span>${escHtml(tr("dev_reset_month"))}</span></button>
+        <p class="text-xs text-slate-500 text-center">${escHtml(tr("dev_reset_note"))}</p>
       </div>
     </div>
   `);
@@ -7992,14 +8207,14 @@ function showAuditLogSheet(pageArg) {
       <div class="wk-sheet-handle sm:hidden shrink-0"></div>
       <div class="flex items-center justify-between gap-2 shrink-0">
         <div class="min-w-0">
-          <h3 class="text-base font-bold text-slate-800">Riwayat Aktivitas</h3>
-          <p class="text-xs text-slate-500 mt-0.5">${(state.auditLogs || []).length} aktivitas • Ketuk item untuk detail</p>
+          <h3 class="text-base font-bold text-slate-800">${escHtml(tr("audit_title"))}</h3>
+          <p class="text-xs text-slate-500 mt-0.5">${(state.auditLogs || []).length} aktivitas • ${escHtml(tr("audit_sub"))}</p>
         </div>
-        <button id="closeModalBtn" type="button" aria-label="Tutup" class="w-9 h-9 rounded-full m3-tonal-surface text-slate-500 flex items-center justify-center shrink-0">×</button>
+        <button id="closeModalBtn" type="button" aria-label="${escHtml(tr("btn_close"))}" class="w-9 h-9 rounded-full m3-tonal-surface text-slate-500 flex items-center justify-center shrink-0">×</button>
       </div>
       <div class="wk-modal-sheet-body">
         ${items.length === 0
-          ? `<p class="text-xs text-slate-400 py-6 text-center">Belum ada aktivitas tercatat.</p>`
+          ? `<p class="text-xs text-slate-400 py-6 text-center">${escHtml(tr("empty_activity"))}</p>`
           : items.map(l => `
               <button type="button" data-sheet-audit-id="${l.id}" class="wk-audit-row-btn">
                 <div class="min-w-0">
@@ -8012,9 +8227,9 @@ function showAuditLogSheet(pageArg) {
       </div>
       ${(state.auditLogs || []).length > perPage ? `
         <div class="flex items-center justify-between pt-2 border-t text-xs shrink-0" style="border-color:var(--md-sys-color-outline-variant);">
-          <button id="auditPrevPageBtn" type="button" ${state.auditPage <= 1 ? 'disabled' : ''} class="px-3 h-9 rounded-xl m3-tonal-surface font-semibold text-slate-700" style="${state.auditPage <= 1 ? 'opacity:0.4;' : ''}">‹ Prev</button>
-          <span class="font-semibold text-slate-500 wk-num">Hal ${state.auditPage} / ${totalPages}</span>
-          <button id="auditNextPageBtn" type="button" ${state.auditPage >= totalPages ? 'disabled' : ''} class="px-3 h-9 rounded-xl m3-tonal-surface font-semibold text-slate-700" style="${state.auditPage >= totalPages ? 'opacity:0.4;' : ''}">Next ›</button>
+          <button id="auditPrevPageBtn" type="button" ${state.auditPage <= 1 ? 'disabled' : ''} class="px-3 h-9 rounded-xl m3-tonal-surface font-semibold text-slate-700" style="${state.auditPage <= 1 ? 'opacity:0.4;' : ''}">‹ ${escHtml(tr("btn_prev"))}</button>
+          <span class="font-semibold text-slate-500 wk-num">${escHtml(tr("page_lbl"))} ${state.auditPage} / ${totalPages}</span>
+          <button id="auditNextPageBtn" type="button" ${state.auditPage >= totalPages ? 'disabled' : ''} class="px-3 h-9 rounded-xl m3-tonal-surface font-semibold text-slate-700" style="${state.auditPage >= totalPages ? 'opacity:0.4;' : ''}">${escHtml(tr("btn_next"))} ›</button>
         </div>
       ` : ''}
     </div>
@@ -8129,12 +8344,14 @@ function renderSettingsThemeView() {
           </button>
         </div>
 
-        <div class="border-t pt-3.5 flex items-center justify-between gap-3" style="border-color: var(--md-sys-color-outline-variant);">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-10 h-10 rounded-xl m3-hero-tonal flex items-center justify-center shrink-0">
-              ${IC.spark("w-5 h-5")}
+        <div class="border-t flex items-center justify-between" style="border-color: var(--md-sys-color-outline-variant); display: flex; align-items: center; gap: 14px; padding-top: 16px;">
+          <div class="flex items-center" style="display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1;">
+            <span class="w-10 h-10 rounded-2xl m3-hero-tonal flex items-center justify-center" style="flex-shrink: 0;">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 4V2m0 14v-2M8 9h2m10 0h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9m.2-5.8L11 5"/>
+              </svg>
             </span>
-            <div class="min-w-0">
+            <div style="min-width: 0; flex: 1;">
               <p class="text-sm font-bold text-slate-800 truncate">${escHtml(tr("dynamic_color_title"))}</p>
               <p class="text-xs text-slate-500 leading-snug mt-0.5">${escHtml(dynOn ? tr("dynamic_color_on_sub") : tr("dynamic_color_off_sub"))}</p>
             </div>
@@ -8142,6 +8359,28 @@ function renderSettingsThemeView() {
           <button id="toggleDynamicColorBtn" type="button" role="switch" aria-checked="${dynOn ? 'true' : 'false'}" aria-label="Material You Dynamic Color" class="wk-dyn-switch ${dynOn ? 'is-on' : ''}">
             <span class="wk-dyn-switch-thumb"></span>
           </button>
+        </div>
+
+        <div class="border-t flex items-center justify-between" style="border-color: var(--md-sys-color-outline-variant); gap: 12px; padding-top: 14px;">
+          <div style="min-width: 0; flex: 1;">
+            <p class="text-sm font-bold text-slate-800 truncate">${escHtml(tr("card_style_lbl"))}</p>
+            <p class="text-xs text-slate-500 leading-snug mt-0.5">${escHtml(tr("card_style_sub"))}</p>
+          </div>
+          <div class="wk-theme-seg">
+            <button type="button" data-glass-mode="on" class="wk-theme-seg-btn ${(state.glassMode || 'on') === 'on' ? 'is-active' : ''}">${escHtml(tr("card_glass"))}</button>
+            <button type="button" data-glass-mode="off" class="wk-theme-seg-btn ${state.glassMode === 'off' ? 'is-active' : ''}">${escHtml(tr("card_solid"))}</button>
+          </div>
+        </div>
+
+        <div class="border-t flex items-center justify-between" style="border-color: var(--md-sys-color-outline-variant); gap: 12px; padding-top: 14px;">
+          <div style="min-width: 0; flex: 1;">
+            <p class="text-sm font-bold text-slate-800 truncate">${escHtml(tr("nav_color_lbl"))}</p>
+            <p class="text-xs text-slate-500 leading-snug mt-0.5">${escHtml(tr("nav_color_sub"))}</p>
+          </div>
+          <div class="wk-theme-seg">
+            <button type="button" data-navbar-color-mode="mono" class="wk-theme-seg-btn ${(state.navbarColorMode || 'mono') !== 'theme' ? 'is-active' : ''}">${escHtml(tr("nav_mono"))}</button>
+            <button type="button" data-navbar-color-mode="theme" class="wk-theme-seg-btn ${state.navbarColorMode === 'theme' ? 'is-active' : ''}">${escHtml(tr("nav_theme"))}</button>
+          </div>
         </div>
       </div>
 
@@ -8186,6 +8425,7 @@ function renderSettingsView() {
   const activePal = MATERIAL_PALETTES[normalizePaletteId(state.themePalette)] || MATERIAL_PALETTES.samudra;
   const activeLangMeta = getLangMeta(state.lang || "id");
   const modeText = state.themeMode === "dark" ? tr("theme_dark") : (state.themeMode === "light" ? tr("theme_light") : tr("theme_system"));
+  const cardStyleText = (state.glassMode || "on") === "on" ? tr("card_glass") : tr("card_solid");
   const activeTenant = getActiveTenant();
   const header = `
     <div class="flex items-center justify-between gap-2">
@@ -8210,7 +8450,7 @@ function renderSettingsView() {
             <div class="flex items-center gap-3 min-w-0">
               <span class="wk-settings-row-icon is-accent wk-bento-icon">${IC.user("w-4 h-4")}</span>
               <div class="min-w-0">
-                <p class="text-sm font-bold text-slate-800 truncate">Foto &amp; Edit Profil</p>
+                <p class="text-sm font-bold text-slate-800 truncate">${escHtml(tr("set_edit_profile"))}</p>
                 <p class="text-xs text-slate-500 truncate">${escHtml(state.profile.display_name || "Pengurus")}</p>
               </div>
             </div>
@@ -8220,19 +8460,19 @@ function renderSettingsView() {
             <div class="flex items-center gap-3 min-w-0">
               <span class="wk-settings-row-icon is-green wk-bento-icon">${IC.camera("w-4 h-4")}</span>
               <div class="min-w-0">
-                <p class="text-sm font-bold text-slate-800 truncate">Ganti Foto Profil</p>
-                <p class="text-xs text-slate-500 truncate">Simpan lokal pada perangkat ini</p>
+                <p class="text-sm font-bold text-slate-800 truncate">${escHtml(tr("set_change_photo"))}</p>
+                <p class="text-xs text-slate-500 truncate">${escHtml(tr("set_change_photo_sub"))}</p>
               </div>
             </div>
-            <span class="text-xs font-semibold text-slate-500 shrink-0">Pilih</span>
+            <span class="text-xs font-semibold text-slate-500 shrink-0">${escHtml(tr("btn_pick"))}</span>
             <input id="avatarUploadInput" type="file" accept="image/*" class="hidden" />
           </label>
           <button id="openChangeMyPassBtn" type="button" class="wk-settings-row">
             <div class="flex items-center gap-3 min-w-0">
               <span class="wk-settings-row-icon is-accent wk-bento-icon">${IC.key("w-4 h-4")}</span>
               <div class="min-w-0">
-                <p class="text-sm font-bold text-slate-800 truncate">Ubah Password</p>
-                <p class="text-xs text-slate-500 truncate">Perbarui kata sandi login Anda</p>
+                <p class="text-sm font-bold text-slate-800 truncate">${escHtml(tr("set_change_pass"))}</p>
+                <p class="text-xs text-slate-500 truncate">${escHtml(tr("set_change_pass_sub"))}</p>
               </div>
             </div>
             <span class="text-slate-400 text-base shrink-0" aria-hidden="true">›</span>
@@ -8242,7 +8482,7 @@ function renderSettingsView() {
               <span class="wk-settings-row-icon bg-rose-50 text-rose-700">${IC.lock("w-4 h-4")}</span>
               <div class="min-w-0">
                 <p class="text-sm font-bold text-rose-700 truncate">${escHtml(tr("logout"))}</p>
-                <p class="text-xs text-slate-500 truncate">Akhiri sesi pada ${escHtml(activeTenant.shortName)}</p>
+                <p class="text-xs text-slate-500 truncate">${escHtml(tr("set_logout_sub"))} ${escHtml(activeTenant.shortName)}</p>
               </div>
             </div>
             <span class="text-rose-500 text-base shrink-0" aria-hidden="true">›</span>
@@ -8260,7 +8500,7 @@ function renderSettingsView() {
               </span>
               <div class="min-w-0">
                 <p class="text-sm font-bold text-slate-800 truncate">${escHtml(tr("theme_menu_title"))}</p>
-                <p class="text-xs text-slate-500 truncate">${escHtml((state.dynamicColor === "on" ? "Dynamic Color" : activePal.name) + " • " + modeText)}</p>
+                <p class="text-xs text-slate-500 truncate">${escHtml((state.dynamicColor === "on" ? "Dynamic Color" : activePal.name) + " • " + modeText + " • " + cardStyleText)}</p>
               </div>
             </div>
             <span class="text-slate-400 text-base shrink-0" aria-hidden="true">›</span>
@@ -8277,13 +8517,6 @@ function renderSettingsView() {
             </div>
             <span class="text-slate-400 text-base shrink-0" aria-hidden="true">›</span>
           </button>
-          <div class="wk-settings-row" style="cursor:default;">
-            <span class="text-xs font-semibold text-slate-600">${escHtml(tr("card_style_lbl"))}</span>
-            <div class="p-1 rounded-full m3-tonal-surface border inline-flex items-center gap-0.5">
-              <button type="button" data-glass-mode="on" class="px-3 h-8 rounded-full text-xs font-semibold transition whitespace-nowrap ${(state.glassMode || 'on') === 'on' ? 'm3-hero-tonal shadow-sm font-bold' : 'text-slate-500'}">Kaca</button>
-              <button type="button" data-glass-mode="off" class="px-3 h-8 rounded-full text-xs font-semibold transition whitespace-nowrap ${state.glassMode === 'off' ? 'm3-hero-tonal shadow-sm font-bold' : 'text-slate-500'}">Solid</button>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -8292,14 +8525,14 @@ function renderSettingsView() {
         <div class="flat-card p-4 space-y-3 no-print">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <h3 class="text-sm font-bold text-slate-800">${tr("app_title")}</h3>
+              <h3 class="text-sm font-bold text-slate-800">${escHtml(tr("app_title"))}</h3>
               <p class="text-xs text-slate-500 truncate">${escHtml(activeTenant.areaLine)}</p>
             </div>
             <span class="wk-bento-badge is-accent">${escHtml(APP_VERSION)}</span>
           </div>
           <div class="p-3 rounded-2xl m3-tonal-surface space-y-2 text-xs">
             <div class="wk-lainnya-divider-row flex items-center justify-between gap-2 border-b">
-              <span class="text-slate-500 shrink-0">Lingkungan Aktif</span>
+              <span class="text-slate-500 shrink-0">${escHtml(tr("set_env_active"))}</span>
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full m3-hero-tonal text-xs font-bold truncate">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                 <span class="truncate">${escHtml(activeTenant.shortName)} / ${escHtml(activeTenant.rwLabel)}</span>
@@ -8310,25 +8543,25 @@ function renderSettingsView() {
               <span class="font-mono font-semibold text-slate-800 truncate">${APP_APPLICATION_ID}</span>
             </div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-slate-500 shrink-0">Owner</span>
+              <span class="text-slate-500 shrink-0">${escHtml(tr("set_owner"))}</span>
               <a href="${APP_PORTFOLIO_URL}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#1d4ed8] hover:underline truncate">${APP_OWNER}</a>
             </div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-slate-500 shrink-0">Versi Aplikasi</span>
+              <span class="text-slate-500 shrink-0">${escHtml(tr("set_app_ver"))}</span>
               <span class="font-semibold text-slate-800 wk-num">${escHtml(APP_VERSION)}</span>
             </div>
           </div>
           <div class="wk-changelog-box space-y-2 text-xs">
-            <p class="font-bold text-[#1d4ed8] flex items-center gap-1.5">${IC.spark("w-3.5 h-3.5")}<span>Apa yang Baru di ${escHtml(APP_VERSION)}</span></p>
+            <p class="font-bold text-[#1d4ed8] flex items-center gap-1.5">${IC.spark("w-3.5 h-3.5")}<span>${escHtml(tr("set_whats_new"))} ${escHtml(APP_VERSION)}</span></p>
             <div class="space-y-1.5 text-slate-700 leading-relaxed">
               ${APP_RELEASE_NOTES.map(note => `<div class="flex items-start gap-1.5"><span class="text-[#1d4ed8] font-bold shrink-0">&bull;</span><span>${escHtml(note)}</span></div>`).join("")}
             </div>
           </div>
-          ${state.updateInfo ? `<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2.5 text-xs"><div class="flex items-center gap-2 font-semibold text-emerald-800 min-w-0">${IC.spark("w-4 h-4 shrink-0")}<span class="truncate">Update <strong>${escHtml(state.updateInfo.version)}</strong> tersedia!</span></div><button id="openUpdateModalBtn" type="button" class="px-3 py-1 rounded-full bg-emerald-600 text-white font-semibold shrink-0">Lihat</button></div>` : ''}
+          ${state.updateInfo ? `<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2.5 text-xs"><div class="flex items-center gap-2 font-semibold text-emerald-800 min-w-0">${IC.spark("w-4 h-4 shrink-0")}<span class="truncate">${escHtml(tr("set_upd_avail"))} <strong>${escHtml(state.updateInfo.version)}</strong></span></div><button id="openUpdateModalBtn" type="button" class="px-3 py-1 rounded-full bg-emerald-600 text-white font-semibold shrink-0">${escHtml(tr("btn_view"))}</button></div>` : ''}
           <div class="grid grid-cols-1 gap-2">
-            ${state.profile?.role === "developer_admin" ? `<button id="switchTenantBtn" type="button" class="w-full h-11 rounded-full m3-hero-tonal text-xs font-bold flex items-center justify-center gap-2">${IC.refresh("w-3.5 h-3.5")}<span>Ganti Lingkungan (${escHtml(activeTenant.shortName)})</span></button>` : ''}
-            <button id="directDownloadApkBtn" type="button" class="w-full h-11 btn-accent rounded-full text-xs font-semibold flex items-center justify-center gap-2">${IC.download("w-4 h-4")}<span>${tr("dl_apk")}</span></button>
-            <button id="checkUpdateManualBtn" type="button" class="w-full h-11 rounded-full m3-tonal-surface text-slate-700 text-xs font-semibold flex items-center justify-center gap-2">${IC.refresh("w-3.5 h-3.5")}<span>${tr("check_upd")}</span></button>
+            ${state.profile?.role === "developer_admin" ? `<button id="switchTenantBtn" type="button" class="w-full h-11 rounded-full m3-hero-tonal text-xs font-bold flex items-center justify-center gap-2">${IC.refresh("w-3.5 h-3.5")}<span>${escHtml(tr("set_switch_env"))} (${escHtml(activeTenant.shortName)})</span></button>` : ''}
+            <button id="directDownloadApkBtn" type="button" class="w-full h-11 btn-accent rounded-full text-xs font-semibold flex items-center justify-center gap-2">${IC.download("w-4 h-4")}<span>${escHtml(tr("dl_apk"))}</span></button>
+            <button id="checkUpdateManualBtn" type="button" class="w-full h-11 rounded-full m3-tonal-surface text-slate-700 text-xs font-semibold flex items-center justify-center gap-2">${IC.refresh("w-3.5 h-3.5")}<span>${escHtml(tr("check_upd"))}</span></button>
           </div>
         </div>
       </div>
@@ -8353,7 +8586,7 @@ function renderLainnya() {
     <div class="flex items-center justify-between gap-2">
       <div class="min-w-0">
         <h2 class="text-xl font-bold text-slate-800 leading-tight truncate">${escHtml(tr("lainnya_title"))}</h2>
-        <p class="text-xs text-slate-500 truncate">${escHtml(tr("lainnya_sub"))} ${escHtml(activeTenant.shortName)} / ${escHtml(activeTenant.rwLabel)}</p>
+        <p class="text-xs text-slate-500 truncate">${escHtml(tr("lainnya_sub"))}</p>
       </div>
       <button id="openSettingsBtn" type="button" aria-label="${escHtml(tr("settings_title"))}" title="${escHtml(tr("settings_title"))}" class="wk-gear-pill-btn no-print">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.09a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.09a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
@@ -8373,10 +8606,13 @@ function renderLainnya() {
               <p class="text-sm font-bold text-slate-800 truncate">${escHtml(state.profile.display_name || "Pengurus")}</p>
               <span class="wk-role-chip">${escHtml(roleChipText)}</span>
             </div>
-            <span class="wk-tenant-profile-pill">
-              <span class="wk-tenant-profile-dot" aria-hidden="true"></span>
-              <span>${escHtml(activeTenant.shortName)} / ${escHtml(activeTenant.rwLabel)}</span>
-            </span>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+              <span class="wk-tenant-profile-pill">
+                <span class="wk-tenant-profile-dot" aria-hidden="true"></span>
+                <span>${escHtml(activeTenant.shortName)} / ${escHtml(activeTenant.rwLabel)}</span>
+              </span>
+              ${activeTenant.regionShort ? `<span class="wk-location-profile-pill">${escHtml(activeTenant.regionShort)}</span>` : ''}
+            </div>
           </div>
         </div>
         <button id="openEditProfileBtn" type="button" class="h-9 px-3.5 rounded-full m3-tonal-surface text-xs font-bold text-slate-700 shrink-0">${escHtml(tr("btn_edit"))}</button>
@@ -8390,7 +8626,7 @@ function renderLainnya() {
             </div>
             <div class="min-w-0">
               <h3 class="text-sm font-bold text-slate-800 truncate">${escHtml(tr("broadcast_title"))}</h3>
-              <p class="text-xs text-slate-600 truncate">${state.wsConnected ? `Kirim notif real-time • ${Math.max(1, state.wsActiveClients || 1)} aktif` : 'Kirim notif real-time ke seluruh warga'}</p>
+              <p class="text-xs text-slate-600 truncate">${state.wsConnected ? `Kirim notifikasi langsung • ${Math.max(1, state.wsActiveClients || 1)} aktif` : escHtml(tr("broadcast_sub"))}</p>
             </div>
           </div>
           <button type="button" data-open-broadcast="1" class="h-9 px-4 rounded-full btn-accent text-xs font-bold shrink-0 whitespace-nowrap" style="min-height:36px;">${escHtml(tr("btn_broadcast"))}</button>
@@ -8430,7 +8666,7 @@ function renderLainnya() {
           <div class="wk-bento-body">
             <p class="wk-bento-title">${escHtml(tr("bento_database"))}</p>
             <p class="wk-bento-val">${state.residents.length} warga</p>
-            <p class="wk-bento-sub">Template &amp; Export</p>
+            <p class="wk-bento-sub">${escHtml(tr("bento_db_sub"))}</p>
           </div>
         </button>
 
@@ -8443,7 +8679,7 @@ function renderLainnya() {
             <div class="wk-bento-body">
               <p class="wk-bento-title">${escHtml(tr("bento_dev"))}</p>
               <p class="wk-bento-val">Superuser</p>
-              <p class="wk-bento-sub">User &amp; Reset data</p>
+              <p class="wk-bento-sub">${escHtml(tr("bento_dev_sub"))}</p>
             </div>
           </button>
         ` : ''}
@@ -8726,7 +8962,7 @@ async function handleTxApproval(txId, status) {
       }).eq("id", txId);
       if (error) return showToast("Gagal: " + error.message);
       await logUserActivity(isApprove ? "Approve Transaksi" : "Reject Transaksi", "cash_transactions", txId, `Status diubah ke ${status}`);
-      showToast(isApprove ? "Transaksi disetujui (Approved)." : "Transaksi ditolak (Rejected).");
+      showToast(isApprove ? tr("status_approved") + " — transaksi disetujui." : tr("status_rejected") + " — transaksi ditolak.");
       await loadAllData(true);
       broadcastCashApprovalUpdate({
         status,
@@ -9395,7 +9631,7 @@ async function generateNawakAIReply(query) {
     const snap = getGlobalSummary();
     return {
       exactMatch: true,
-      text: `${corrNote}**Ringkasan Kas ${getActiveTenant().shortName} (${MONTHS[state.periodMonth - 1]} ${state.periodYear}):**\n• Pemasukan Approved: **${formatRp(snap.kasIn)}**\n• Pengeluaran Approved: **${formatRp(snap.kasOut)}**\n• Saldo Akhir Kas: **${formatRp(snap.kasBalance)}**\n• Sisa Piutang Iuran: **${formatRp(snap.totalTunggakan)}**`,
+      text: `${corrNote}**Ringkasan Kas ${getActiveTenant().shortName} (${MONTHS[state.periodMonth - 1]} ${state.periodYear}):**\n• Pemasukan Disetujui: **${formatRp(snap.kasIn)}**\n• Pengeluaran Disetujui: **${formatRp(snap.kasOut)}**\n• Saldo Akhir Kas: **${formatRp(snap.kasBalance)}**\n• Sisa Piutang Iuran: **${formatRp(snap.totalTunggakan)}**`,
       followUps: [
         { label: "Buat Draft Laporan Kas WA", q: `Buatkan draft laporan keuangan kas ${getActiveTenant().shortName} lengkap` },
         { label: "Cek Tunggakan", q: "Siapa saja KK yang belum lunas bulan ini?" }
@@ -9444,9 +9680,9 @@ async function generateNawakAIReply(query) {
       "data kk": { tab: "kk", label: "Data KK & Iuran" },
       kk: { tab: "kk", label: "Data KK & Iuran" },
       iuran: { tab: "kk", label: "Data KK & Iuran" },
-      "cash rt": { tab: "cash", label: "Cash RT" },
-      "kas rt": { tab: "cash", label: "Cash RT" },
-      kas: { tab: "cash", label: "Cash RT" },
+      "cash rt": { tab: "cash", label: "Kas RT" },
+      "kas rt": { tab: "cash", label: "Kas RT" },
+      kas: { tab: "cash", label: "Kas RT" },
       lainnya: { tab: "lainnya", label: "Lainnya & Laporan" },
       pengaturan: { tab: "lainnya", label: "Lainnya & Laporan" }
     };
@@ -10528,7 +10764,7 @@ Total Pemasukan: **${formatRp(s.kasIn)}** • Pengeluaran: **${formatRp(s.kasOut
   // 12. Panduan fitur aplikasi
   if (q.includes("cara") || q.includes("gimana") || q.includes("bagaimana") || q.includes("bantuan") || q.includes("fitur") || q.includes("tutorial")) {
     return {
-      text: `Panduan cepet WargaKITA kanggo Sam:\n1. Catat Iuran: Tab Data KK > + Catat Bayar > pilih KK, kategori, metode & petugas.\n2. Approval: Ketuk ikon Lonceng nang pojok kanan nduwur utowo tab Cash RT.\n3. Kalender & Ultah: Dashboard > agenda & jadwal ronda otomatis tersinkron ke Kalender HP, ketuk "Kartu" kanggo gawe kartu ultah.\n4. Export/Import: Tab Lainnya > Unduh PNG/PDF/Excel utowo Import Massal.`,
+      text: `Panduan cepet WargaKITA kanggo Sam:\n1. Catat Iuran: Tab Data KK > + Catat Bayar > pilih KK, kategori, metode & petugas.\n2. Persetujuan: Ketuk ikon Lonceng nang pojok kanan nduwur utowo tab Kas RT.\n3. Kalender & Ultah: Beranda > agenda & jadwal ronda otomatis tersinkron ke Kalender HP, ketuk "Kartu" kanggo gawe kartu ultah.\n4. Ekspor/Impor: Tab Lainnya > Unduh PNG/PDF/Excel utowo Impor Massal.`,
       copyText: ""
     };
   }
@@ -10570,7 +10806,7 @@ function showBirthdayCardModal(preselectResidentId) {
           <select id="bdayResSel" class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white font-medium">
             ${heads.map(h => `<option value="${h.id}" ${h.id === selectedId ? "selected" : ""}>${h.full_name}${h.birth_date ? " (" + h.birth_date + ")" : ""}</option>`).join("")}
           </select>
-          <label class="text-[11px] font-semibold text-slate-500 block pt-0.5">Template Ucapan (Otomatis Sesuai Usia / Gaya)</label>
+          <label class="text-[11px] font-semibold text-slate-500 block pt-0.5">Templat Ucapan (Otomatis Sesuai Usia / Gaya)</label>
           <select id="bdayTemplateSel" aria-label="Pilih Template Ucapan Ulang Tahun" class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium">
             <option value="umum">Resmi & Hangat (Umum)</option>
             <option value="sepuh">Hormat & Doa (Sesepuh ≥55 Th)</option>
@@ -11601,12 +11837,12 @@ function showNawakAIModal(originX = 0, originY = 120) {
                 <p class="whitespace-pre-line m-0">${formatNawakMarkdown(m.text)}</p>
                 ${(m.copyText || m.openBdayCard || m.openExport || m.confirmImport || m.confirmAction || (m.quickNav && m.quickNav.length) || (m.followUps && m.followUps.length)) ? `
                   <div class="flex flex-wrap gap-1.5 pt-1">
-                    ${m.confirmImport ? `<button type="button" data-nawak-do-import="1" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1">${IC.check("w-3 h-3")} Jalankan Import Sekarang</button>` : ''}
+                    ${m.confirmImport ? `<button type="button" data-nawak-do-import="1" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1">${IC.check("w-3 h-3")} Jalankan Impor Sekarang</button>` : ''}
                     ${m.confirmAction ? `<button type="button" data-nawak-exec="${idx}" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1">${IC.check("w-3 h-3")} ${escHtml(m.confirmAction.label)}</button>` : ''}
                     ${m.openExport ? `
                       <div class="w-full p-3 rounded-2xl border space-y-2.5" style="background: var(--ng-bg); border-color: var(--ng-border);">
                         <div class="flex items-center justify-between gap-2">
-                          <span class="text-[11px] font-bold" style="color: var(--ng-text);">Pilih kolom data export</span>
+                          <span class="text-[11px] font-bold" style="color: var(--ng-text);">Pilih kolom data ekspor</span>
                           <button type="button" data-nawak-exp-all="1" class="text-[11px] font-bold text-[#1d4ed8]">Pilih Semua</button>
                         </div>
                         <div class="grid grid-cols-2 gap-1.5">
@@ -12687,8 +12923,8 @@ function showNawakAIModal(originX = 0, originY = 120) {
           state.nawakMessages.push({
             role: "assistant",
             text: perms.canApprove
-              ? `Beres Sam! ${doneKK} KK wis dilunasi lan langsung berstatus Approved nang database WargaKITA!`
-              : `Beres Sam! Pelunasan ${doneKK} KK wis dicatat lan saiki berstatus Pending Approval (ngenteni ACC Pak RT / Wakil RT).`
+              ? `Beres Sam! ${doneKK} KK wis dilunasi lan langsung berstatus Disetujui nang database WargaKITA!`
+              : `Beres Sam! Pelunasan ${doneKK} KK wis dicatat lan saiki berstatus Menunggu Persetujuan (ngenteni ACC Pak RT / Wakil RT).`
           });
         } else if (act.type === "approve_all_pending") {
           const targetIds = (Array.isArray(act.ids) && act.ids.length > 0)
@@ -12801,7 +13037,7 @@ function showNawakAIModal(originX = 0, originY = 120) {
           msg.confirmAction = null;
           state.nawakMessages.push({
             role: "assistant",
-            text: `✅ Pembayaran **${act.headName}** sebesar **${formatRp(paidTotal)}** (${dbMethod}) berhasil dicatat ke Kas RT (${perms.canApprove ? "Approved" : "Pending Approval"})!`
+            text: `✅ Pembayaran **${act.headName}** sebesar **${formatRp(paidTotal)}** (${dbMethod}) berhasil dicatat ke Kas RT (${perms.canApprove ? "Disetujui" : "Menunggu Persetujuan"})!`
           });
           saveNawakHistory(state.profile?.id, state.nawakMessages);
           renderNawakBody();
@@ -12832,7 +13068,7 @@ function showNawakAIModal(originX = 0, originY = 120) {
           await logUserActivity("Catat Kas via NawakAI", "cash_transactions", null, `${act.category} • ${formatRp(act.amount)}`);
           await loadAllData(true);
           msg.confirmAction = null;
-          state.nawakMessages.push({ role: "assistant", text: `✅ ${act.transaction_type === "income" ? "Pemasukan" : "Pengeluaran"} **${formatRp(act.amount)}** (${act.category} — ${act.description}) berhasil dicatat (${isApprRole ? "Approved" : "Pending Approval"})!` });
+          state.nawakMessages.push({ role: "assistant", text: `✅ ${act.transaction_type === "income" ? "Pemasukan" : "Pengeluaran"} **${formatRp(act.amount)}** (${act.category} — ${act.description}) berhasil dicatat (${isApprRole ? "Disetujui" : "Menunggu Persetujuan"})!` });
           saveNawakHistory(state.profile?.id, state.nawakMessages);
           renderNawakBody();
           render();
@@ -13433,7 +13669,7 @@ function showEditOpeningBalanceModal() {
   openModal(`
     <div class="wk-bottom-sheet w-full max-w-md p-5 space-y-3.5 shadow-2xl">
       <div class="wk-sheet-handle sm:hidden"></div>
-      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-slate-800">Edit Saldo Awal Cash RT</h3><button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full m3-tonal-surface flex items-center justify-center text-slate-500">✕</button></div>
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-slate-800">Ubah Saldo Awal Kas RT</h3><button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full m3-tonal-surface flex items-center justify-center text-slate-500">✕</button></div>
       <p class="text-xs text-slate-500">Periode ${MONTHS[state.periodMonth - 1]} ${state.periodYear}</p>
       <div class="p-3 rounded-2xl m3-tonal-surface border text-[11.5px] space-y-1.5">
         <div class="flex items-center justify-between gap-2">
@@ -13845,7 +14081,7 @@ async function showManageUsersModal() {
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="flex items-center justify-between">
                 <p class="text-[11px] font-bold text-slate-800">Hak Akses Aplikasi (Centang Izin)</p>
-                <button type="button" id="mgrResetRolePermsBtn" class="text-[10px] font-semibold text-[#1d4ed8] underline">Reset Default Role</button>
+                <button type="button" id="mgrResetRolePermsBtn" class="text-[10px] font-semibold text-[#1d4ed8] underline">Atur Ulang Peran Bawaan</button>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 ${PERM_DEFS.map(pd => `
@@ -13972,11 +14208,11 @@ async function showManageUsersModal() {
 function showResetMonthModal() {
   openModal(`
     <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-3 shadow-xl">
-      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-rose-700">Reset Data Bulanan ke 0</h3><button id="closeModalBtn" type="button">✕</button></div>
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-rose-700">Atur Ulang Data Bulanan ke 0</h3><button id="closeModalBtn" type="button">✕</button></div>
       <p class="text-xs text-slate-600">Hapus seluruh pembayaran & transaksi kas pada <strong>${MONTHS[state.periodMonth - 1]} ${state.periodYear}</strong>? Data warga & KK tetap aman.</p>
       <div class="grid grid-cols-2 gap-2">
         <button id="cancelResetBtn" type="button" class="h-10 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
-        <button id="confirmResetBtn" type="button" class="h-10 rounded-xl bg-rose-600 text-white text-xs font-semibold">Ya, Reset ke 0</button>
+        <button id="confirmResetBtn" type="button" class="h-10 rounded-xl bg-rose-600 text-white text-xs font-semibold">Ya, Atur Ulang ke 0</button>
       </div>
     </div>
   `);
@@ -14917,7 +15153,7 @@ function showAddCashModal() {
         <p id="cashReceiptRequiredMsg" class="hidden text-[11px] font-semibold text-rose-500">Wajib melampirkan bukti foto / nota transaksi sebelum menyimpan.</p>
         <div id="cashPreviewBox" class="hidden text-[11px] text-emerald-700 font-medium"></div>
       </div>
-      <button id="saveCashBtn" type="button" class="w-full h-11 btn-accent text-xs font-semibold">${getPerms().canApprove ? "Simpan Transaksi Kas" : "Ajukan Transaksi (Pending Approval)"}</button>
+      <button id="saveCashBtn" type="button" class="w-full h-11 btn-accent text-xs font-semibold">${getPerms().canApprove ? "Simpan Transaksi Kas" : "Ajukan Transaksi (Menunggu Persetujuan)"}</button>
     </div>
   `);
 
@@ -14990,7 +15226,7 @@ function showAddCashModal() {
       });
       if (error) return showToast("Gagal: " + formatDbActionError(error));
       if (cashReceiptUrl) saveReceiptLocal(refNum, cashReceiptName, cashReceiptUrl);
-      await logUserActivity(`Catat ${cashType === 'income' ? 'Pemasukan' : 'Pengeluaran'} Kas: ${desc}`, "cash_transactions", txRow?.id, `${catSel.value} • ${formatRp(amt)} (${autoApprove ? 'Approved' : 'Pending Approval'})`);
+      await logUserActivity(`Catat ${cashType === 'income' ? 'Pemasukan' : 'Pengeluaran'} Kas: ${desc}`, "cash_transactions", txRow?.id, `${catSel.value} • ${formatRp(amt)} (${autoApprove ? 'Disetujui' : 'Menunggu Persetujuan'})`);
       closeModal(); showToast(autoApprove ? "Transaksi dicatat & langsung disetujui." : "Transaksi diajukan. Menunggu persetujuan Pak RT & Wakil RT."); await loadAllData(true);
       broadcastCashApprovalUpdate({
         status: autoApprove ? "approved" : "pending",
@@ -15630,15 +15866,15 @@ async function generateMonthlyCashPdf(rep, officerKeyFilter = "ALL") {
   doc.roundedRect(marginX, y, usableW, 20, 4, 4, "F");
   doc.setFont("helvetica", "bold"); doc.setFontSize(7.4); doc.setTextColor(51, 65, 85);
   const statusLine = selOfficer
-    ? `${selOfficer.name} (${selOfficer.dutyLabel})  |  ${dvFocus.curApprovedCount} Approved, ${dvFocus.curPendingCount} Pending  |  Piutang RT: ${formatRp(rep.totalTunggakan)}`
-    : `Kas RT: ${rep.approvedTx.length} Approved • ${rep.pendingTx.length} Pending • ${rep.rejectedTx.length} Rejected  |  Piutang Iuran: ${formatRp(rep.totalTunggakan)}`;
+    ? `${selOfficer.name} (${selOfficer.dutyLabel})  |  ${dvFocus.curApprovedCount} Disetujui, ${dvFocus.curPendingCount} Menunggu  |  Piutang RT: ${formatRp(rep.totalTunggakan)}`
+    : `Kas RT: ${rep.approvedTx.length} Disetujui • ${rep.pendingTx.length} Menunggu • ${rep.rejectedTx.length} Ditolak  |  Piutang Iuran: ${formatRp(rep.totalTunggakan)}`;
   doc.text(doc.splitTextToSize(statusLine, usableW - 14)[0] || statusLine, marginX + 8, y + 13);
   y += 30;
 
   if (!selOfficer) {
     // Section 1: Category Breakdown
     doc.setFont("helvetica", "bold"); doc.setFontSize(9.2); doc.setTextColor(30, 64, 175);
-    doc.text("1. RINGKASAN PEMASUKAN & PENGELUARAN PER KATEGORI (APPROVED)", marginX, y);
+    doc.text("1. RINGKASAN PEMASUKAN & PENGELUARAN PER KATEGORI (DISETUJUI)", marginX, y);
     y += 10;
     const halfW = (usableW - 10) / 2;
     const catRowsMax = Math.max(1, rep.incomeByCategory.length, rep.expenseByCategory.length);
@@ -15664,7 +15900,7 @@ async function generateMonthlyCashPdf(rep, officerKeyFilter = "ALL") {
         doc.text(formatRp(inc.amount), marginX + halfW - 6, y, { align: "right" });
       } else if (i === 0 && rep.incomeByCategory.length === 0) {
         doc.setTextColor(148, 163, 184);
-        doc.text("Belum ada pemasukan approved bulan ini", marginX + 6, y);
+        doc.text("Belum ada pemasukan disetujui bulan ini", marginX + 6, y);
       }
       doc.setFont("helvetica", "normal"); doc.setTextColor(51, 65, 85);
       if (exp) {
@@ -15673,7 +15909,7 @@ async function generateMonthlyCashPdf(rep, officerKeyFilter = "ALL") {
         doc.text(formatRp(exp.amount), rx + halfW - 6, y, { align: "right" });
       } else if (i === 0 && rep.expenseByCategory.length === 0) {
         doc.setTextColor(148, 163, 184);
-        doc.text("Belum ada pengeluaran approved bulan ini", rx + 6, y);
+        doc.text("Belum ada pengeluaran disetujui bulan ini", rx + 6, y);
       }
       doc.setDrawColor(241, 245, 249); doc.setLineWidth(0.4);
       doc.line(marginX, y + 4, marginX + usableW, y + 4);
@@ -15846,7 +16082,7 @@ async function generateMonthlyCashPdf(rep, officerKeyFilter = "ALL") {
           doc.text(lines, marginX + 64, y + 10);
           doc.setTextColor(100, 116, 139);
           doc.text(String(p.method || "Tunai").slice(0, 10), marginX + 350, y + 10);
-          const stLbl = p.approval === "approved" ? "Approved" : (p.approval === "pending" ? "Pending" : "Rejected");
+          const stLbl = p.approval === "approved" ? "Disetujui" : (p.approval === "pending" ? "Menunggu" : "Ditolak");
           doc.setFont("helvetica", "bold");
           doc.setTextColor(p.approval === "approved" ? 4 : 180, p.approval === "approved" ? 120 : 83, p.approval === "approved" ? 87 : 9);
           doc.text(stLbl, marginX + 412, y + 10);
@@ -15874,7 +16110,7 @@ async function generateMonthlyCashPdf(rep, officerKeyFilter = "ALL") {
           doc.text(lines, marginX + 64, y + 10);
           doc.setTextColor(100, 116, 139);
           doc.text(String(eItem.method || "Tunai").slice(0, 10), marginX + 350, y + 10);
-          const stLbl = eItem.approval === "approved" ? "Approved" : (eItem.approval === "pending" ? "Pending" : "Rejected");
+          const stLbl = eItem.approval === "approved" ? "Disetujui" : (eItem.approval === "pending" ? "Menunggu" : "Ditolak");
           doc.setFont("helvetica", "bold");
           doc.setTextColor(eItem.approval === "approved" ? 4 : 180, eItem.approval === "approved" ? 120 : 83, eItem.approval === "approved" ? 87 : 9);
           doc.text(stLbl, marginX + 412, y + 10);
@@ -15958,7 +16194,7 @@ function showCashMonthlyPdfModal() {
         <div class="min-w-0 flex-1 space-y-0.5">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-bold text-slate-800 break-words">${idx + 1}. ${escHtml(p.residentName)}</span>
-            ${p.approval === "pending" ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[9px] font-bold">Pending</span>` : `<span class="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold">Approved</span>`}
+            ${p.approval === "pending" ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[9px] font-bold">${escHtml(tr("status_pending"))}</span>` : `<span class="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold">${escHtml(tr("status_approved"))}</span>`}
           </div>
           <p class="text-[10px] text-slate-500">${escHtml(p.category)} • ${escHtml(p.dateStr)} • ${escHtml(p.method)}</p>
           ${p.collector && p.collector !== "-" && p.collector !== officerName ? `<p class="text-[10px] text-[#1d4ed8]">Dicatat oleh: ${escHtml(p.collector)}</p>` : ''}
@@ -16133,7 +16369,7 @@ function showCashMonthlyPdfModal() {
 
       <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
         <span>Total Transaksi Bulan Ini</span>
-        <span class="font-bold text-slate-800 wk-num">${rep.approvedTx.length} Approved • ${rep.pendingTx.length} Pending</span>
+        <span class="font-bold text-slate-800 wk-num">${rep.approvedTx.length} ${escHtml(tr("status_approved"))} • ${rep.pendingTx.length} ${escHtml(tr("status_pending"))}</span>
       </div>
 
       <div class="space-y-1">
@@ -16866,7 +17102,7 @@ function bindScreenEvents() {
     try { localStorage.setItem("wk_dynamic_color", state.dynamicColor); } catch (_) {}
     applyTheme(state.themeMode, state.themePalette);
     render();
-    showToast(state.dynamicColor === "on" ? "Material You Dynamic Color diaktifkan" : "Memakai palet warna manual");
+    showToast(state.dynamicColor === "on" ? tr("toast_dyn_on") : tr("toast_dyn_off"));
   };
   const editProfSettingsBtn = document.getElementById("openEditProfileSettingsBtn");
   if (editProfSettingsBtn) editProfSettingsBtn.onclick = showEditProfileModal;
@@ -16913,7 +17149,7 @@ function bindScreenEvents() {
       const next = order[(order.indexOf(state.themeMode || "system") + 1) % order.length];
       applyTheme(next, state.themePalette);
       render();
-      showToast(`Mode tampilan: ${next === "dark" ? "Gelap" : (next === "light" ? "Terang" : "Otomatis Sistem")}`);
+      showToast(`${tr("toast_mode")}: ${next === "dark" ? tr("mode_dark") : (next === "light" ? tr("mode_light") : tr("mode_system"))}`);
     };
   }
   document.querySelectorAll("[data-theme-mode]").forEach(btn => {
@@ -16935,6 +17171,16 @@ function bindScreenEvents() {
       state.glassMode = btn.getAttribute("data-glass-mode") || "on";
       applyTheme(state.themeMode, state.themePalette);
       render();
+      showToast(state.glassMode === "off" ? tr("toast_card_solid") : tr("toast_card_glass"));
+    };
+  });
+  document.querySelectorAll("[data-navbar-color-mode]").forEach(btn => {
+    btn.onclick = () => {
+      state.navbarColorMode = btn.getAttribute("data-navbar-color-mode") === "theme" ? "theme" : "mono";
+      try { localStorage.setItem("wk_navbar_color_mode", state.navbarColorMode); } catch (_) {}
+      applyTheme(state.themeMode, state.themePalette);
+      render();
+      showToast(state.navbarColorMode === "theme" ? tr("toast_nav_theme") : tr("toast_nav_mono"));
     };
   });
 
