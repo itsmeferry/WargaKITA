@@ -1013,7 +1013,7 @@
       .scroll-area { overflow: visible !important; padding-bottom: 0 !important; }
     }
   </style>
-  <!-- WargaKITA 17 Splash Screen: Fondasi Kebersamaan (Fresh Light, 3.4s) -->
+  <!-- WargaKITA Splash Screen: Fondasi Kebersamaan (Fresh Light, 3.4s) -->
   <style id="wk-splash-style">
 /* =====================================================================
        WARGAKITA 17 — SPLASH SCREEN: FONDASI KEBERSAMAAN (ISOMETRIC LIFT & GROW BLOOM)
@@ -1316,8 +1316,8 @@
   </style>
 </head>
 <body class="antialiased">
-  <!-- WargaKITA 17 Splash Screen: Fondasi Kebersamaan (Fresh Light, 3.4s) -->
-  <div id="wk-splash-screen" role="status" aria-label="Memuat WargaKITA 17">
+  <!-- WargaKITA Splash Screen: Fondasi Kebersamaan (Fresh Light, 3.4s) -->
+  <div id="wk-splash-screen" role="status" aria-label="Memuat WargaKITA">
     <div class="wk-sp-rig">
       <div class="wk-sp-scene">
         <div class="wk-sp-pulse"></div>
@@ -1923,15 +1923,15 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v1.17.11";
-const APP_VERSION_CODE = 41;
+const APP_VERSION = "v2.0.0";
+const APP_VERSION_CODE = 50;
 const APP_BUILD_EPOCH = 1796266000000;
-const APP_APPLICATION_ID = "id.kebonagung.rt17.wargakita";
+const APP_APPLICATION_ID = "com.wargakita.fsw";
 const APP_OWNER = "itsmefsw";
 const APP_PORTFOLIO_URL = "https://itsmefsw-portfolio.ai.studio/";
-const GITHUB_REPO_URL = "https://github.com/itsmeferry/WargaKITA-17";
-const GITHUB_RELEASE_URL = "https://github.com/itsmeferry/WargaKITA-17/releases/latest";
-const GITHUB_API_LATEST_URL = "https://api.github.com/repos/itsmeferry/WargaKITA-17/releases/latest";
+const GITHUB_REPO_URL = "https://github.com/itsmeferry/WargaKITA";
+const GITHUB_RELEASE_URL = "https://github.com/itsmeferry/WargaKITA/releases/latest";
+const GITHUB_API_LATEST_URL = "https://api.github.com/repos/itsmeferry/WargaKITA/releases/latest";
 // NAWAK_AI_ENDPOINT replaced by getNawakAIEndpoint() for dynamic multi-tenant routing
 const MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 function ic(d, cls = "w-4 h-4") {
@@ -2891,7 +2891,7 @@ window.wkPickDeviceContact = function(targetKey, onPicked) {
     }).catch(() => showToast("Pemilih kontak tidak tersedia pada browser ini."));
     return;
   }
-  showToast("Fitur Pilih Kontak tersedia di aplikasi Android WargaKITA 17.");
+  showToast("Fitur Pilih Kontak tersedia di aplikasi Android WargaKITA.");
 };
 window.wkOnContactPicked = function(targetKey, name, phone) {
   const cb = window.__wkContactPickTargets && window.__wkContactPickTargets[targetKey];
@@ -3318,7 +3318,7 @@ const I18N = {
     lainnya_title: "Lainnya & Laporan", logout: "Keluar", photo: "Foto", edit_profile: "Edit Profil", password: "Password",
     theme_title: "Tampilan & Tema Aplikasi", theme_light: "Terang", theme_dark: "Gelap", theme_device: "Device",
     lang_title: "Bahasa Aplikasi", lang_sub: "Pilih bahasa antarmuka",
-    app_title: "Aplikasi WargaKITA 17", dl_apk: "Unduh APK Terbaru", check_upd: "Cek Update Aplikasi",
+    app_title: "Aplikasi WargaKITA", dl_apk: "Unduh APK Terbaru", check_upd: "Cek Update Aplikasi",
     greet_morn: "Selamat Pagi,", greet_noon: "Selamat Siang,", greet_eve: "Selamat Sore,", greet_night: "Selamat Malam,",
     lang_lbl: "Bahasa", dev_panel: "Panel Khusus Developer", dev_sub: "Kontrol akses & pemeliharaan data",
     dev_reset_pass: "Ubah Password User", dev_reset_month: "Reset Data Bulan Ini ke 0",
@@ -3334,7 +3334,7 @@ const I18N = {
     lainnya_title: "More & Reports", logout: "Sign Out", photo: "Photo", edit_profile: "Edit Profile", password: "Password",
     theme_title: "App Appearance & Theme", theme_light: "Light", theme_dark: "Dark", theme_device: "Device",
     lang_title: "App Language", lang_sub: "Choose interface language",
-    app_title: "WargaKITA 17 App", dl_apk: "Download Latest APK", check_upd: "Check for Updates",
+    app_title: "WargaKITA App", dl_apk: "Download Latest APK", check_upd: "Check for Updates",
     greet_morn: "Good Morning,", greet_noon: "Good Afternoon,", greet_eve: "Good Evening,", greet_night: "Good Night,",
     lang_lbl: "Language", dev_panel: "Developer Control Panel", dev_sub: "Access control & data maintenance",
     dev_reset_pass: "Change User Password", dev_reset_month: "Reset This Month Data to 0",
@@ -3350,7 +3350,7 @@ const I18N = {
     lainnya_title: "Liyane & Laporan", logout: "Metu", photo: "Foto", edit_profile: "Owahi Profil", password: "Sandi",
     theme_title: "Tampilan & Tema Aplikasi", theme_light: "Padhang", theme_dark: "Peteng", theme_device: "Perangkat",
     lang_title: "Boso Aplikasi", lang_sub: "Pilih boso tampilan",
-    app_title: "Aplikasi WargaKITA 17", dl_apk: "Unduh APK Anyar", check_upd: "Cek Update Aplikasi",
+    app_title: "Aplikasi WargaKITA", dl_apk: "Unduh APK Anyar", check_upd: "Cek Update Aplikasi",
     greet_morn: "Sugeng Enjang,", greet_noon: "Sugeng Siang,", greet_eve: "Sugeng Sonten,", greet_night: "Sugeng Dalu,",
     lang_lbl: "Boso", dev_panel: "Panel Khusus Developer", dev_sub: "Kontrol akses & pangaturan data",
     dev_reset_pass: "Ganti Sandi User", dev_reset_month: "Reset Data Wulan Iki dadi 0",
@@ -3884,9 +3884,9 @@ function handleIncomingNeighborhoodNotif(item, silent = false) {
     showLiveBannerToast(item);
     updateRealtimeHeaderBadge();
     if (window.AndroidBridge && window.AndroidBridge.showNotification) {
-      try { window.AndroidBridge.showNotification(`WargaKITA 17 • ${item.title}`, item.body || ""); } catch (_) {}
+      try { window.AndroidBridge.showNotification(`WargaKITA • ${item.title}`, item.body || ""); } catch (_) {}
     } else if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
-      try { new Notification(`WargaKITA 17 • ${item.title}`, { body: item.body || "" }); } catch (_) {}
+      try { new Notification(`WargaKITA • ${item.title}`, { body: item.body || "" }); } catch (_) {}
     }
     if (item.meta && item.meta.isUpdateSignal) {
       setTimeout(() => { try { checkAppUpdate(false); } catch (_) {} }, 600);
@@ -4797,7 +4797,7 @@ async function _loadAllDataCore(silent) {
       if (window.AndroidBridge && window.AndroidBridge.showNotification) {
         try { window.AndroidBridge.showNotification(`WargaKITA ${getActiveTenant().shortName} • Persetujuan Kas`, msg); } catch (_) {}
       } else if ("Notification" in window && Notification.permission === "granted") {
-        try { new Notification("WargaKITA 17 • Persetujuan Kas", { body: msg }); } catch (_) {}
+        try { new Notification("WargaKITA • Persetujuan Kas", { body: msg }); } catch (_) {}
       }
     }
   } catch (err) {
@@ -5185,8 +5185,8 @@ function renderDesktopNavRail() {
   return `
     <aside class="wk-nav-rail wk-glass-bar no-print" aria-label="Navigasi Utama">
       <div class="flex flex-col items-center gap-3 w-full">
-        <button type="button" data-nav="dashboard" title="WargaKITA 17" class="w-11 h-11 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center shrink-0">
-          <img src="${ICON_SRC}" alt="WargaKITA 17" class="w-full h-full object-cover" />
+        <button type="button" data-nav="dashboard" title="WargaKITA" class="w-11 h-11 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center shrink-0">
+          <img src="${ICON_SRC}" alt="WargaKITA" class="w-full h-full object-cover" />
         </button>
         <div class="w-full flex flex-col items-center gap-1.5 pt-2">
           ${tabs.map(t => {
@@ -6956,7 +6956,7 @@ function startInAppApkUpdate(info) {
   }
   const a = document.createElement("a");
   a.href = info.downloadUrl;
-  a.download = `WargaKITA-RT17-${info.version || APP_VERSION}${info.versionCode ? `-VersionCode-${info.versionCode}` : ''}.apk`;
+  a.download = `WargaKITA-${info.version || APP_VERSION}${info.versionCode ? `-VersionCode-${info.versionCode}` : ''}.apk`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -9105,7 +9105,7 @@ function wkUpdateExportProgressSheet(pct, statusText, isDone = false, nativeTitl
     if (window.AndroidBridge && typeof window.AndroidBridge.showLiveUpdateNotification === "function") {
       window.AndroidBridge.showLiveUpdateNotification(
         "export_warga",
-        nativeTitle || "Ekspor Data WargaKITA 17",
+        nativeTitle || "Ekspor Data WargaKITA",
         statusText || "Memproses dokumen...",
         safePct,
         isDone ? "Selesai" : `${safePct}%`

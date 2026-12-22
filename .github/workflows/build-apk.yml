@@ -95,7 +95,7 @@ jobs:
           trap 'rm -f release.keystore' EXIT
           VER_NAME=$(grep -E 'versionName[[:space:]]*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"(.*)".*/\1/' | tr -d '\r')
           VER_CODE=$(grep -E 'versionCode[[:space:]]*=' app/build.gradle.kts | head -n1 | sed -E 's/.*=[[:space:]]*([0-9]+).*/\1/' | tr -d '\r')
-          APK_OUT="WargaKITA-RT17-v${VER_NAME}-VersionCode-${VER_CODE}.apk"
+          APK_OUT="WargaKITA-v${VER_NAME}-VersionCode-${VER_CODE}.apk"
           echo "VER_NAME=${VER_NAME}" >> "$GITHUB_ENV"
           echo "VER_CODE=${VER_CODE}" >> "$GITHUB_ENV"
           echo "APK_OUT=${APK_OUT}" >> "$GITHUB_ENV"
@@ -127,20 +127,19 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', env.VER_NAME) }}
-          name: WargaKITA RT 17 (v${{ env.VER_NAME }})
+          name: WargaKITA (v${{ env.VER_NAME }})
           files: ${{ env.APK_OUT }}
           make_latest: true
           body: |
-            ## WargaKITA RT 17 — v${{ env.VER_NAME }} (Version Code: ${{ env.VER_CODE }})
+            ## WargaKITA — v${{ env.VER_NAME }} (Version Code: ${{ env.VER_CODE }})
 
             ### APK Rilis Resmi (Siap Update Langsung Dari Aplikasi)
-            - **WargaKITA RT-17 v${{ env.VER_NAME }} (Version Code: ${{ env.VER_CODE }})** — `${{ env.APK_OUT }}` *(Signed Release Build)*
+            - **WargaKITA v${{ env.VER_NAME }} (Version Code: ${{ env.VER_CODE }})** — `${{ env.APK_OUT }}` *(Signed Release Build)*
 
-            ### Pembaruan Rilis v${{ env.VER_NAME }} (Version Code ${{ env.VER_CODE }})
-            - **Sticky Header Terpadu & Pill Aksi Ringkas:** Header seluruh layar (*Dashboard, Data Warga, Data KK & Iuran, Detail KK, Cash RT, Lainnya*) diam di atas dengan efek *frosted glass* saat di-scroll, dan pil aksi Dashboard disederhanakan menjadi lebih ramping (Siaran Info & Notifikasi tanpa tombol sync tengah).
-            - **Floating Pill Bottom Navbar Proporsional & Blur Scrim:** Navigasi bawah berbentuk pil gelap ramping (`52px`) dengan ikon *filled* + label rapi terpusat pada tab aktif dan ikon *outline* seimbang pada tab nonaktif, lengkap dengan lapisan *blur scrim* lembut.
-            - **Perbaikan Bug, Clearance & Performa:** Debounce `90ms` pada pencarian Warga & KK, penghapusan duplikasi ID `openNotifBtn`, perlindungan tema floating navbar di 4 palet Material You, serta *clearance* presisi untuk area gulir, tombol FAB, dan posisi *drag* NawakAI.
-            - **Keamanan & Pondasi v1.17:** `WebViewAssetLoader` + protokol `WKNative`, autentikasi WebSocket aman, migrasi SQL `015`, *carry-over* saldo kas RT, serta pengunduhan & pemasangan update APK langsung di dalam aplikasi.
+            ### Pembaruan Utama v${{ env.VER_NAME }} (Version Code ${{ env.VER_CODE }})
+            - **Arsitektur Multi-Tenant (`TENANT_REGISTRY`):** Menyatukan **RT 17** dan **RT 15** dalam satu aplikasi dengan pemilih lingkungan langsung di layar Login & menu Lainnya, serta isolasi penuh sesi auth Supabase, `localStorage`, IndexedDB, Realtime, dan WebSocket per tenant.
+            - **Rebrand Global & Migrasi `applicationId`:** Identitas aplikasi beralih menjadi **`com.wargakita.fsw`** dengan label launcher **`WargaKITA`**, sinkronisasi penuh `assets/wargakita.html` (tetap *offline-ready* dengan vendor lokal & jembatan `WKNative`), dan target repositori `itsmeferry/WargaKITA`.
+            - **Panduan Install Perdana (`com.wargakita.fsw`):** Karena `applicationId` telah dimigrasi ke `com.wargakita.fsw`, Android memperlakukannya sebagai aplikasi baru. Pengguna lama RT 17 cukup menginstall APK ini 1×, login ulang, lalu menghapus (uninstall) aplikasi versi lama.
 
             ### Fitur Utama Seri v1.17
             - **Desain Android 17 (Material 3 Expressive) & Dark Mode Dinamis:** 5 tab utama, *Desktop Navigation Rail*, dan 4 palet Material You adaptif perangkat.

@@ -18,7 +18,7 @@
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="WargaKITA 17"
+        android:label="WargaKITA"
         android:supportsRtl="true"
         android:theme="@style/Theme.WargaKITA.Splash">
         <provider
@@ -45,7 +45,7 @@
             android:name=".RondaReminderReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="id.kebonagung.rt17.wargakita.ACTION_DISMISS_LIVE_NOTIF" />
+                <action android:name="com.wargakita.fsw.ACTION_DISMISS_LIVE_NOTIF" />
             </intent-filter>
         </receiver>
         <receiver

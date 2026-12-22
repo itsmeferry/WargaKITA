@@ -1,4 +1,4 @@
-package id.kebonagung.rt17.wargakita
+package com.wargakita.fsw
 
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -23,8 +23,8 @@ class RondaReminderReceiver : BroadcastReceiver() {
             return
         }
 
-        val title = intent?.getStringExtra("title") ?: "Reminder Ronda RT 17"
-        val body = intent?.getStringExtra("body") ?: "Malam ini jadwal ronda malam RT 17 Kebonagung."
+        val title = intent?.getStringExtra("title") ?: "Reminder Ronda Malam"
+        val body = intent?.getStringExtra("body") ?: "Malam ini jadwal ronda malam lingkungan Anda."
         val reqCode = intent?.getIntExtra("req_code", 11001) ?: 11001
 
         ensureLiveChannel(context, nm)
@@ -81,7 +81,7 @@ class RondaReminderReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_DISMISS_LIVE_NOTIF = "id.kebonagung.rt17.wargakita.ACTION_DISMISS_LIVE_NOTIF"
+        const val ACTION_DISMISS_LIVE_NOTIF = "com.wargakita.fsw.ACTION_DISMISS_LIVE_NOTIF"
         private const val EXTRA_DISMISS_NOTIF_ID = "dismiss_notif_id"
         private const val LIVE_CHANNEL_ID = "wargakita_live_updates"
         private const val PREFS_NAME = "wk_ronda_reminders"
@@ -236,7 +236,7 @@ class RondaReminderReceiver : BroadcastReceiver() {
                     val obj = arr.optJSONObject(i) ?: continue
                     val trigMs = obj.optLong("triggerMs", 0L)
                     if (trigMs <= nowMs) continue
-                    val title = obj.optString("title", "Reminder Ronda RT 17")
+                    val title = obj.optString("title", "Reminder Ronda Malam")
                     val body = obj.optString("body", "")
                     val itemKey = obj.optString("key", "${trigMs}_${title}").trim().ifEmpty { "${trigMs}_${title}" }
                     val rc = reqCodeForKey(context, itemKey)

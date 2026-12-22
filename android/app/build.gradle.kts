@@ -3,15 +3,15 @@ plugins {
 }
 
 android {
-    namespace = "id.kebonagung.rt17.wargakita"
+    namespace = "com.wargakita.fsw"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "id.kebonagung.rt17.wargakita"
+        applicationId = "com.wargakita.fsw"
         minSdk = 24
         targetSdk = 37
-        versionCode = 41
-        versionName = "1.17.11"
+        versionCode = 50
+        versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "SUPABASE_URL", "\"https://mcezxhdabiuckeztrftm.supabase.co\"")

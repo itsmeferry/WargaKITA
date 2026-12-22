@@ -1,4 +1,4 @@
-package id.kebonagung.rt17.wargakita
+package com.wargakita.fsw
 
 import java.net.URI
 import java.util.Locale
@@ -12,8 +12,8 @@ import java.util.Locale
 internal object WebViewSecurityPolicy {
     const val APP_HOST = "appassets.androidplatform.net"
     const val APP_ORIGIN = "https://appassets.androidplatform.net"
-    private const val REPO_PATH_PREFIX = "/itsmeferry/WargaKITA-17/"
-    private const val API_REPO_PATH_PREFIX = "/repos/itsmeferry/WargaKITA-17/"
+    private const val REPO_PATH_PREFIX = "/itsmeferry/WargaKITA/"
+    private const val API_REPO_PATH_PREFIX = "/repos/itsmeferry/WargaKITA/"
 
     enum class NavigationDecision {
         ALLOW_IN_WEBVIEW,

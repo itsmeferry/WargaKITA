@@ -1,4 +1,4 @@
-package id.kebonagung.rt17.wargakita
+package com.wargakita.fsw
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows

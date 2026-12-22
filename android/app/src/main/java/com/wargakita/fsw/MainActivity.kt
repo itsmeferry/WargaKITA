@@ -1,4 +1,4 @@
-package id.kebonagung.rt17.wargakita
+package com.wargakita.fsw
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -601,7 +601,7 @@ class MainActivity : AppCompatActivity() {
                             instanceFollowRedirects = false
                             connectTimeout = 12000
                             readTimeout = 15000
-                            setRequestProperty("User-Agent", "Mozilla/5.0 WargaKITA/1.17")
+                            setRequestProperty("User-Agent", "Mozilla/5.0 WargaKITA/2.0")
                         }
                         val code = c.responseCode
                         if (code in listOf(301, 302, 303, 307, 308)) {
@@ -1180,7 +1180,7 @@ class MainActivity : AppCompatActivity() {
                             val key = obj.optString("key", "").trim()
                             if (existingKeys.contains(key)) continue
                             val title = obj.optString("title", "Agenda WargaKITA")
-                            val loc = obj.optString("location", "RT 17 Kebonagung")
+                            val loc = obj.optString("location", "Lingkungan WargaKITA")
                             val desc = (obj.optString("description", "") + "\n[WK_SYNC:$key]").trim()
                             val startMs = obj.optLong("startMs", 0L)
                             val endMs = obj.optLong("endMs", startMs + 3600_000L)

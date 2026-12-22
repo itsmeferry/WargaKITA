@@ -1,4 +1,4 @@
-package id.kebonagung.rt17.wargakita
+package com.wargakita.fsw
 
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -15,7 +15,7 @@ import org.json.JSONObject
 class EventReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         val key = intent?.getStringExtra("event_key") ?: return
-        val title = intent.getStringExtra("title") ?: "Kegiatan Warga RT 17"
+        val title = intent.getStringExtra("title") ?: "Kegiatan WargaKITA"
         val body = intent.getStringExtra("body") ?: "Acara akan dimulai dalam 60 menit."
         val startMs = intent.getLongExtra("start_ms", 0L)
         val remMins = intent.getIntExtra("reminder_minutes", 60)
@@ -50,7 +50,7 @@ class EventReminderReceiver : BroadcastReceiver() {
                         "Pengingat Kegiatan Warga",
                         NotificationManager.IMPORTANCE_HIGH
                     ).apply {
-                        description = "Notifikasi pengingat otomatis 60 menit sebelum acara warga RT 17 dimulai."
+                        description = "Notifikasi pengingat otomatis 60 menit sebelum acara warga dimulai."
                         enableVibration(true)
                     }
                     nm.createNotificationChannel(ch)
@@ -184,8 +184,8 @@ class EventReminderReceiver : BroadcastReceiver() {
 
                 for (obj in sortedItems) {
                     val key = obj.optString("key", "").trim()
-                    val title = obj.optString("title", "Kegiatan Warga RT 17").trim()
-                    val location = obj.optString("location", "RT 17 Kebonagung").trim()
+                    val title = obj.optString("title", "Kegiatan WargaKITA").trim()
+                    val location = obj.optString("location", "Lingkungan WargaKITA").trim()
                     val description = obj.optString("description", "").trim()
                     val timeLabel = obj.optString("timeLabel", "").trim()
                     val startMs = obj.optLong("startMs", 0L)

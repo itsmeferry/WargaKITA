@@ -1,4 +1,4 @@
-package id.kebonagung.rt17.wargakita
+package com.wargakita.fsw
 
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -28,7 +28,7 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         Thread {
             try {
-                val url = URL("https://api.github.com/repos/itsmeferry/WargaKITA-17/releases/latest")
+                val url = URL("https://api.github.com/repos/itsmeferry/WargaKITA/releases/latest")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     setRequestProperty("Accept", "application/vnd.github+json")

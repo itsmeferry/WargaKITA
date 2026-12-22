@@ -1,4 +1,4 @@
-package id.kebonagung.rt17.wargakita
+package com.wargakita.fsw
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -93,7 +93,7 @@ class WebViewSecurityPolicyTest {
         assertEquals(
             WebViewSecurityPolicy.NavigationDecision.BLOCK,
             WebViewSecurityPolicy.evaluateNavigationAction(
-                "https://github.com/itsmeferry/WargaKITA-17/releases/download/v1.17.0/app.apk",
+                "https://github.com/itsmeferry/WargaKITA/releases/download/v1.17.0/app.apk",
                 isForMainFrame = true,
                 hasGesture = false
             )
@@ -101,7 +101,7 @@ class WebViewSecurityPolicyTest {
         assertEquals(
             WebViewSecurityPolicy.NavigationDecision.HANDLE_APK_DOWNLOAD,
             WebViewSecurityPolicy.evaluateNavigationAction(
-                "https://github.com/itsmeferry/WargaKITA-17/releases/download/v1.17.0/app.apk",
+                "https://github.com/itsmeferry/WargaKITA/releases/download/v1.17.0/app.apk",
                 isForMainFrame = true,
                 hasGesture = true
             )
@@ -135,22 +135,22 @@ class WebViewSecurityPolicyTest {
     @Test
     fun restrictsApkDownloadsAndGoogleDriveHosts() {
         assertTrue(WebViewSecurityPolicy.isAllowedApkDownloadUrl(
-            "https://github.com/itsmeferry/WargaKITA-17/releases/download/v1.17.0/WargaKITA.apk"
+            "https://github.com/itsmeferry/WargaKITA/releases/download/v1.17.0/WargaKITA.apk"
         ))
         assertTrue(WebViewSecurityPolicy.isAllowedApkDownloadUrl(
-            "https://api.github.com/repos/itsmeferry/WargaKITA-17/releases/latest"
+            "https://api.github.com/repos/itsmeferry/WargaKITA/releases/latest"
         ))
         assertTrue(WebViewSecurityPolicy.isAllowedApkDownloadUrl(
             "https://objects.githubusercontent.com/github-production-release-asset-2e65be/app.apk"
         ))
 
         listOf(
-            "http://github.com/itsmeferry/WargaKITA-17/releases/download/v1.17.0/app.apk",
+            "http://github.com/itsmeferry/WargaKITA/releases/download/v1.17.0/app.apk",
             "https://github.com/otheruser/WargaKITA-17/releases/download/v1.17.0/app.apk",
             "https://api.github.com/repos/otheruser/evil/releases/latest",
-            "https://user@github.com/itsmeferry/WargaKITA-17/releases/download/v1.17.0/app.apk",
-            "https://github.com:8443/itsmeferry/WargaKITA-17/releases/download/v1.17.0/app.apk",
-            "https://github.com/itsmeferry/WargaKITA-17/../evil/app.apk"
+            "https://user@github.com/itsmeferry/WargaKITA/releases/download/v1.17.0/app.apk",
+            "https://github.com:8443/itsmeferry/WargaKITA/releases/download/v1.17.0/app.apk",
+            "https://github.com/itsmeferry/WargaKITA/../evil/app.apk"
         ).forEach { assertFalse("Must reject APK URL: $it", WebViewSecurityPolicy.isAllowedApkDownloadUrl(it)) }
 
         assertTrue(WebViewSecurityPolicy.isAllowedDriveUrl("https://drive.google.com/file/d/abc123/view"))

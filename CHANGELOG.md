@@ -1,3 +1,14 @@
+## [2.0.0] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 50`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+
+- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.0` (`versionCode = 50`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+
+### Rebrand Global, Multi-Tenant `TENANT_REGISTRY`, & Migrasi `com.wargakita.fsw` (`versionCode = 50`)
+- **Penyatuan Multi-Tenant (`TENANT_REGISTRY`):** Menggabungkan operasional **RT 17** dan **RT 15** (serta siap dikembangkan untuk RT/komunitas lain) ke dalam satu aplikasi terpadu dengan pemilih lingkungan di layar Login & menu Lainnya, migrasi otomatis cache lokal 1× khusus `rt17`, serta isolasi penuh sesi auth Supabase, `localStorage`, IndexedDB, state in-memory, Realtime channel, dan WebSocket per tenant.
+- **Migrasi `applicationId` / `namespace` & Package Kotlin:** Berpindah dari `id.kebonagung.rt17.wargakita` ke **`com.wargakita.fsw`**, memindahkan seluruh 10 file Kotlin (`main`, `debug`, `test`, `androidTest`) via `git mv`, memperbarui broadcast action `ACTION_DISMISS_LIVE_NOTIF`, serta mengganti label launcher Android menjadi **`WargaKITA`**.
+- **Sinkronisasi `assets/wargakita.html` dengan `index.html`:** Menyelaraskan seluruh pembaruan Phase 2 & Phase 3 ke aset WebView Android sambil mempertahankan jembatan keamanan `WKNative` dan bundel aset vendor lokal *offline* (`WebViewAssetLoader`).
+- **Persiapan Repositori Publik Global (`itsmeferry/WargaKITA`):** Memperbarui URL updater GitHub, kebijakan `WebViewSecurityPolicy`, dokumentasi `README.md`, workflow rilis APK (`WargaKITA-v2.0.0-VersionCode-50.apk`), dan contoh CSV impor warga agar netral lintas lingkungan.
+- **Catatan Rollout Android (Pengguna Lama):** Karena `applicationId` berubah dari `id.kebonagung.rt17.wargakita` ke `com.wargakita.fsw`, Android memperlakukannya sebagai aplikasi baru. Pengguna lama RT 17 perlu menginstall APK `WargaKITA` v2.0.0 secara manual 1×, login ulang, lalu menghapus (uninstall) aplikasi lama.
+
 ## [1.17.11] — 2026-12-17 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 41`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 
 - **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • `v1.17.11` (`versionCode = 41`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
