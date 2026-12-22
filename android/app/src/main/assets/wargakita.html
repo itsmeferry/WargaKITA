@@ -20,6 +20,7 @@
       --wk-inset-left: env(safe-area-inset-left, 0px);
       --wk-inset-right: env(safe-area-inset-right, 0px);
       --wk-ime-bottom: 0px;
+      --wk-nav-clearance: calc(60px + 14px + var(--wk-inset-bottom) + 18px);
 
       --md-sys-color-primary: #1d4ed8;
       --md-sys-color-on-primary: #ffffff;
@@ -239,75 +240,75 @@
       justify-content: space-between;
       gap: 2px;
       position: absolute;
-      left: 16px;
-      right: 16px;
-      bottom: calc(10px + var(--wk-inset-bottom));
-      height: 52px;
-      padding: 4px 5px;
+      left: 14px;
+      right: 14px;
+      bottom: calc(12px + var(--wk-inset-bottom));
+      height: 60px;
+      padding: 6px;
       border-radius: 9999px;
-      background: var(--wk-nav-bg, color-mix(in srgb, var(--md-sys-color-surface-container-high) 86%, var(--color-accent) 8%));
-      border: 1px solid var(--wk-nav-border, var(--md-sys-color-outline-variant));
-      backdrop-filter: blur(22px) saturate(1.45);
-      -webkit-backdrop-filter: blur(22px) saturate(1.45);
-      box-shadow: var(--wk-nav-shadow, 0 10px 28px -8px rgba(15, 23, 42, 0.16), 0 3px 10px rgba(15, 23, 42, 0.08));
+      background: var(--wk-nav-bg, var(--md-sys-color-surface-container-high));
+      border: 1px solid var(--wk-nav-border, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: none;
       z-index: 30;
-      transition: background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+      transition: background-color 220ms ease, border-color 220ms ease;
     }
     html.wk-dark .wk-bottom-nav {
-      background: var(--wk-nav-bg, color-mix(in srgb, var(--md-sys-color-surface-container-low) 88%, var(--color-accent) 10%));
-      border-color: var(--wk-nav-border, rgba(255, 255, 255, 0.10));
-      box-shadow: var(--wk-nav-shadow, 0 12px 30px -8px rgba(0, 0, 0, 0.56), 0 4px 12px rgba(0, 0, 0, 0.28));
+      background: var(--wk-nav-bg, var(--md-sys-color-surface-container-lowest));
+      border-color: var(--wk-nav-border, rgba(255, 255, 255, 0.06));
+      box-shadow: none;
     }
     .wk-bottom-nav .wk-nav-item {
       flex: 1 1 0%;
-      min-width: 38px;
-      height: 42px;
+      min-width: 40px;
+      height: 48px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0;
       padding: 0 4px;
-      color: var(--wk-nav-inactive-fg, #475569);
-      opacity: var(--wk-nav-inactive-opacity, 0.80);
+      color: var(--wk-nav-inactive-fg, #64748b);
+      opacity: var(--wk-nav-inactive-opacity, 0.85);
       background: transparent;
       border: none;
+      box-shadow: none;
       cursor: pointer;
       overflow: hidden;
-      transition: flex 300ms cubic-bezier(0.22, 1, 0.36, 1),
-                  background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      transition: flex 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  background-color 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
                   color 180ms ease,
                   opacity 180ms ease,
-                  box-shadow 220ms ease,
-                  padding 260ms cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 180ms var(--motion-spring);
+                  padding 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  transform 160ms var(--motion-spring);
     }
     .wk-bottom-nav .wk-nav-item svg {
-      width: 19px;
-      height: 19px;
+      width: 21px;
+      height: 21px;
       flex-shrink: 0;
       display: block;
     }
     .wk-bottom-nav .wk-nav-item.active svg {
-      width: 17px;
-      height: 17px;
+      width: 19px;
+      height: 19px;
     }
     .wk-bottom-nav .wk-nav-label {
       display: none;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       line-height: 1;
       white-space: nowrap;
-      letter-spacing: 0;
+      letter-spacing: 0.01em;
     }
     .wk-bottom-nav .wk-nav-item.active {
       flex: 0 0 auto;
-      padding: 0 13px;
-      gap: 6px;
+      padding: 0 16px;
+      gap: 7px;
       opacity: 1;
       background: var(--wk-nav-active-bg, var(--md-primary-container));
       color: var(--wk-nav-active-fg, var(--md-on-primary-container));
-      box-shadow: var(--wk-nav-active-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.65));
+      box-shadow: none;
     }
     .wk-bottom-nav .wk-nav-item.active .wk-nav-label {
       display: inline-flex;
@@ -317,7 +318,69 @@
     .wk-bottom-nav .wk-nav-item:not(.active):hover {
       opacity: 1;
       color: var(--wk-nav-hover-fg, var(--color-text));
-      background: var(--wk-nav-hover-bg, color-mix(in srgb, var(--color-accent) 12%, transparent));
+      background: transparent;
+    }
+    /* Flat Header RT Pill, Login Version Pill, Dev Panel Header & Changelog Box */
+    .wk-rt-header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
+    }
+    .wk-login-ver-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border: 1px solid color-mix(in srgb, var(--color-accent) 24%, transparent);
+    }
+    .wk-dev-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+    }
+    .wk-dev-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--color-muted);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .wk-changelog-box {
+      border-radius: 18px;
+      padding: 12px 14px;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      max-height: 176px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     /* Concept B Login, Bottom Sheets & Lainnya Divider */
     .wk-login-wrap {
@@ -832,11 +895,11 @@
       animation: wkNavActiveIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     @media (max-width: 359px) {
-      .wk-bottom-nav { left: 10px; right: 10px; padding: 4px; gap: 1px; height: 50px; }
-      .wk-bottom-nav .wk-nav-item { min-width: 32px; height: 40px; padding: 0 2px; }
-      .wk-bottom-nav .wk-nav-item svg { width: 17px; height: 17px; }
-      .wk-bottom-nav .wk-nav-item.active { padding: 0 10px; gap: 5px; }
-      .wk-bottom-nav .wk-nav-item.active svg { width: 16px; height: 16px; }
+      .wk-bottom-nav { left: 10px; right: 10px; padding: 5px; gap: 1px; height: 56px; }
+      .wk-bottom-nav .wk-nav-item { min-width: 34px; height: 44px; padding: 0 2px; }
+      .wk-bottom-nav .wk-nav-item svg { width: 19px; height: 19px; }
+      .wk-bottom-nav .wk-nav-item.active { padding: 0 12px; gap: 5px; }
+      .wk-bottom-nav .wk-nav-item.active svg { width: 17px; height: 17px; }
       .wk-bottom-nav .wk-nav-label { font-size: 11px; }
     }
     @media (min-width: 768px) {
@@ -857,7 +920,7 @@
     .scroll-area {
       flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
       padding-top: 2px;
-      padding-bottom: calc(114px + var(--wk-inset-bottom));
+      padding-bottom: var(--wk-nav-clearance);
       touch-action: pan-y; scrollbar-width: none; -ms-overflow-style: none;
     }
     .wk-login-safe { padding-top: calc(16px + var(--wk-inset-top)); padding-bottom: calc(16px + var(--wk-inset-bottom)); }
@@ -975,180 +1038,25 @@
     .wk-contact-pick-btn:active { transform: scale(0.96); }
     .fab-btn {
       position: fixed;
-      bottom: calc(74px + var(--wk-inset-bottom));
-      right: 16px;
+      bottom: calc(82px + var(--wk-inset-bottom));
+      right: 14px;
       z-index: 35;
-      min-height: 48px;
-      border-radius: 20px;
-      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.28);
+      height: 42px;
+      min-height: 42px;
+      padding: 0 15px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      gap: 6px;
+      box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.26);
       transition: transform 180ms var(--motion-spring);
     }
-    .fab-btn:active { transform: scale(0.94); }
-    .wk-bottom-nav .wk-nav-item:active { transform: scale(0.94); }
-    @keyframes wkNavActiveIn {
-      from { opacity: 0.72; transform: scale(0.94); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    .scroll-area.fade-in ~ .wk-bottom-nav .wk-nav-item.active {
-      animation: wkNavActiveIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    @media (max-width: 359px) {
-      .wk-bottom-nav { left: 10px; right: 10px; padding: 4px; gap: 1px; height: 50px; }
-      .wk-bottom-nav .wk-nav-item { min-width: 32px; height: 40px; padding: 0 2px; }
-      .wk-bottom-nav .wk-nav-item svg { width: 17px; height: 17px; }
-      .wk-bottom-nav .wk-nav-item.active { padding: 0 10px; gap: 5px; }
-      .wk-bottom-nav .wk-nav-item.active svg { width: 16px; height: 16px; }
-      .wk-bottom-nav .wk-nav-label { font-size: 11px; }
-    }
-    @media (min-width: 768px) {
-      .app-shell:not(.mobile-mode) .wk-nav-rail {
-        display: flex; width: 92px; flex-shrink: 0; flex-direction: column; align-items: center; justify-content: space-between;
-        padding: calc(16px + var(--wk-inset-top)) 8px calc(16px + var(--wk-inset-bottom));
-        background: var(--wk-glass-bar-bg);
-        backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
-        border-right: 1px solid var(--md-sys-color-outline-variant); z-index: 30;
-      }
-      .app-shell:not(.mobile-mode) .wk-bottom-nav,
-      .app-shell:not(.mobile-mode) .wk-bottom-scrim { display: none; }
-      .app-shell:not(.mobile-mode) .scroll-area { padding-top: 4px; padding-bottom: calc(40px + var(--wk-inset-bottom)); }
-      .app-shell:not(.mobile-mode) .fab-btn { bottom: calc(24px + var(--wk-inset-bottom)); right: 24px; }
-      .app-shell:not(.mobile-mode) .nawak-float-btn { right: 24px; bottom: calc(24px + var(--wk-inset-bottom)); }
-      .app-shell:not(.mobile-mode) .nawak-float-btn.nawak-above-fab { bottom: calc(82px + var(--wk-inset-bottom)); }
-    }
-    .scroll-area {
-      flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
-      padding-top: 2px;
-      padding-bottom: calc(114px + var(--wk-inset-bottom));
-      touch-action: pan-y; scrollbar-width: none; -ms-overflow-style: none;
-    }
-    .wk-login-safe { padding-top: calc(16px + var(--wk-inset-top)); padding-bottom: calc(16px + var(--wk-inset-bottom)); }
-    .scroll-area::-webkit-scrollbar { display: none; width: 0; height: 0; }
-    * { scrollbar-width: none; -ms-overflow-style: none; }
-    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
-    html.wk-dark {
-      --md-sys-color-primary: #60a5fa;
-      --md-sys-color-on-primary: #062147;
-      --md-sys-color-primary-container: #1e3a8a;
-      --md-sys-color-on-primary-container: #dbeafe;
-      --md-sys-color-secondary: #38bdf8;
-      --md-sys-color-secondary-container: #0c4a6e;
-      --md-sys-color-tertiary: #818cf8;
-      --md-sys-color-tertiary-container: #312e81;
-      --md-sys-color-surface: #0b1120;
-      --md-sys-color-surface-container-lowest: #080d1a;
-      --md-sys-color-surface-container-low: #111a2e;
-      --md-sys-color-surface-container: #16223a;
-      --md-sys-color-surface-container-high: #1c2b47;
-      --md-sys-color-surface-container-highest: #243554;
-      --md-sys-color-on-surface: #f8fafc;
-      --md-sys-color-on-surface-variant: #94a3b8;
-      --md-sys-color-outline: #475569;
-      --md-sys-color-outline-variant: #25344f;
-
-      --color-bg: var(--md-sys-color-surface);
-      --color-surface: var(--md-sys-color-surface-container-low);
-      --color-surface-subtle: var(--md-sys-color-surface-container);
-      --color-surface-high: var(--md-sys-color-surface-container-high);
-      --color-border: var(--md-sys-color-outline-variant);
-      --color-text: var(--md-sys-color-on-surface);
-      --color-muted: var(--md-sys-color-on-surface-variant);
-      --color-accent: var(--md-sys-color-primary);
-      --md-on-primary: var(--md-sys-color-on-primary);
-      --md-primary-container: var(--md-sys-color-primary-container);
-      --md-on-primary-container: var(--md-sys-color-on-primary-container);
-      --md-bar-muted: #2563eb;
-      --md-bar-active: #facc15;
-      --wk-glass-bar-bg: rgba(17, 26, 46, 0.80);
-      --wk-glass-card-bg: rgba(22, 34, 58, 0.86);
-      --wk-sheet-bg: rgba(17, 26, 46, 0.94);
-      --shadow-card: 0 2px 10px rgba(0, 0, 0, .28);
-      color-scheme: dark;
-    }
-    html.wk-dark body { background-color: var(--md-sys-color-surface) !important; color: var(--md-sys-color-on-surface) !important; }
-    html.wk-dark .bg-white, html.wk-dark .bg-white\/90, html.wk-dark .bg-\[\#ffffff\] { background-color: var(--md-sys-color-surface-container-low) !important; }
-    html.wk-dark .bg-white\/80 { background-color: var(--md-sys-color-surface-container) !important; }
-    html.wk-dark .bg-slate-50, html.wk-dark .bg-\[\#f8fafc\], html.wk-dark .bg-slate-100, html.wk-dark .bg-slate-100\/40 { background-color: var(--md-sys-color-surface-container) !important; }
-    html.wk-dark .bg-slate-200 { background-color: var(--md-sys-color-surface-container-high) !important; }
-    html.wk-dark .bg-\[\#eff6ff\], html.wk-dark .bg-\[\#dbeafe\], html.wk-dark [class*="bg-blue-50"] { background-color: var(--md-primary-container) !important; color: var(--md-on-primary-container) !important; }
-    html.wk-dark .bg-emerald-50 { background-color: rgba(6, 78, 59, 0.52) !important; color: #a7f3d0 !important; }
-    html.wk-dark .bg-rose-50, html.wk-dark .bg-rose-50\/25, html.wk-dark .bg-rose-50\/60, html.wk-dark .bg-rose-50\/90 { background-color: rgba(76, 5, 25, 0.52) !important; color: #fecdd3 !important; }
-    html.wk-dark .bg-amber-50, html.wk-dark .bg-amber-50\/70, html.wk-dark .bg-amber-50\/20 { background-color: rgba(69, 26, 3, 0.55) !important; color: #fde68a !important; }
-    html.wk-dark .bg-orange-50, html.wk-dark .bg-orange-50\/20 { background-color: rgba(67, 20, 7, 0.55) !important; color: #fed7aa !important; }
-    html.wk-dark .bg-indigo-50 { background-color: rgba(30, 27, 75, 0.65) !important; color: #c7d2fe !important; }
-    html.wk-dark .bg-sky-50 { background-color: rgba(12, 74, 110, 0.55) !important; color: #bae6fd !important; }
-    html.wk-dark .text-sky-700, html.wk-dark .text-sky-600 { color: #7dd3fc !important; }
-    html.wk-dark .text-indigo-700, html.wk-dark .text-indigo-600 { color: #a5b4fc !important; }
-    html.wk-dark .text-orange-700, html.wk-dark .text-orange-600 { color: #fdba74 !important; }
-    html.wk-dark .text-amber-700, html.wk-dark .text-amber-600, html.wk-dark .text-amber-800, html.wk-dark .text-amber-900 { color: #fcd34d !important; }
-    html.wk-dark .text-slate-900, html.wk-dark .text-slate-800 { color: var(--color-text) !important; }
-    html.wk-dark .text-slate-700, html.wk-dark .text-slate-600 { color: #e2e8f0 !important; }
-    html.wk-dark .text-slate-500, html.wk-dark .text-slate-400 { color: var(--color-muted) !important; }
-    html.wk-dark .text-\[\#1d4ed8\] { color: var(--color-accent) !important; }
-    html.wk-dark .text-emerald-700, html.wk-dark .text-emerald-800, html.wk-dark .text-emerald-600 { color: #6ee7b7 !important; }
-    html.wk-dark .text-rose-700, html.wk-dark .text-rose-800, html.wk-dark .text-rose-600 { color: #fda4af !important; }
-    html.wk-dark .border-slate-200, html.wk-dark .border-slate-100, html.wk-dark .border-blue-100, html.wk-dark .border-blue-200, html.wk-dark .border-emerald-200, html.wk-dark .border-rose-100, html.wk-dark .border-rose-200, html.wk-dark .border-rose-300, html.wk-dark .border-amber-200, html.wk-dark .border-amber-300, html.wk-dark .border-orange-300, html.wk-dark .border-indigo-200, html.wk-dark .border-sky-200, html.wk-dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--md-sys-color-outline-variant) !important; }
-    html.wk-dark .ring-rose-300 { --tw-ring-color: rgba(251, 113, 133, 0.45) !important; }
-    .wk-arrears-box { background: rgba(255, 241, 242, 0.92); border: 1px solid #fecdd3; }
-    .wk-arrears-year-card { background: rgba(255, 255, 255, 0.94); border: 1px solid #ffe4e6; }
-    html.wk-dark .wk-arrears-box { background: rgba(88, 16, 36, 0.44); border-color: rgba(251, 113, 133, 0.34); }
-    html.wk-dark .wk-arrears-year-card { background: var(--md-sys-color-surface-container-high); border-color: rgba(251, 113, 133, 0.24); }
-    html.wk-dark input, html.wk-dark select, html.wk-dark textarea { background-color: var(--md-sys-color-surface-container) !important; color: var(--color-text) !important; border-color: var(--md-sys-color-outline-variant) !important; }
-    html.wk-dark input::placeholder, html.wk-dark textarea::placeholder { color: var(--color-muted) !important; }
-    html.wk-dark .wk-nav-rail { background-color: var(--wk-glass-bar-bg) !important; border-color: var(--md-sys-color-outline-variant) !important; }
-    html.wk-dark .hover\:bg-slate-50:hover, html.wk-dark .hover\:bg-slate-100:hover { background-color: var(--md-sys-color-surface-container-high) !important; }
-    html.wk-dark .hover\:bg-blue-100:hover { background-color: var(--md-primary-container) !important; }
-    .flat-card { background: var(--md-sys-color-surface-container-low); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 24px; box-shadow: var(--shadow-card); transition: transform 180ms var(--motion-spring), border-color 160ms ease, background-color 160ms ease; }
-    .flat-card-sm { background: var(--md-sys-color-surface-container-lowest); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 18px; }
-    .m3-tonal-surface { background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 20px; }
-    .m3-tonal-surface.rounded-full, .m3-hero-tonal.rounded-full { border-radius: 9999px; }
-    .m3-hero-tonal { background: var(--md-primary-container); color: var(--md-on-primary-container); border: 1px solid transparent; border-radius: 24px; }
-    .m3-primary-card { background: var(--color-accent); color: var(--md-on-primary); border-radius: 26px; }
-    .wk-card-inactive { background: var(--md-sys-color-surface-container); border-color: var(--md-sys-color-outline-variant); }
-    .wk-glass-bar {
-      background: var(--wk-glass-bar-bg) !important;
-      backdrop-filter: blur(22px) saturate(1.4);
-      -webkit-backdrop-filter: blur(22px) saturate(1.4);
-    }
-    .wk-glass-card {
-      background: var(--wk-glass-card-bg) !important;
-      backdrop-filter: blur(20px) saturate(1.35);
-      -webkit-backdrop-filter: blur(20px) saturate(1.35);
-    }
-    .wk-bottom-sheet {
-      background: var(--wk-sheet-bg);
-      backdrop-filter: blur(24px) saturate(1.35);
-      -webkit-backdrop-filter: blur(24px) saturate(1.35);
-      border-top: 1px solid var(--md-sys-color-outline-variant);
-      border-radius: 28px 28px 0 0;
-      padding-bottom: max(16px, var(--wk-inset-bottom));
-    }
-    @media (min-width: 640px) {
-      .wk-bottom-sheet { border: 1px solid var(--md-sys-color-outline-variant); border-radius: 28px; }
-    }
-    .wk-sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: var(--md-sys-color-outline); opacity: 0.45; margin: 0 auto 8px; }
-    .wk-nav-rail .wk-nav-pill { border-radius: 999px; padding: 5px 18px; transition: background-color 180ms var(--motion-ease), color 180ms var(--motion-ease), transform 220ms var(--motion-spring); }
-    .wk-nav-rail .wk-nav-pill.active { background: var(--md-primary-container); color: var(--md-on-primary-container); transform: scale(1.04); }
-    .wk-nav-rail .wk-nav-item:active .wk-nav-pill { transform: scale(0.92); }
-    .btn-accent { background: var(--color-accent); color: var(--md-on-primary); border-radius: 18px; min-height: 44px; transition: filter 150ms var(--motion-ease), transform 180ms var(--motion-spring); }
-    .btn-accent:hover { filter: brightness(1.06); }
-    .btn-accent:active { transform: scale(0.97); }
-    .wk-contact-pick-btn { min-height: 44px; border-radius: 14px; transition: transform 160ms var(--motion-spring), background-color 140ms ease; }
-    .wk-contact-pick-btn:active { transform: scale(0.96); }
-    .fab-btn {
-      position: fixed;
-      bottom: calc(74px + var(--wk-inset-bottom));
-      right: 16px;
-      z-index: 35;
-      min-height: 48px;
-      border-radius: 20px;
-      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.28);
-      transition: transform 180ms var(--motion-spring);
-    }
+    .fab-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
     .fab-btn:active { transform: scale(0.94); }
     .nawak-float-btn {
       position: absolute;
       right: 12px;
-      bottom: calc(70px + var(--wk-inset-bottom));
+      bottom: calc(80px + var(--wk-inset-bottom));
       z-index: 38;
       width: 50px;
       height: 50px;
@@ -1165,7 +1073,7 @@
       transition: transform 180ms var(--motion-spring);
     }
     .nawak-float-btn.nawak-above-fab {
-      bottom: calc(126px + var(--wk-inset-bottom));
+      bottom: calc(132px + var(--wk-inset-bottom));
     }
     .nawak-float-btn:active { cursor: grabbing; transform: scale(0.92); }
     html.wk-reduced-glass .wk-glass-bar,
@@ -1656,7 +1564,7 @@
       color: var(--ng-done-step) !important;
     }
     @media (min-width: 640px) {
-      .app-shell.mobile-mode .fab-btn { position: absolute; bottom: calc(74px + var(--wk-inset-bottom)); right: 16px; }
+      .app-shell.mobile-mode .fab-btn { position: absolute; bottom: calc(82px + var(--wk-inset-bottom)); right: 14px; }
     }
     .ptr-bar {
       position: absolute;
@@ -2712,8 +2620,17 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.0.1";
-const APP_VERSION_CODE = 51;
+const APP_VERSION = "v2.0.2";
+const APP_VERSION_CODE = 52;
+const APP_RELEASE_NOTES = [
+  "Navbar bawah didesain ulang menjadi kapsul flat dinamis tanpa efek 3D (ikon outline saat idle, filled + label saat aktif).",
+  "Tampilan versi di seluruh UI kini disederhanakan menjadi versi saja (mis. v2.0.2).",
+  "Catatan changelog rilis terbaru kini tampil langsung di kartu Lingkungan & Aplikasi.",
+  "Tombol Ganti Lingkungan dibatasi khusus akun Developer / Superuser.",
+  "Panel Khusus Developer tampil lebih harmonis menyatu dengan surface sheet.",
+  "Header Dashboard lebih bersih dengan pill identitas RT & tombol aksi mengambang lebih ramping full-rounded.",
+  "Layar Login dirapikan tanpa tombol Ajukan RT Baru dan footer kini menampilkan pill versi."
+];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";
 const APP_OWNER = "itsmefsw";
@@ -3578,21 +3495,14 @@ function applyMaterialPaletteCSS(isDark) {
     }
     html .wk-bottom-nav, html.wk-dark .wk-bottom-nav {
       --wk-nav-bg: ${isDark
-        ? `color-mix(in srgb, ${tokens.surfaceLow || "#090f1d"} 88%, ${tokens.accent} 10%)`
-        : `color-mix(in srgb, ${tokens.surfaceHigh || tokens.surface} 86%, ${tokens.accent} 8%)`};
-      --wk-nav-border: ${isDark ? "rgba(255, 255, 255, 0.10)" : tokens.border};
-      --wk-nav-shadow: ${isDark
-        ? "0 12px 30px -8px rgba(0, 0, 0, 0.56), 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08)"
-        : `0 10px 28px -8px ${tokens.accent}26, 0 4px 12px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.68)`};
+        ? `color-mix(in srgb, ${tokens.surfaceLowest || "#080d1a"} 92%, ${tokens.accent} 6%)`
+        : `color-mix(in srgb, ${tokens.surfaceHigh || tokens.surface} 92%, ${tokens.accent} 6%)`};
+      --wk-nav-border: ${isDark ? "rgba(255, 255, 255, 0.06)" : `color-mix(in srgb, ${tokens.border} 65%, transparent)`};
       --wk-nav-active-bg: ${tokens.primaryContainer};
       --wk-nav-active-fg: ${tokens.onPrimaryContainer};
-      --wk-nav-active-shadow: ${isDark
-        ? `inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 8px -2px rgba(0, 0, 0, 0.35)`
-        : `inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 8px -2px ${tokens.accent}28`};
       --wk-nav-inactive-fg: ${isDark ? "rgba(226, 232, 240, 0.72)" : (tokens.muted || "#475569")};
-      --wk-nav-inactive-opacity: ${isDark ? "1" : "0.78"};
+      --wk-nav-inactive-opacity: ${isDark ? "0.92" : "0.84"};
       --wk-nav-hover-fg: ${isDark ? "#f8fafc" : tokens.text};
-      --wk-nav-hover-bg: color-mix(in srgb, ${tokens.accent} 12%, transparent);
     }
     html .wk-bottom-scrim, html.wk-dark .wk-bottom-scrim {
       --wk-nav-scrim-bg: ${isDark
@@ -4844,6 +4754,10 @@ async function broadcastNeighborhoodEvent({ type = "pengumuman", title, body, me
 
 
 async function switchTenant(tenantId, opts = {}) {
+  if (state.session && state.profile && state.profile.role !== "developer_admin") {
+    showToast("Hanya Developer yang dapat mengganti lingkungan saat sudah login.");
+    return false;
+  }
   const target = TENANT_REGISTRY[tenantId];
   if (!target) return false;
   if (tenantId === getActiveTenant().id && !opts.force) return false;
@@ -4966,6 +4880,10 @@ async function switchTenant(tenantId, opts = {}) {
 }
 
 function showSwitchTenantModal() {
+  if (state.session && state.profile && state.profile.role !== "developer_admin") {
+    showToast("Akses Ganti Lingkungan khusus Developer.");
+    return;
+  }
   const activeId = getActiveTenant().id;
   const tenants = Object.values(TENANT_REGISTRY);
   openModal(`
@@ -6078,17 +5996,17 @@ function render() {
   } else if (state.activeTab === "warga") {
     screenRes = renderWargaList();
     if (perms.canEditWarga || perms.canAddWarga) {
-      fabHtml = `<button id="openAddWargaBtn" type="button" class="fab-btn h-11 px-4 btn-accent text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap">${tr("btn_add_warga")}</button>`;
+      fabHtml = `<button id="openAddWargaBtn" type="button" class="fab-btn btn-accent flex items-center justify-center whitespace-nowrap">${tr("btn_add_warga")}</button>`;
     }
   } else if (state.activeTab === "kk") {
     screenRes = renderKKList();
     if (perms.canPay) {
-      fabHtml = `<button id="openPayModalBtn" type="button" class="fab-btn h-11 px-4 btn-accent text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap">${tr("btn_pay")}</button>`;
+      fabHtml = `<button id="openPayModalBtn" type="button" class="fab-btn btn-accent flex items-center justify-center whitespace-nowrap">${tr("btn_pay")}</button>`;
     }
   } else if (state.activeTab === "cash") {
     screenRes = renderCashRT();
     if (perms.canCash) {
-      fabHtml = `<button id="openAddCashBtn" type="button" class="fab-btn h-11 px-4 btn-accent text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap">${tr("btn_cash")}</button>`;
+      fabHtml = `<button id="openAddCashBtn" type="button" class="fab-btn btn-accent flex items-center justify-center whitespace-nowrap">${tr("btn_cash")}</button>`;
     }
   } else if (state.settingsOpen) {
     screenRes = renderSettingsView();
@@ -6213,10 +6131,7 @@ function showLoginTenantPickerSheet() {
         <input id="tenantSearchInput" type="search" autocomplete="off" placeholder="Cari RT, RW, atau kelurahan..." class="wk-login-input" />
       </div>
       <div id="tenantPickerList" class="wk-sheet-scroll">${renderRows("")}</div>
-      <button id="sheetOpenRequestRtBtn" type="button" class="wk-sheet-dashed-btn">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
-        <span>Ajukan RT Baru</span>
-      </button>
+
     </div>
   `);
 
@@ -6254,13 +6169,7 @@ function showLoginTenantPickerSheet() {
       }
     };
   }
-  const reqBtn = document.getElementById("sheetOpenRequestRtBtn");
-  if (reqBtn) {
-    reqBtn.onclick = () => {
-      clearBackdrop();
-      showRequestRtSheet();
-    };
-  }
+
 }
 
 function showRequestRtSheet() {
@@ -6390,16 +6299,12 @@ function renderLoginScreen() {
           <button id="loginSubmitBtn" type="submit" class="wk-login-submit btn-accent">${state.loading ? 'Memverifikasi...' : `Masuk ke ${escHtml(activeTenant.shortName)} →`}</button>
         </form>
 
-        <div class="space-y-3 text-center">
-          <div class="flex justify-center">
-            <button id="openRequestRtBtn" type="button" class="wk-req-rt-pill">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
-              <span>Ajukan RT Baru</span>
-            </button>
-          </div>
+        <div class="space-y-2.5 text-center pt-1">
           <p class="text-xs text-slate-400 flex items-center justify-center gap-1.5">${IC.lock("w-3.5 h-3.5")} Akses terbatas untuk pengurus RT yang berwenang</p>
-          <p class="text-center text-xs text-slate-400 font-mono">
-            ${APP_APPLICATION_ID} • <a href="${APP_PORTFOLIO_URL}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-500 hover:text-[#1d4ed8] underline-offset-2 hover:underline">${APP_OWNER}</a>
+          <p class="flex items-center justify-center gap-2 text-xs text-slate-400">
+            <span class="wk-login-ver-pill">${escHtml(APP_VERSION)}</span>
+            <span aria-hidden="true">•</span>
+            <a href="${APP_PORTFOLIO_URL}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-500 hover:text-[#1d4ed8] underline-offset-2 hover:underline">${APP_OWNER}</a>
           </p>
         </div>
       </div>
@@ -6566,15 +6471,15 @@ function renderDashboard() {
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
         ${avatarUrl ? `<img src="${avatarUrl}" alt="Foto Profil" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl object-cover border border-slate-200 shrink-0" />` : `<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl m3-hero-tonal font-bold flex items-center justify-center text-sm shrink-0">${(state.profile.display_name || "P").slice(0,2).toUpperCase()}</div>`}
         <div class="min-w-0 flex-1">
-          <p class="text-[11px] text-slate-500 truncate">${greetingText().replace(/,\s*$/, "")} • ${escHtml(getActiveTenant().shortName)} / ${escHtml(getActiveTenant().rwLabel)}</p>
-          <h2 class="text-[18px] sm:text-[20px] font-bold text-slate-800 leading-tight truncate">${escHtml(state.profile.display_name || "Pengurus")}</h2>
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
-            <span class="text-[11px] font-semibold text-[#1d4ed8] truncate max-w-full">${escHtml(roleDisplay)}</span>
-            <span id="wkRealtimeBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border w-fit whitespace-nowrap ${isLive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'm3-tonal-surface text-slate-600'}">
-              <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isLive ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
-              <span>${state.wsConnected ? 'Live WS' : (state.realtimeConnected ? 'Real-Time' : 'Sinkron')} • ${syncLabel}${devPart}</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <p class="text-[11px] text-slate-500 font-medium whitespace-nowrap">${greetingText().replace(/,\s*$/, "")}</p>
+            <span class="wk-rt-header-pill">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+              <span>${escHtml(getActiveTenant().shortName)} / ${escHtml(getActiveTenant().rwLabel)}</span>
             </span>
           </div>
+          <h2 class="text-[18px] sm:text-[20px] font-bold text-slate-800 leading-tight truncate mt-0.5">${escHtml(state.profile.display_name || "Pengurus")}</h2>
+          <p class="text-[11px] font-semibold text-[#1d4ed8] truncate mt-0.5">${escHtml(roleDisplay)}</p>
         </div>
       </div>
       <div class="wk-header-pill mt-0.5" role="group" aria-label="Aksi Cepat Dashboard">
@@ -6592,7 +6497,7 @@ function renderDashboard() {
     </div>
   `;
   const body = `
-    <div class="px-3.5 pt-1 pb-4 sm:px-5 sm:pt-1.5 sm:pb-6 space-y-4">
+    <div class="px-3.5 pt-1 sm:px-5 sm:pt-1.5 space-y-4">
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <button type="button" data-nav="kk" class="flat-card p-4 text-left hover:opacity-95 transition min-w-0 flex flex-col justify-between gap-2">
@@ -6769,7 +6674,7 @@ function renderWargaList() {
     </div>
   `;
   const body = `
-    <div class="px-3.5 pt-1 pb-4 sm:px-5 sm:pt-1.5 sm:pb-6 space-y-3.5">
+    <div class="px-3.5 pt-1 sm:px-5 sm:pt-1.5 space-y-3.5">
       <div class="flat-card p-3 space-y-2.5">
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl m3-tonal-surface">
           <button type="button" data-warga-sort="kk" class="h-9 px-2.5 rounded-xl text-[11.5px] font-bold transition truncate ${state.wargaSortMode !== 'az' ? 'm3-hero-tonal' : 'text-slate-600'}">Urut KK &amp; Tgl Lahir</button>
@@ -6892,7 +6797,7 @@ function renderKKList() {
     </div>
   `;
   const body = `
-    <div class="px-3.5 pt-1 pb-4 sm:px-5 sm:pt-1.5 sm:pb-6 space-y-3.5">
+    <div class="px-3.5 pt-1 sm:px-5 sm:pt-1.5 space-y-3.5">
       <div class="flat-card p-3.5 sm:p-4 space-y-3.5">
         <div class="w-full h-2 rounded-full m3-tonal-surface overflow-hidden">
           <div class="h-full rounded-full bg-[#1d4ed8] transition-all duration-300" style="width:${compliancePct}%"></div>
@@ -6942,7 +6847,7 @@ function renderHouseholdDetail(householdId) {
     </div>
   `;
   const body = `
-    <div class="px-3.5 pt-1 pb-4 sm:px-5 sm:pt-1.5 sm:pb-6 space-y-3.5">
+    <div class="px-3.5 pt-1 sm:px-5 sm:pt-1.5 space-y-3.5">
       <div class="flat-card p-3.5 sm:p-4 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
@@ -7150,7 +7055,7 @@ function renderCashRT() {
     </div>
   `;
   const body = `
-    <div class="px-3.5 pt-1 pb-4 sm:px-5 sm:pt-1.5 sm:pb-6 space-y-3.5">
+    <div class="px-3.5 pt-1 sm:px-5 sm:pt-1.5 space-y-3.5">
       <div class="m3-primary-card p-5 flex items-center justify-between gap-3.5">
         <div class="flex items-center gap-3.5 min-w-0">
           <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">${IC.creditCard("w-6 h-6")}</div>
@@ -7593,27 +7498,25 @@ function showDatabaseSheet() {
 function showDevPanelSheet() {
   if (state.profile?.role !== "developer_admin") return;
   openModal(`
-    <div id="devPanelSheet" class="wk-bottom-sheet w-full max-w-md overflow-hidden shadow-2xl">
-      <div class="m3-primary-card rounded-none px-5 space-y-2" style="padding-top:16px;padding-bottom:16px;">
-        <div class="wk-sheet-handle sm:hidden" style="background:rgba(255,255,255,0.45);"></div>
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0" style="background:rgba(255,255,255,0.18);">${IC.lock("w-4 h-4")}</div>
-            <div class="min-w-0">
-              <h3 class="text-base font-bold leading-tight truncate">${tr("dev_panel")}</h3>
-              <p class="text-xs truncate" style="opacity:0.86;">${tr("dev_sub")}</p>
-            </div>
+    <div id="devPanelSheet" class="wk-bottom-sheet w-full max-w-md p-5 space-y-4 shadow-2xl">
+      <div class="wk-sheet-handle sm:hidden"></div>
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="wk-dev-icon-box" aria-hidden="true">${IC.lock("w-4 h-4")}</span>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-slate-800 leading-tight truncate">${tr("dev_panel")}</h3>
+            <p class="text-xs text-slate-500 truncate mt-0.5">${tr("dev_sub")}</p>
           </div>
-          <button id="closeModalBtn" type="button" aria-label="Tutup" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white" style="background:rgba(255,255,255,0.18);">×</button>
         </div>
+        <button id="closeModalBtn" type="button" aria-label="Tutup" class="wk-dev-close-btn">×</button>
       </div>
-      <div class="p-5 space-y-2.5">
-        <div class="grid grid-cols-2 gap-2">
-          <button id="openManageUsersBtn" type="button" class="h-11 px-2.5 rounded-2xl m3-hero-tonal text-xs font-bold flex items-center justify-center gap-1.5">${IC.user("w-4 h-4 shrink-0")}<span>Kelola User</span></button>
-          <button id="openResetOtherPassBtn" type="button" class="h-11 px-2.5 rounded-2xl m3-tonal-surface text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5">${IC.key("w-4 h-4 shrink-0")}<span>${tr("dev_reset_pass")}</span></button>
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="openManageUsersBtn" type="button" class="h-11 px-3 rounded-full m3-hero-tonal text-xs font-bold flex items-center justify-center gap-1.5">${IC.user("w-4 h-4 shrink-0")}<span>Kelola User</span></button>
+          <button id="openResetOtherPassBtn" type="button" class="h-11 px-3 rounded-full m3-tonal-surface border text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5">${IC.key("w-4 h-4 shrink-0")}<span>${tr("dev_reset_pass")}</span></button>
         </div>
-        <button id="openResetMonthBtn" type="button" class="w-full h-11 px-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-center gap-1.5">${IC.trash("w-4 h-4 shrink-0")}<span>${tr("dev_reset_month")}</span></button>
-        <p class="text-xs text-slate-500 text-center pt-1">Aksi reset data selalu dilindungi konfirmasi ganda.</p>
+        <button id="openResetMonthBtn" type="button" class="w-full h-11 px-4 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-center gap-1.5">${IC.trash("w-4 h-4 shrink-0")}<span>${tr("dev_reset_month")}</span></button>
+        <p class="text-xs text-slate-500 text-center">Aksi reset data selalu dilindungi konfirmasi ganda.</p>
       </div>
     </div>
   `);
@@ -7696,7 +7599,7 @@ function renderSettingsView() {
     </div>
   `;
   const body = `
-    <div class="px-3.5 pt-1 pb-6 sm:px-5 space-y-4">
+    <div class="px-3.5 pt-1 sm:px-5 space-y-4">
       <div class="space-y-2">
         <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Akun &amp; Keamanan</p>
         <div class="flat-card wk-settings-group no-print">
@@ -7826,7 +7729,7 @@ function renderSettingsView() {
               <h3 class="text-sm font-bold text-slate-800">${tr("app_title")}</h3>
               <p class="text-xs text-slate-500 truncate">${escHtml(activeTenant.areaLine)}</p>
             </div>
-            <span class="wk-bento-badge is-accent">${formatVersionWithCode()}</span>
+            <span class="wk-bento-badge is-accent">${escHtml(APP_VERSION)}</span>
           </div>
           <div class="p-3 rounded-2xl m3-tonal-surface space-y-2 text-xs">
             <div class="wk-lainnya-divider-row flex items-center justify-between gap-2 border-b">
@@ -7846,14 +7749,20 @@ function renderSettingsView() {
             </div>
             <div class="flex items-center justify-between gap-2">
               <span class="text-slate-500 shrink-0">Versi Aplikasi</span>
-              <span class="font-semibold text-slate-800 wk-num">${formatVersionWithCode()}</span>
+              <span class="font-semibold text-slate-800 wk-num">${escHtml(APP_VERSION)}</span>
             </div>
           </div>
-          ${state.updateInfo ? `<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2.5 text-xs"><div class="flex items-center gap-2 font-semibold text-emerald-800 min-w-0">${IC.spark("w-4 h-4 shrink-0")}<span class="truncate">Update <strong>${escHtml(state.updateInfo.version)}${state.updateInfo.versionCode ? ` (VC ${Number(state.updateInfo.versionCode)})` : ''}</strong> tersedia!</span></div><button id="openUpdateModalBtn" type="button" class="px-3 py-1 rounded-xl bg-emerald-600 text-white font-semibold shrink-0">Lihat</button></div>` : ''}
+          <div class="wk-changelog-box space-y-2 text-xs">
+            <p class="font-bold text-[#1d4ed8] flex items-center gap-1.5">${IC.spark("w-3.5 h-3.5")}<span>Apa yang Baru di ${escHtml(APP_VERSION)}</span></p>
+            <div class="space-y-1.5 text-slate-700 leading-relaxed">
+              ${APP_RELEASE_NOTES.map(note => `<div class="flex items-start gap-1.5"><span class="text-[#1d4ed8] font-bold shrink-0">&bull;</span><span>${escHtml(note)}</span></div>`).join("")}
+            </div>
+          </div>
+          ${state.updateInfo ? `<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2.5 text-xs"><div class="flex items-center gap-2 font-semibold text-emerald-800 min-w-0">${IC.spark("w-4 h-4 shrink-0")}<span class="truncate">Update <strong>${escHtml(state.updateInfo.version)}</strong> tersedia!</span></div><button id="openUpdateModalBtn" type="button" class="px-3 py-1 rounded-full bg-emerald-600 text-white font-semibold shrink-0">Lihat</button></div>` : ''}
           <div class="grid grid-cols-1 gap-2">
-            <button id="switchTenantBtn" type="button" class="w-full h-11 rounded-2xl m3-hero-tonal text-xs font-bold flex items-center justify-center gap-2">${IC.refresh("w-3.5 h-3.5")}<span>Ganti Lingkungan (${escHtml(activeTenant.shortName)})</span></button>
-            <button id="directDownloadApkBtn" type="button" class="w-full h-11 btn-accent text-xs font-semibold flex items-center justify-center gap-2">${IC.download("w-4 h-4")}<span>${tr("dl_apk")}</span></button>
-            <button id="checkUpdateManualBtn" type="button" class="w-full h-11 rounded-2xl m3-tonal-surface text-slate-700 text-xs font-semibold flex items-center justify-center gap-2">${IC.refresh("w-3.5 h-3.5")}<span>${tr("check_upd")}</span></button>
+            ${state.profile?.role === "developer_admin" ? `<button id="switchTenantBtn" type="button" class="w-full h-11 rounded-full m3-hero-tonal text-xs font-bold flex items-center justify-center gap-2">${IC.refresh("w-3.5 h-3.5")}<span>Ganti Lingkungan (${escHtml(activeTenant.shortName)})</span></button>` : ''}
+            <button id="directDownloadApkBtn" type="button" class="w-full h-11 btn-accent rounded-full text-xs font-semibold flex items-center justify-center gap-2">${IC.download("w-4 h-4")}<span>${tr("dl_apk")}</span></button>
+            <button id="checkUpdateManualBtn" type="button" class="w-full h-11 rounded-full m3-tonal-surface text-slate-700 text-xs font-semibold flex items-center justify-center gap-2">${IC.refresh("w-3.5 h-3.5")}<span>${tr("check_upd")}</span></button>
           </div>
         </div>
       </div>
@@ -7889,7 +7798,7 @@ function renderLainnya() {
   `;
 
   const body = `
-    <div class="px-3.5 pt-1 pb-6 sm:px-5 space-y-3.5">
+    <div class="px-3.5 pt-1 sm:px-5 space-y-3.5">
       <div class="flat-card wk-mini-profile-card no-print">
         <div class="flex items-center gap-3 min-w-0">
           ${avatarUrl
@@ -8321,8 +8230,8 @@ function getInstalledVersionCode() {
   } catch (_) {}
   return APP_VERSION_CODE;
 }
-function formatVersionWithCode(ver = APP_VERSION, vc = getInstalledVersionCode()) {
-  return vc > 0 ? `${ver} (Version Code: ${vc})` : ver;
+function formatVersionWithCode(ver = APP_VERSION) {
+  return String(ver || APP_VERSION);
 }
 function parseAssetVersionCode(name) {
   const m = String(name || "").match(/version[-_ ]?code[-_ :.]*?(\d+)|[-_.]vc(\d+)/i);
@@ -8366,9 +8275,8 @@ function startInAppApkUpdate(info) {
 
 function showUpdateAvailableModal(info) {
   if (!info) return;
-  const installedVc = getInstalledVersionCode();
   const isSameVerUpdate = compareVersions(info.version, APP_VERSION) === 0;
-  const targetVerBadge = info.versionCode ? `${info.version} (VC ${info.versionCode})` : info.version;
+  const targetVerBadge = String(info.version || APP_VERSION);
   openModal(`
     <div id="wkUpdateModalCard" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
@@ -8379,14 +8287,16 @@ function showUpdateAvailableModal(info) {
         </div>
       </div>
       <div>
-        <h3 class="text-base font-bold text-slate-900">${isSameVerUpdate ? `Pembaruan Build Terbaru (${targetVerBadge})` : `Versi Terbaru WargaKITA (${targetVerBadge})`}</h3>
-        <p class="text-xs text-slate-500 mt-1">Versi terpasang saat ini: <strong>${formatVersionWithCode(APP_VERSION, installedVc)}</strong>. Unduh dan pasang langsung di dalam aplikasi agar semua fitur &amp; perbaikan terbaru aktif.</p>
+        <h3 class="text-base font-bold text-slate-900">${isSameVerUpdate ? `Pembaruan Build Terbaru ${targetVerBadge}` : `Versi Terbaru WargaKITA ${targetVerBadge}`}</h3>
+        <p class="text-xs text-slate-500 mt-1">Versi terpasang saat ini: <strong>${APP_VERSION}</strong>. Unduh dan pasang langsung di dalam aplikasi agar semua fitur &amp; perbaikan terbaru aktif.</p>
       </div>
       <div class="p-3.5 rounded-2xl m3-tonal-surface space-y-2 text-xs max-h-56 overflow-y-auto">
         <p class="font-bold text-[#1d4ed8] flex items-center gap-1.5">${IC.spark("w-3.5 h-3.5")} Apa yang Baru di ${targetVerBadge}</p>
         ${(() => {
           if (info.notes && info.notes.trim()) {
             const formatted = info.notes
+              .replace(/\s*\((?:Version Code|VC)[: ]*\d+\)/gi, "")
+              .replace(/\s*\(Version Code\s*\d+\)/gi, "")
               .split(/\r?\n/)
               .map(l => l.trim())
               .filter(Boolean)
@@ -8472,10 +8382,9 @@ async function checkAppUpdate(manual = false) {
       };
       state.updateInfo = info;
       if (typeof render === "function") render();
-      const notifVerLabel = remoteVc > 0 ? `${latestTag} (Version Code: ${remoteVc})` : latestTag;
       sendPhoneNotif(
-        `Update WargaKITA ${notifVerLabel} Tersedia`,
-        `Versi terpasang ${formatVersionWithCode(APP_VERSION, installedVc)}. Ketuk untuk mengunduh & memasang langsung di aplikasi.`
+        `Update WargaKITA ${latestTag} Tersedia`,
+        `Versi terpasang ${APP_VERSION}. Ketuk untuk mengunduh & memasang langsung di aplikasi.`
       );
       const modalRoot = document.getElementById("modalRoot");
       const canAutoPopup = manual || !modalRoot || modalRoot.classList.contains("hidden");
@@ -8487,7 +8396,7 @@ async function checkAppUpdate(manual = false) {
       return info;
     } else {
       state.updateInfo = null;
-      if (manual) showToast(`Aplikasi sudah versi terbaru (${formatVersionWithCode(APP_VERSION, installedVc)}).`);
+      if (manual) showToast(`Aplikasi sudah versi terbaru (${APP_VERSION}).`);
       return { latestTag, versionCode: remoteVc, downloadUrl: apkAsset ? apkAsset.browser_download_url : GITHUB_RELEASE_URL, assetStamp, upToDate: true };
     }
   } catch (_) {
@@ -15853,8 +15762,7 @@ function setupPullToRefresh() {
 function bindLoginEvents() {
   const pickerBtn = document.getElementById("openTenantPickerBtn");
   if (pickerBtn) pickerBtn.onclick = showLoginTenantPickerSheet;
-  const reqRtBtn = document.getElementById("openRequestRtBtn");
-  if (reqRtBtn) reqRtBtn.onclick = showRequestRtSheet;
+
   const passInput = document.getElementById("loginPassword");
   const toggleBtn = document.getElementById("togglePassBtn");
   toggleBtn.onclick = () => {
