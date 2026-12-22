@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.0.0%20%7C%20VC%2050-0D6B65?style=for-the-badge" alt="Version 2.0.0 (VC 50)" />
+  <img src="https://img.shields.io/badge/Version-2.0.1%20%7C%20VC%2051-0D6B65?style=for-the-badge" alt="Version 2.0.1 (VC 51)" />
   <img src="https://img.shields.io/badge/Android-17%20%7C%20Material%203%20Expressive-315C75?style=for-the-badge" alt="Android 17 Material 3 Expressive" />
   <img src="https://img.shields.io/badge/Platform-Android%20%2B%20Web%20PWA-3E806F?style=for-the-badge" alt="Android and Web PWA" />
   <img src="https://img.shields.io/badge/Languages-ID%20%C2%B7%20EN%20%C2%B7%20JV-7565A8?style=for-the-badge" alt="Indonesian English Javanese" />
@@ -25,7 +25,14 @@
 
 ---
 
-**Sorotan rilis v2.0.0 (Version Code: 50)**
+**Sorotan rilis v2.0.1 (Version Code: 51)**
+
+- **Layar Login Konsep B & Ajukan RT Baru:** Hero Location Chip interaktif dengan *Bottom Sheet* pencarian real-time, form login tunggal yang lebih lega, dan tombol pengajuan RT baru terverifikasi Developer via WhatsApp.
+- **Dynamic Color Floating Pill Bottom Navbar:** Pill navigasi bawah dan *blur scrim* kini mengikuti palet aktif (**Dinamis**, **Samudra**, **Zamrud**, **Violet**, **Koral**) dengan kontras tinggi di mode Terang & Gelap.
+- **Bento Grid `Lainnya` & Halaman `Pengaturan` Terpisah:** Merampingkan tab *Lainnya* menjadi Bento Grid 2×2 + *Mini Profile Card* + pratinjau 3 aktivitas terbaru, memindahkan kontrol akun/tema/bahasa/aplikasi ke sub-halaman **`Pengaturan`** (`⚙️`), serta membuka laporan/rekap/database/developer di *Bottom Sheet* yang rapi.
+- **Poles UI/UX, Anti-Duplikasi & Posisi `NawakAI`:** Deduplikasi defensif *Laporan Keuangan 1 Bulan*, perbaikan pemotongan angka KPI (`tabular-nums`), divider penuh pada baris **`Lingkungan Aktif`**, serta penyesuaian posisi awal tombol mengambang **NawakAI** agar tidak menutupi kalender warga.
+
+**Fondasi utama v2.0.0 (Version Code: 50)**
 
 - **Arsitektur Multi-Tenant (`TENANT_REGISTRY`):** Satu aplikasi untuk banyak lingkungan RT (**RT 17**, **RT 15**, dan komunitas lain) dengan pemilih lingkungan di layar Login & menu Lainnya serta isolasi penuh database, sesi auth, cache lokal, IndexedDB, dan Realtime.
 - **Rebrand Global (`com.wargakita.fsw`):** Identitas Android terpadu **`WargaKITA`**, sinkronisasi penuh *offline vendor* WebViewAssetLoader, dan repositori target [`itsmeferry/WargaKITA`](https://github.com/itsmeferry/WargaKITA).
@@ -39,7 +46,7 @@
 ## Daftar Isi (Menu, Sub-Menu & Kegunaan)
 
 <details open>
-<summary><strong>Navigasi Lengkap Menu & Sub-Menu WargaKITA v2.0.0 (VC 50)</strong></summary>
+<summary><strong>Navigasi Lengkap Menu & Sub-Menu WargaKITA v2.0.1 (VC 51)</strong></summary>
 
 1. [**Tab 1 — Dashboard & Pusat Kendali**](#1-tab-1--dashboard--pusat-kendali)
    - **1.1 Ringkasan KPI & Grafik Tren 6 Bulan:** Pantau total KK aktif, warga aktif, saldo kas approved, piutang iuran, dan grafik batang pemasukan 6 bulan (Desktop Navigation Rail & Mobile).
@@ -70,7 +77,7 @@
    - **6.2 Laporan Keuangan 1 Bulan (Multi-PNG & PDF) & Rekap Kas Tahunan:** Rincian saldo, daftar lengkap KK belum lunas, dan *highlight* Bulan Aktif di rekap 12 bulan.
    - **6.3 Import & Export Excel Database Warga + Riwayat Aktivitas:** Template Excel terformat, Export Global, Import massal anti-duplikat, dan log audit berpaginasi.
    - **6.4 Tema Dinamis Material You (4 Palet & Mode Terang/Gelap/Otomatis) + Bahasa:** Pratinjau langsung *Samudra WargaKITA, Zamrud Asri, Violet Senja, Koral Hangat* dan bahasa `ID / EN / JV`.
-   - **6.5 Info Aplikasi & Pengunduh APK Dalam Aplikasi (`v2.0.0`):** Unduhan APK native dengan *progress bar* langsung di aplikasi, deteksi pembaruan pada versi yang sama, dan pemicu pemasang Android.
+   - **6.5 Info Aplikasi & Pengunduh APK Dalam Aplikasi (`v2.0.1`):** Unduhan APK native dengan *progress bar* langsung di aplikasi, deteksi pembaruan pada versi yang sama, dan pemicu pemasang Android.
 7. [**Panel Khusus Developer & 14 Hak Akses Granular**](#7-panel-khusus-developer--14-hak-akses-granular)
    - **7.1 Kelola User Login & 14 Centang Izin Granular (`custom_permissions`):** Manajemen akun penuh yang tersinkron langsung ke PostgreSQL RLS.
    - **7.2 Ubah Password User & Reset Data Periode Berjalan:** Pemulihan akses akun pengurus dan utilitas pembersihan periode pengujian.
@@ -303,7 +310,7 @@ Khusus akun dengan peran **Developer Admin (`SUPERUSER`)**, tersedia **Panel Khu
 2. **Backend Express & WebSocket (`server.ts` + Supabase Realtime):** Kanal WebSocket `/ws` dan endpoint `/api/notifications/*` + saluran `wk_realtime_dashboard_<tenantId>_v1` untuk siaran info lingkungan serta sinyal pembaruan APK ke perangkat aktif.
 3. **WebView Origin Bridge & Updater APK Native (`MainActivity.kt` & `UpdateCheckReceiver.kt`):** Penyajian aset terisolasi melalui `WebViewAssetLoader` (`https://appassets.androidplatform.net`) dengan jembatan pesan terketik `WKNative` (`WebMessageCompat`), pengunduhan APK `HttpURLConnection` + pelaporan progres *real-time* + instalasi via `FileProvider` & `REQUEST_INSTALL_PACKAGES`, serta bundel dependensi vendor lokal terverifikasi SHA-256.
 4. **Asisten AI Hibrida & Offline Assets:** Supabase Edge Function `nawak-ai` + *silent fallback* NLU 5 lapis lokal + OCR & pembaca dokumen lokal (`Tesseract.js`, `PDF.js`, `Mammoth.js`, `SheetJS`, `jsPDF`) + 7 audio ElevenLabs MP3 *offline*.
-5. **Build, Pengujian & Rilis APK Otomatis:** GitHub Actions (`.github/workflows/android-feature-validation.yml`, `android-webview-vendor.yml`, dan `build-apk.yml`) memvalidasi unit test, uji instrumentasi emulator Android, integritas aset vendor, serta membangun APK Android (`versionCode = 50`, `versionName = "2.0.0"`) untuk dipublikasikan ke **GitHub Releases**.
+5. **Build, Pengujian & Rilis APK Otomatis:** GitHub Actions (`.github/workflows/android-feature-validation.yml`, `android-webview-vendor.yml`, dan `build-apk.yml`) memvalidasi unit test, uji instrumentasi emulator Android, integritas aset vendor, serta membangun APK Android (`versionCode = 51`, `versionName = "2.0.1"`) untuk dipublikasikan ke **GitHub Releases**.
 
 ---
 
