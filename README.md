@@ -317,6 +317,8 @@ Khusus akun dengan peran **Developer Admin (`SUPERUSER`)**, tersedia **Panel Khu
 ## Riwayat Perubahan
 Lihat rincian lengkap pembaruan fitur, antarmuka, skema SQL, dan perbaikan bug pada [CHANGELOG.md](CHANGELOG.md).
 
+Standar penomoran versi dan aturan rilis: [VERSIONING.md](VERSIONING.md).
+
 
 ---
 
