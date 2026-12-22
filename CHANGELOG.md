@@ -1,3 +1,12 @@
+## [2.0.3] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 53`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.3` (`versionCode = 53`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+
+### Bottom Navbar Monokrom Elegan & Exact 5 SVG Icon Pairs (`versionCode = 53`)
+- **Monokrom Elegan Flat (`#040404` / `#1e1e20`):** Memperbarui **bottom navbar** (`.wk-bottom-nav`) menjadi kapsul hitam flat (`background: #040404; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 9999px; height: 62px; padding: 6px 10px; box-shadow: none;`) tanpa bayangan 3D/bevel/emboss.
+- **Matikan Dynamic Color Khusus Bottom Navbar:** Menghapus override `--wk-nav-*` dari `applyMaterialPaletteCSS()` serta mengunci fallback `reduced-glass` dan `prefers-reduced-transparency` agar bottom navbar selalu konsisten hitam-putih elegan di semua tema (**Dinamis**, **Samudra**, **Zamrud**, **Violet**, **Koral**) pada mode **Terang** maupun **Gelap**.
+- **State Aktif & Nonaktif Presisi:** Item tidak aktif tampil transparan tanpa label dengan ikon *outline* (`rgba(255, 255, 255, 0.88)`, `stroke-width: 1.8`), sedangkan item aktif tampil dalam kapsul `#1e1e20` (`height: 46px; padding: 0 16px 0 13px; border-radius: 9999px; gap: 8px;`) berisi ikon *filled* putih solid + label satu baris dengan transisi halus `cubic-bezier(.22,.8,.28,1)`.
+- **5 Pasangan Ikon SVG Exact (`24×24`, Outline ↔ Filled):** Memasang ikon *Rounded Home* (**Beranda**), *Rounded Profile* (**Warga**), *Rounded Bag* (**Iuran**), *Stacked Double Bookmark* (**Catat Kas**), dan *2×2 Rounded Category Grid* (**Lainnya**).
+
 ## [2.0.2] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 52`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 - **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.2` (`versionCode = 52`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 
