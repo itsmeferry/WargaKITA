@@ -1,3 +1,20 @@
+## [2.1.1] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 62`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.1.1` (`versionCode = 62`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+
+### Perbaikan Permanen CSS Murni NawakAI & Port 6 Skill Konteks/Dokumen NawakAi (`versionCode = 62`)
+- **Anti-Beda Preview vs APK (CSS Murni):** Menghapus ketergantungan pada class Tailwind arbitrer di modal NawakAI dan memindahkan seluruh aturan ukuran, padding, posisi, serta visibility ke CSS murni di blok `<style>` `index.html`.
+- **Tombol Scroll Down (`↓`) Anti-Bocor:** Menambahkan `.nawak-scroll-bottom-btn.is-hidden, .nawak-scroll-bottom-btn.hidden { display: none !important; }` agar tombol `↓` 100% tersembunyi di Home NawakAI dan hanya muncul di On-Chat saat jarak scroll `> 80px` dengan animasi tekan `scale(0.9)` + `scrollTo({ behavior: "smooth" })`.
+- **Menu Lampiran (`+`) & Rotasi Ikon:** Menetapkan posisi CSS murni `#nawakAttachPopover` (`position: absolute; left: 12px; bottom: 70px; z-index: 50; width: 210px; border-radius: 22px; padding: 8px; transform-origin: bottom left;`) lengkap dengan rotasi `45°` halus pada ikon `+` (`.is-open`).
+- **Pill Preview Lampiran di Dalam Kapsul Input:** Mengubah `.nawak-composer-capsule` menjadi layout kolom fleksibel (`min-height: 46px; border-radius: 26px; padding: 6px 5px 6px 12px; gap: 5px;`) dan merender preview Foto/PDF/Dokumen sebagai pill ringkas (`.nawak-att-pill`: thumbnail/badge `24×24px`, nama terpotong `max-width: 155px`, tombol hapus `×` `18×18px`) tepat di dalam kapsul input di atas baris ketik.
+- **Port 6 Skill Konteks, Riwayat & Dokumen dari `itsmeferry/NawakAi` (`8edcb9d`):**
+  1. `sanitizeConversationHistory()` & `buildContextualStudioSteps()` — sanitasi riwayat percakapan (sensor NIK/KK 12–16 digit & nomor HP, mempertahankan pesan terakhir asisten lebih panjang) serta langkah proses kontekstual.
+  2. `normalizeRegionalAndTypoPrompt()`, `REGIONAL_AND_WALIKAN_LEXICON`, & `isReformatOrCopyRequest()` (+ `VERBATIM_REFORMAT_SYSTEM_RULE`) — normalisasi typo/bahasa daerah/walikan serta deteksi permintaan format ulang/salin markdown verbatim.
+  3. `heuristicPlan()` & `planUserRequest()` — memisahkan permintaan pembuatan PDF/Excel/Word dari data sebelumnya ke generator dokumen (tidak pernah salah diarahkan ke panduan impor `scan kk`).
+  4. `generateDocumentArtifact()` (+ kartu download `.nawak-doc-card` di chat) — ekspor langsung PDF/Excel/Word `.docx` dari balasan asisten sebelumnya dengan simpan/bagikan native via `WKNative.saveAndShareBase64` di APK atau unduhan Blob di browser.
+  5. `retrieveOptInMemories()` (opt-in lokal ringan dengan cosine similarity, blokir penuh NIK/KK/HP sensitif).
+  6. `getSuggestionsBySurface()` & `enrichSystemInstructionWithSuggestion()` — pill saran dinamis kontekstual di Beranda NawakAI.
+- **Kompatibilitas & Versi UI Bersih:** Mempertahankan `WKNative` (`speakText`/`stop_speak`/`saveAndShareBase64`), `NAWAK_AUDIO`, aset WebP/mata putih NawakAi (`27 + 8`), `wk_last_tenant_meta`, dan vendor offline Android; UI hanya menampilkan `v2.1.1` tanpa `VC 62`.
+
 ## [2.1.0] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 61`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 - **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.1.0` (`versionCode = 61`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 

@@ -3,7 +3,7 @@
 > **Status Rilis Aktif:**
 > - Repository: `https://github.com/itsmeferry/WargaKITA` (`main`)
 > - Application ID: `com.wargakita.fsw`
-> - Versi Aktif: **`v2.1.0`** (`versionCode = 61`, *VC disembunyikan dari UI aplikasi*)
+> - Versi Aktif: **`v2.1.1`** (`versionCode = 62`, *VC disembunyikan dari UI aplikasi*)
 
 ---
 

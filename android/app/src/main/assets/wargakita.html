@@ -1780,6 +1780,8 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
     }
     .nawak-scroll-bottom-btn:active { transform: translateX(-50%) scale(0.9) !important; }
+    .nawak-scroll-bottom-btn.is-hidden,
+    .nawak-scroll-bottom-btn.hidden { display: none !important; }
     @keyframes nawakSpinSlow { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.1); } 100% { transform: rotate(360deg) scale(1); } }
     .nawak-think-spin { animation: nawakSpinSlow 2.2s linear infinite; transform-origin: center; }
     .nawak-process-box { background: transparent !important; border: none !important; padding: 2px 0 !important; }
@@ -2139,12 +2141,13 @@
       pointer-events: auto;
       flex: 1;
       min-width: 0;
-      min-height: 50px;
-      border-radius: 28px;
-      padding: 5px 6px 5px 14px;
+      min-height: 46px;
+      border-radius: 26px;
+      padding: 6px 5px 6px 12px;
       display: flex;
-      align-items: center;
-      gap: 4px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
       background: var(--ng-ctrl-bg, #ffffff);
       border: 1px solid var(--ng-ctrl-border, rgba(15, 23, 42, 0.12));
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
@@ -2157,6 +2160,149 @@
     }
     .nawak-composer-capsule.is-listening {
       border-color: #3b82f6 !important;
+    }
+    .nawak-composer-input-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .nawak-att-pill-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 1px 2px 0;
+      pointer-events: auto;
+    }
+    .nawak-att-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      border-radius: 999px;
+      padding: 4px 6px 4px 5px;
+      background: var(--ng-user-bubble, #f0f4f9);
+      border: 1px solid var(--ng-border, #e0e2e5);
+      flex-shrink: 0;
+    }
+    html.wk-dark .nawak-att-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .nawak-att-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: block;
+    }
+    .nawak-att-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--md-primary-container, #dbeafe);
+      color: var(--md-on-primary-container, #1e3a8a);
+    }
+    .nawak-att-name {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+      max-width: 155px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--ng-text);
+    }
+    .nawak-att-remove {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      line-height: 1;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.16);
+      color: var(--ng-text);
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+    html.wk-dark .nawak-att-remove {
+      background: rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+    }
+    .nawak-plus-detached svg {
+      transition: transform 160ms ease;
+    }
+    .nawak-plus-detached svg.is-open {
+      transform: rotate(45deg) !important;
+    }
+    .nawak-doc-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      border: 1px solid var(--ng-border);
+      background: var(--ng-user-bubble);
+    }
+    .nawak-doc-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: var(--md-primary-container, #dbeafe);
+      color: var(--md-on-primary-container, #1e3a8a);
+    }
+    .nawak-doc-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .nawak-doc-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ng-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nawak-doc-sub {
+      font-size: 10.5px;
+      color: var(--ng-done-step);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nawak-doc-dl-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: var(--color-accent, #1d4ed8);
+      color: #ffffff;
+    }
+    .nawak-doc-dl-btn:active {
+      transform: scale(0.94);
     }
     .nawak-attach-preview-row { pointer-events: auto; }
     .nawak-carousel-wrap {
@@ -2257,12 +2403,33 @@
     }
     #nawakChatScroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
     .nawak-attach-popover {
-      z-index: 60 !important;
-      animation: nawakMenuPop 170ms var(--motion-spring) forwards;
+      position: absolute;
+      left: 12px;
+      bottom: 70px;
+      z-index: 50;
+      width: 210px;
+      border-radius: 22px;
+      padding: 8px;
       transform-origin: bottom left;
+      border: 1px solid var(--ng-border);
+      background: var(--ng-ctrl-bg, #ffffff);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      animation: nawakMenuPop 170ms var(--motion-spring) forwards;
       will-change: transform, opacity;
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
+    }
+    html.wk-dark .nawak-attach-popover {
+      background: #16223a;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+    }
+    .nawak-attach-popover.is-hidden,
+    .nawak-attach-popover.hidden {
+      display: none !important;
     }
     .nawak-pop-out {
       animation: nawakAndroidClose 180ms ease-in forwards;
@@ -3664,13 +3831,12 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.1.0";
-const APP_VERSION_CODE = 61;
+const APP_VERSION = "v2.1.1";
+const APP_VERSION_CODE = 62;
 const APP_RELEASE_NOTES = [
-  "Audio/TTS native Indonesia di APK Android melalui bridge WKNative (speak_text & stop_speak) dengan fallback otomatis browser web.",
-  "Global toast kini tampil sebagai compact pill dinamis mengikuti warna tema aplikasi dengan posisi aman dekat footer/composer.",
-  "Timeline berpikir NawakAI event-driven ala Gemini (0 step instan untuk sapaan ringan, update realtime per event SSE, auto-collapse saat selesai) plus auto-hide panah carousel ‹ › dan tombol scroll ↓ cerdas.",
-  "Penyesuaian urutan kartu Informasi Aplikasi (Lingkungan Aktif → Application ID → Versi Aplikasi → Pemilik) serta aturan rollover versi 0–10 di VERSIONING.md."
+  "Perbaikan CSS murni APK offline: tombol scroll ↓ terkunci tersembunyi di Beranda (.is-hidden), popover lampiran + menempel rapi di atas tombol (left: 12px; bottom: 70px; width: 210px), dan ikon + berputar 45° saat terbuka.",
+  "Preview lampiran Foto/PDF/dokumen kini tampil sebagai pill ringkas (thumbnail/badge 24px, nama max 155px, tombol × 18px) di dalam kapsul chatbox tepat di atas baris input.",
+  "Porting 6 skill konteks & riwayat dari NawakAi: sanitasi riwayat percakapan, kamus Jawa/Walikan Malang & aturan salin verbatim, planner dokumen vs impor KK, generator PDF/Excel/Word dari jawaban sebelumnya, memori opt-in aman, dan suggestion pill kontekstual."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";
@@ -10277,6 +10443,387 @@ function matchNawakRtTemplate(query) {
   return null;
 }
 
+// ============================================================================
+// Ported Context & History Skills (from itsmeferry/NawakAi @ 8edcb9d)
+// 1. orchestrator.ts: sanitizeConversationHistory, buildContextualStudioSteps
+// 2. reasoningEngine.ts: REGIONAL_AND_WALIKAN_LEXICON, normalizeRegionalAndTypoPrompt,
+//    isReformatOrCopyRequest, VERBATIM_REFORMAT_SYSTEM_RULE, heuristicPlan, planUserRequest
+// 3. docGenerator.ts: generateDocumentArtifact (PDF / Excel / Word offline + APK share)
+// 4. memoryStore.ts: retrieveOptInMemories (lightweight opt-in, zero NIK/sensitive data)
+// 5. promptEngine.ts: getSuggestionsBySurface, enrichSystemInstructionWithSuggestion
+// ============================================================================
+const NAWAK_MAX_HISTORY_TURNS = 10;
+const NAWAK_MAX_TURN_CHARS = 900;
+const NAWAK_MAX_LAST_ASSISTANT_CHARS = 4000;
+const NAWAK_SENSITIVE_NUM_RE = /\b\d{12,16}\b/g;
+const NAWAK_SENSITIVE_PHONE_RE = /(?:\+62|08)\d{7,13}/g;
+
+function sanitizeConversationHistory(raw, maxTurns = NAWAK_MAX_HISTORY_TURNS) {
+  if (!Array.isArray(raw)) return [];
+  const cap = Math.max(1, Math.min(20, maxTurns));
+  const valid = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object" || item.isLoading) continue;
+    const role = item.role;
+    const rawContent = typeof item.content === "string" ? item.content : (typeof item.text === "string" ? item.text : "");
+    if ((role !== "user" && role !== "assistant") || !rawContent.trim()) continue;
+    const masked = rawContent.trim()
+      .replace(NAWAK_SENSITIVE_NUM_RE, "[REDACTED]")
+      .replace(NAWAK_SENSITIVE_PHONE_RE, "[REDACTED]");
+    valid.push({ role, content: masked });
+  }
+  const sliced = valid.slice(-cap);
+  let lastAssistantIdx = -1;
+  for (let i = sliced.length - 1; i >= 0; i -= 1) {
+    if (sliced[i].role === "assistant") { lastAssistantIdx = i; break; }
+  }
+  return sliced.map((turn, idx) => {
+    const limit = idx === lastAssistantIdx ? NAWAK_MAX_LAST_ASSISTANT_CHARS : NAWAK_MAX_TURN_CHARS;
+    return {
+      role: turn.role,
+      text: turn.content.length > limit ? `${turn.content.slice(0, limit)}\n…[diringkas aman]` : turn.content,
+      content: turn.content.length > limit ? `${turn.content.slice(0, limit)}\n…[diringkas aman]` : turn.content
+    };
+  });
+}
+
+function buildContextualStudioSteps(intent, hasHistory = false) {
+  if (intent === "smart_pdf" || intent === "smart_excel" || intent === "smart_word") {
+    const fmtLabel = intent === "smart_pdf" ? "PDF" : (intent === "smart_excel" ? "Excel (.xlsx)" : "Word (.docx)");
+    return [
+      { label: hasHistory ? "Membaca data dari jawaban sebelumnya" : "Membaca data konteks RT", kind: "data" },
+      { label: `Menyusun struktur & file ${fmtLabel}`, kind: "format" }
+    ];
+  }
+  if (intent === "reformat") {
+    return [
+      { label: "Mengambil teks asli jawaban terakhir", kind: "data" },
+      { label: "Memformat ulang secara verbatim", kind: "format" }
+    ];
+  }
+  if (intent === "smart_draft") {
+    return [
+      { label: "Memahami konteks & riwayat obrolan", kind: "data" },
+      { label: "Menyusun draf siap kirim", kind: "format" }
+    ];
+  }
+  return [
+    { label: hasHistory ? "Menghubungkan dengan riwayat percakapan" : "Memahami maksud pertanyaan", kind: "route" },
+    { label: "Merangkai jawaban", kind: "format" }
+  ];
+}
+
+const REGIONAL_AND_WALIKAN_LEXICON = [
+  [/\bkucinh\b/gi, "kucing"], [/\bsmut\b/gi, "semut"], [/\bgmbr\b/gi, "gambar"],
+  [/\bvidio\b/gi, "video"], [/\btlg\b/gi, "tolong"], [/\btulung\b/gi, "tolong"],
+  [/\bbuatin\b/gi, "buatkan"], [/\bbikinin\b/gi, "buatkan"], [/\bcariin\b/gi, "carikan"],
+  [/\brangkumin\b/gi, "rangkumkan"], [/\bringkesin\b/gi, "ringkaskan"], [/\bcopad\b/gi, "copas"],
+  [/\bgak\b/gi, "tidak"], [/\bgk\b/gi, "tidak"], [/\bnggak\b/gi, "tidak"],
+  // Walikan Malangan
+  [/\bsam\b/gi, "mas"], [/\bnawak\b/gi, "kawan"], [/\bkera\b/gi, "anak"],
+  [/\bngalam\b/gi, "malang"], [/\bayas\b/gi, "saya"], [/\bumak\b/gi, "kamu"],
+  [/\bkadit\b/gi, "tidak"], [/\butab\b/gi, "batu"], [/\bkane\b/gi, "enak"],
+  [/\bipok\b/gi, "kopi"], [/\bnakam\b/gi, "makan"], [/\bolib\b/gi, "beli"],
+  [/\bhalokes\b/gi, "sekolah"], [/\bhelom\b/gi, "pulang"], [/\butub\b/gi, "butuh"],
+  // Jawa sehari-hari
+  [/\bgawekno\b/gi, "buatkan"], [/\bgawekan\b/gi, "buatkan"], [/\bgolekno\b/gi, "carikan"],
+  [/\bringkesno\b/gi, "ringkaskan"], [/\brangkumno\b/gi, "rangkumkan"], [/\bpengen\b/gi, "ingin"],
+  [/\bpiye\b/gi, "bagaimana"], [/\biso\s+ora\b/gi, "bisa tidak"], [/\bsinau\b/gi, "belajar"],
+  [/\bdino\b/gi, "hari"], [/\bsampek\b/gi, "sampai"],
+  // Sunda sehari-hari
+  [/\bnyieunkeun\b/gi, "buatkan"], [/\bpangneangankeun\b/gi, "carikan"], [/\bringkeskeun\b/gi, "ringkaskan"],
+  [/\bhayang\b/gi, "ingin"], [/\bkumaha\b/gi, "bagaimana"]
+];
+
+const REFORMAT_OR_COPY_RE = /\b(copad|copas|copy[\s-]*paste|salin\s*(?:ulang|semua|lagi|teks)|format\s*(?:ulang|kan|in)?|rapikan\s*format|ubah\s*(?:ke|jadi|dalam)\s*(?:format\s*)?markdown|buat\s*(?:ke|jadi|dalam)\s*(?:format\s*)?markdown|versi\s*markdown|bungkus\s*(?:ke|dalam)\s*markdown|jadikan\s*markdown|markdown\s*(?:utuh|saja|dong|nya)|siap\s*(?:copad|copas|salin))\b/i;
+
+const VERBATIM_REFORMAT_SYSTEM_RULE = "[ATURAN WAJIB REFORMAT / SALIN ULANG VERBATIM] Pertahankan 100% isi, urutan, fakta, angka, caption, hashtag, dan label asli jawaban sebelumnya secara verbatim. Jika diminta markdown/siap copas, bungkus seluruh hasil ke dalam SATU blok kode markdown utuh.";
+
+function isReformatOrCopyRequest(text) {
+  return REFORMAT_OR_COPY_RE.test(String(text || "").trim());
+}
+
+function normalizeRegionalAndTypoPrompt(text) {
+  let out = String(text || "").replace(/\s+/g, " ").trim();
+  for (const [pattern, replacement] of REGIONAL_AND_WALIKAN_LEXICON) {
+    out = out.replace(pattern, replacement);
+  }
+  return out.replace(/\s+/g, " ").trim();
+}
+
+function heuristicPlan(input) {
+  const prompt = String((input && input.prompt) || "").trim();
+  const history = sanitizeConversationHistory(input && input.history);
+  const hasHistory = history.length > 0;
+  const lastAssistant = [...history].reverse().find(h => h.role === "assistant") || null;
+  const normalizedPrompt = normalizeRegionalAndTypoPrompt(prompt);
+  const lower = normalizedPrompt.toLowerCase();
+  const refsPriorTurn = /(data|hasil|tabel|jawaban|teks|daftar|rekap|poin)\s*(di\s*atas|tadi|sebelumnya)|yang\s*tadi|revisi\s*(?:nomor|no|poin|bagian)|ubah\s*(?:nomor|no|poin)/i.test(lower);
+  const isDocExportReq = !/(scan|impor|import|unggah|upload|baca|foto)\s*(kk|kartu\s*keluarga|file|dokumen)/i.test(lower);
+
+  let intent = "fast_local";
+  let docFormat = "";
+  if (isDocExportReq && /\b(pdf|ekspor\s+pdf|buatkan\s+pdf|jadikan\s+pdf|unduh\s+pdf|cetak\s+pdf)\b/i.test(lower)) {
+    intent = "smart_pdf"; docFormat = "pdf";
+  } else if (isDocExportReq && /\b(excel|xlsx|spreadsheet|ekspor\s+excel|buatkan\s+excel|jadikan\s+excel)\b/i.test(lower)) {
+    intent = "smart_excel"; docFormat = "xlsx";
+  } else if (isDocExportReq && /\b(word|docx|ekspor\s+word|buatkan\s+word|jadikan\s+word)\b/i.test(lower)) {
+    intent = "smart_word"; docFormat = "docx";
+  } else if (isReformatOrCopyRequest(prompt) && lastAssistant) {
+    intent = "reformat";
+  } else {
+    intent = classifyNawakRoute(normalizedPrompt);
+  }
+  return {
+    normalizedPrompt: normalizedPrompt || prompt,
+    intent,
+    docFormat,
+    usePriorTurn: !!(lastAssistant && (refsPriorTurn || !!docFormat || intent === "reformat")),
+    lastAssistantText: lastAssistant ? lastAssistant.content : "",
+    hasHistory,
+    steps: buildContextualStudioSteps(intent, hasHistory),
+    source: "heuristic"
+  };
+}
+
+function planUserRequest(input) {
+  return heuristicPlan(input || {});
+}
+
+// Doc artifact registry (in-memory for instant re-download inside chat)
+window.__wkNawakDocArtifacts = window.__wkNawakDocArtifacts || new Map();
+
+function formatDocArtifactSize(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function parseDocArtifactRows(content) {
+  const lines = String(content || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const pipeRows = lines
+    .filter(l => l.includes("|"))
+    .filter(l => !/^\|?[\s:-]+\|[\s|:-]+\|?$/.test(l))
+    .map(l => l.replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.replace(/\*\*/g, "").trim()));
+  if (pipeRows.length >= 2) return pipeRows;
+  const rows = [["No", "Bagian", "Isi"]];
+  lines.forEach((line, idx) => {
+    const clean = line.replace(/\*\*/g, "").replace(/^#+\s*/, "").replace(/^[-*•]\s*/, "").replace(/^\d+\.\s*/, "").trim();
+    if (!clean) return;
+    const colonIdx = clean.indexOf(":");
+    if (colonIdx > 0 && colonIdx < 42) rows.push([String(rows.length), clean.slice(0, colonIdx).trim(), clean.slice(colonIdx + 1).trim()]);
+    else rows.push([String(rows.length), "Catatan", clean]);
+  });
+  return rows;
+}
+
+function uint8ToBase64Safe(bytes) {
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+async function generateDocumentArtifact({ format = "pdf", title = "", content = "" }) {
+  const cleanFmt = (format === "excel" || format === "xlsx") ? "xlsx" : ((format === "word" || format === "docx") ? "docx" : "pdf");
+  const tenant = getActiveTenant();
+  const safeTitle = String(title || `Ringkasan_${tenant.shortName || "WargaKITA"}`).replace(/[^\p{L}\p{N}\s_-]/gu, "").trim().slice(0, 60) || "Dokumen_NawakAI";
+  const fileBase = safeTitle.replace(/\s+/g, "_");
+  const rawBody = String(content || "").trim();
+  if (!rawBody) throw new Error("Belum ada data atau jawaban sebelumnya untuk dijadikan dokumen.");
+  const rows = parseDocArtifactRows(rawBody);
+  const id = `wkdoc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+  let bytes = null;
+  let mimeType = "";
+  let fileName = "";
+
+  if (cleanFmt === "xlsx") {
+    if (!window.XLSX) {
+      await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js").catch(() => {});
+    }
+    if (!window.XLSX) throw new Error("Modul Excel belum tersedia saat offline.");
+    const ws = window.XLSX.utils.aoa_to_sheet(rows);
+    const wb = window.XLSX.utils.book_new();
+    window.XLSX.utils.book_append_sheet(wb, ws, "Ringkasan");
+    const ab = window.XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    bytes = new Uint8Array(ab);
+    mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    fileName = `${fileBase}.xlsx`;
+  } else if (cleanFmt === "docx") {
+    const header = rows[0] || ["No", "Bagian", "Isi"];
+    const metaRows = rows.slice(1);
+    const docxBytes = buildValidDocxBytes(
+      safeTitle,
+      `Dibuat oleh NawakAI • ${tenant.name || tenant.shortName}`,
+      header,
+      metaRows,
+      [`Total baris data: ${metaRows.length}`],
+      "Dokumen ini dibuat otomatis dari riwayat percakapan NawakAI."
+    );
+    bytes = docxBytes instanceof Uint8Array ? docxBytes : new Uint8Array(docxBytes);
+    mimeType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    fileName = `${fileBase}.docx`;
+  } else {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js").catch(() => {});
+    }
+    if (!window.jspdf || !window.jspdf.jsPDF) throw new Error("Modul PDF belum tersedia saat offline.");
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "pt", format: "a4" });
+    const margin = 44;
+    const maxW = 595 - margin * 2;
+    let y = 52;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.text(safeTitle, margin, y);
+    y += 16;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(100);
+    doc.text(`Dibuat oleh NawakAI • ${tenant.name || tenant.shortName} • ${new Date().toLocaleString("id-ID")}`, margin, y);
+    y += 22;
+    doc.setTextColor(20);
+    doc.setFontSize(10.5);
+    const plainLines = rawBody.replace(/\*\*/g, "").replace(/[^\x20-\x7E\n\u00A0-\u00FF]/g, " ").split(/\r?\n/);
+    for (const ln of plainLines) {
+      const wrapped = doc.splitTextToSize(ln.trim() || " ", maxW);
+      for (const wLine of wrapped) {
+        if (y > 790) { doc.addPage(); y = 48; }
+        doc.text(wLine, margin, y);
+        y += 15;
+      }
+    }
+    bytes = new Uint8Array(doc.output("arraybuffer"));
+    mimeType = "application/pdf";
+    fileName = `${fileBase}.pdf`;
+  }
+
+  const base64 = uint8ToBase64Safe(bytes);
+  const artifact = {
+    id,
+    title: safeTitle,
+    fileName,
+    format: cleanFmt,
+    mimeType,
+    sizeBytes: bytes.length,
+    sizeLabel: formatDocArtifactSize(bytes.length),
+    summary: `${cleanFmt.toUpperCase()} • ${formatDocArtifactSize(bytes.length)} • ${Math.max(1, rows.length - 1)} baris`,
+    base64
+  };
+  window.__wkNawakDocArtifacts.set(id, artifact);
+  return artifact;
+}
+
+function downloadNawakDocArtifact(id) {
+  const art = window.__wkNawakDocArtifacts && window.__wkNawakDocArtifacts.get(id);
+  if (!art) { showToast("File sudah kedaluwarsa, silakan buat ulang."); return; }
+  if (window.WKNative && window.WKNative.available && typeof window.WKNative.saveAndShareBase64 === "function") {
+    window.WKNative.saveAndShareBase64(art.base64, art.fileName, art.mimeType);
+    showToast(`Membagikan ${art.fileName}`);
+    return;
+  }
+  try {
+    const bin = atob(art.base64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    const blob = new Blob([arr], { type: art.mimeType });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = art.fileName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    showToast(`Mengunduh ${art.fileName}`);
+  } catch (_) {
+    showToast("Gagal mengunduh dokumen.");
+  }
+}
+
+// Lightweight Opt-In Memory Store (greeting style & favorite report format; ZERO NIK/KK/phone)
+function getNawakOptInKey(uid) {
+  return tKey(`nawak_optin_mem_${uid || "anon"}`);
+}
+function isNawakMemoryEnabled(uid) {
+  try { return localStorage.getItem(tKey(`nawak_optin_consent_${uid || "anon"}`)) !== "0"; } catch (_) { return true; }
+}
+function setNawakMemoryConsent(uid, enabled) {
+  try { localStorage.setItem(tKey(`nawak_optin_consent_${uid || "anon"}`), enabled ? "1" : "0"); } catch (_) {}
+  return { enabled: !!enabled };
+}
+function tokenizeNawakMem(text) {
+  const m = new Map();
+  const words = String(text || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(w => w.length >= 2);
+  for (const w of words) m.set(w, (m.get(w) || 0) + 1);
+  return m;
+}
+function addNawakOptInMemory(uid, content, category = "preference") {
+  if (!isNawakMemoryEnabled(uid)) return { ok: false };
+  const clean = String(content || "").trim().slice(0, 240);
+  if (!clean || /\b\d{12,16}\b/.test(clean) || /(?:\+62|08)\d{7,13}/.test(clean)) return { ok: false };
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(getNawakOptInKey(uid)) || "[]"); } catch (_) { list = []; }
+  if (!Array.isArray(list)) list = [];
+  list = [{ id: `mem_${Date.now()}`, content: clean, category, updatedAt: new Date().toISOString() }, ...list.filter(x => x && x.content !== clean)].slice(0, 30);
+  try { localStorage.setItem(getNawakOptInKey(uid), JSON.stringify(list)); } catch (_) {}
+  return { ok: true };
+}
+function retrieveOptInMemories(uid, query, topK = 4) {
+  if (!isNawakMemoryEnabled(uid)) return [];
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(getNawakOptInKey(uid)) || "[]"); } catch (_) { list = []; }
+  if (!Array.isArray(list) || !list.length) return [];
+  const qTok = tokenizeNawakMem(query);
+  const scored = list.map(r => {
+    const rTok = tokenizeNawakMem(r.content);
+    let dot = 0, mA = 0, mB = 0;
+    for (const [k, v] of qTok.entries()) { mA += v * v; if (rTok.has(k)) dot += v * rTok.get(k); }
+    for (const v of rTok.values()) mB += v * v;
+    const score = (mA === 0 || mB === 0) ? 0 : dot / (Math.sqrt(mA) * Math.sqrt(mB));
+    return { ...r, score: Number(score.toFixed(4)) };
+  });
+  const matched = scored.filter(r => r.score > 0).sort((a, b) => b.score - a.score);
+  return (matched.length ? matched : list.slice(0, topK)).slice(0, topK);
+}
+
+// Dynamic Contextual Suggestion Pills (promptEngine.ts port)
+const NAWAK_HOME_SUGGESTION_SEEDS = [
+  { id: "seed-briefing", label: "Briefing Hari Ini", category: "ops", promptBody: "Rangkum kondisi RT secara singkat dan mudah dipindai: saldo kas, tunggakan, dan agenda terdekat.", getQuery: (t) => `Briefing kondisi ${t.shortName} hari ini` },
+  { id: "seed-bday", label: "Kartu Ultah", category: "media", promptBody: "Buka pembuat kartu ucapan ulang tahun warga.", getQuery: () => "__OPEN_BDAY_CARD__" },
+  { id: "seed-wa", label: "Pengumuman WA", category: "draft", promptBody: "Susun pengumuman WhatsApp sopan dan ringkas untuk warga RT.", getQuery: () => "Buatkan draf pengumuman iuran & rapat untuk grup WA" },
+  { id: "seed-growth", label: "Pertumbuhan Kas", category: "finance", promptBody: "Bandingkan arus kas masuk/keluar bulan ini terhadap bulan sebelumnya.", getQuery: () => "Rekap pertumbuhan kas bulan ini dibanding bulan lalu" },
+  { id: "seed-ronda", label: "Jadwal Ronda", category: "ops", promptBody: "Tampilkan jadwal petugas ronda terdekat.", getQuery: () => "Siapa jadwal ronda malam ini?" },
+  { id: "seed-tunggakan", label: "Cek Tunggakan", category: "finance", promptBody: "Daftar KK yang belum lunas pada periode aktif.", getQuery: () => "Siapa saja KK yang belum lunas bulan ini?" }
+];
+
+function getSuggestionsBySurface(surface = "NGOBROL", limit = 5) {
+  const t = getActiveTenant();
+  const safeLimit = Math.max(1, Math.min(8, Number(limit) || 5));
+  const pool = [...NAWAK_HOME_SUGGESTION_SEEDS];
+  try {
+    const sum = typeof getGlobalSummary === "function" ? getGlobalSummary() : null;
+    if (sum && Number(sum.totalTunggakan || 0) > 0) {
+      const idx = pool.findIndex(p => p.id === "seed-tunggakan");
+      if (idx > 0) { const [item] = pool.splice(idx, 1); pool.unshift(item); }
+    }
+  } catch (_) {}
+  if (surface === "ON_CHAT" && nawakAgentCtx && nawakAgentCtx.lastDraft) {
+    pool.unshift({ id: "seed-to-pdf", label: "Jadikan PDF", category: "doc", promptBody: "Konversi draf terakhir menjadi PDF siap unduh.", getQuery: () => "Buatin PDF dari data di atas" });
+  }
+  return pool.slice(0, safeLimit).map(s => ({ id: s.id, label: s.label, q: s.getQuery(t), promptBody: s.promptBody, surface }));
+}
+
+function enrichSystemInstructionWithSuggestion(baseInstruction, suggestionId) {
+  const base = String(baseInstruction || "").trim();
+  const hit = NAWAK_HOME_SUGGESTION_SEEDS.find(s => s.id === suggestionId);
+  if (!hit) return { systemInstruction: base, appliedTemplateSlug: null };
+  return {
+    systemInstruction: base ? `${base}\n\n[Panduan kualitas tugas]: ${hit.promptBody}` : hit.promptBody,
+    appliedTemplateSlug: hit.id
+  };
+}
+
 function isNawakLightGreeting(query) {
   const q = String(query || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
   if (!q) return false;
@@ -10285,17 +10832,17 @@ function isNawakLightGreeting(query) {
 }
 
 function classifyNawakRoute(query) {
-  const q = String(query || "").toLowerCase().trim();
+  const q = normalizeRegionalAndTypoPrompt(query).toLowerCase().trim();
   if (!q) return "fast_local";
   // Office document skills
-  if (/(buat|bikin|export|cetak|dokumen|laporan|unduh)\s+pdf\b|\bpdf\b.*(buat|bikin|laporan|dokumen)/i.test(q)) return "smart_pdf";
-  if (/(buat|bikin|export|rekap|spreadsheet)\s+(excel|xlsx)\b|\b(excel|xlsx|spreadsheet)\b/i.test(q) && !/import|unggah|baca/i.test(q)) return "smart_excel";
-  if (/(buat|bikin|export|surat|dokumen)\s+(word|docx)\b|\b(word|docx)\b/i.test(q) && !/import|unggah|baca/i.test(q)) return "smart_word";
+  if (/(buat|buatkan|bikin|export|ekspor|cetak|dokumen|laporan|unduh|jadikan)\s+pdf\b|\bpdf\b.*(buat|buatkan|bikin|laporan|dokumen|data\s+di\s+atas)/i.test(q)) return "smart_pdf";
+  if (/(buat|buatkan|bikin|export|ekspor|rekap|spreadsheet|jadikan)\s+(excel|xlsx)\b|\b(excel|xlsx|spreadsheet)\b/i.test(q) && !/import|unggah|baca/i.test(q)) return "smart_excel";
+  if (/(buat|buatkan|bikin|export|ekspor|surat|dokumen|jadikan)\s+(word|docx)\b|\b(word|docx)\b/i.test(q) && !/import|unggah|baca/i.test(q)) return "smart_word";
   // Image skill (excluding standard local birthday card)
   const isLocalBdayCard = /(kartu|gambar).*(ultah|ulang\s*tahun)/i.test(q);
-  if (!isLocalBdayCard && /(buat\s+gambar|buatin\s+gambar|bikinin\s+gambar|bikin\s+gambar|buatin\s+poster|bikinin\s+poster|bikin\s+poster|buat\s+poster|bikin\s+banner|buat\s+banner|spanduk|ilustrasi|generate\s+image)/i.test(q)) return "smart_image";
+  if (!isLocalBdayCard && /(buat\s+gambar|buatkan\s+gambar|buatin\s+gambar|bikinin\s+gambar|bikin\s+gambar|buatkan\s+poster|buatin\s+poster|bikinin\s+poster|bikin\s+poster|buat\s+poster|bikin\s+banner|buat\s+banner|spanduk|ilustrasi|generate\s+image)/i.test(q)) return "smart_image";
   // Web search skill
-  if (/(cari\s+info|search\b|cek\s+berita|kapan\s+libur|berita\s+terbaru|panduan\s+resmi|info\s+terbaru)/i.test(q)) return "smart_search";
+  if (/(cari\s+info|carikan\s+info|search\b|cek\s+berita|kapan\s+libur|berita\s+terbaru|panduan\s+resmi|info\s+terbaru)/i.test(q)) return "smart_search";
   // Fast local operational RT intents
   if (/\b(cek|berapa|saldo|tunggakan|siapa\s+ultah|status|catat|cari\s+kk|data\s+janda|export\s+warga|lunas|approve|acc)\b/i.test(q) &&
       !/\b(buatkan\s+surat|pengumuman|undangan|imbauan|berita\s+duka|notulen|rekap\s+wa|sambutan|analisis|bandingkan|jelaskan|strategi)\b/i.test(q)) {
@@ -10463,11 +11010,17 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
     return { ...(await generateNawakAIReply(query)), isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
   }
 
-  // Jalur Pintar: match template + sanitize for external BFF
+  // Jalur Pintar: match template + sanitize history + verbatim rule + opt-in memory
   const matchedTpl = route === "smart_draft" ? matchNawakRtTemplate(query) : null;
-  const enrichedQuery = matchedTpl
-    ? `${query}\n\n[Panduan Template RT — ${matchedTpl.id}]: ${matchedTpl.prompt}`
-    : query;
+  const planMeta = planUserRequest({ prompt: query, history: state.nawakMessages });
+  const optInMems = retrieveOptInMemories(state.profile?.id, query, 4);
+  const memBlock = optInMems.length ? `\n\n[Preferensi Pengguna Opt-In]: ${optInMems.map(x => x.content).join(" | ")}` : "";
+  const verbatimBlock = planMeta.intent === "reformat" ? `\n\n${VERBATIM_REFORMAT_SYSTEM_RULE}` : "";
+  const enrichedObj = matchedTpl
+    ? { systemInstruction: `${query}\n\n[Panduan Template RT — ${matchedTpl.id}]: ${matchedTpl.prompt}${memBlock}${verbatimBlock}` }
+    : enrichSystemInstructionWithSuggestion(`${query}${memBlock}${verbatimBlock}`, "");
+  const enrichedQuery = enrichedObj.systemInstruction;
+  const safeHistory = sanitizeConversationHistory(state.nawakMessages, 10);
   if (onStep) onStep("Sanitasi privasi NIK/KK/HP...", true, "shield");
   if (onStep) onStep("Mengirim ke Jalur Pintar (stream)...", false, "route");
 
@@ -10495,7 +11048,7 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
           userName: state.profile?.display_name || "Pengurus",
           userRole: state.profile?.role || "pengurus",
           context: sanitizeContextForExternalBff(),
-          history: (state.nawakMessages || []).filter(m => !m.isLoading).slice(-8).map(m => ({ role: m.role, text: String(m.text || "").replace(/\b\d{12,16}\b/g, "[REDACTED]") }))
+          history: safeHistory
         })
       });
       clearTimeout(bffTimer);
@@ -10605,7 +11158,7 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
             lastHeadName: nawakAgentCtx.lastHouseholdId ? getHeadNameForHousehold(nawakAgentCtx.lastHouseholdId) : "",
             hasLastDraft: !!nawakAgentCtx.lastDraft
           },
-          history: (state.nawakMessages || []).filter(m => !m.isLoading).slice(-12).map(m => ({ role: m.role, text: m.text }))
+          history: safeHistory
         })
       });
       clearTimeout(timer);
@@ -12941,13 +13494,7 @@ function showNawakAIModal(originX = 0, originY = 120) {
     { label: "Data Janda", sub: "Rekap & jumlah warga", q: `Ada berapa janda di ${getActiveTenant().shortName}?`, icon: IC.users("w-4 h-4 text-indigo-500"), bg: "rgba(99,102,241,0.14)" },
     { label: "Office & Export", sub: "Excel, Word, PDF & PNG", q: "__OPEN_EXPORT__", icon: IC.download("w-4 h-4 text-emerald-500"), bg: "rgba(16,185,129,0.14)" }
   ];
-  const homeExtraPills = [
-    { label: "Briefing Hari Ini", q: `Briefing kondisi ${getActiveTenant().shortName} hari ini` },
-    { label: "Kartu Ultah", q: "__OPEN_BDAY_CARD__" },
-    { label: "Pengumuman WA", q: "Buatkan draf pengumuman iuran & rapat untuk grup WA" },
-    { label: "Pertumbuhan Kas", q: "Rekap pertumbuhan kas bulan ini dibanding bulan lalu" },
-    { label: "Jadwal Ronda", q: "Siapa jadwal ronda malam ini?" }
-  ];
+  const homeExtraPills = getSuggestionsBySurface("NGOBROL", 5);
   const chips = [
     { label: "Data Janda", q: `Ada berapa janda di ${getActiveTenant().shortName}?` },
     { label: "Export Warga", q: "__OPEN_EXPORT__" },
@@ -13069,8 +13616,18 @@ function showNawakAIModal(originX = 0, originY = 120) {
             ${(!m.isLoading || (m.text && m.text.trim())) ? `
               <div class="nawak-step-enter nawak-bot-unboxed w-full text-[13.5px] leading-relaxed space-y-2.5">
                 <div class="whitespace-pre-line m-0">${formatNawakMarkdown(m.text)}</div>
-                ${(m.copyText || m.openBdayCard || m.openExport || m.confirmImport || m.confirmAction || (m.quickNav && m.quickNav.length) || (m.followUps && m.followUps.length)) ? `
+                ${(m.docArtifact || m.copyText || m.openBdayCard || m.openExport || m.confirmImport || m.confirmAction || (m.quickNav && m.quickNav.length) || (m.followUps && m.followUps.length)) ? `
                   <div class="flex flex-wrap gap-1.5 pt-1">
+                    ${m.docArtifact ? `
+                      <div class="nawak-doc-card">
+                        <span class="nawak-doc-badge">${escHtml(m.docArtifact.format || "PDF")}</span>
+                        <div class="nawak-doc-meta">
+                          <div class="nawak-doc-title">${escHtml(m.docArtifact.fileName || m.docArtifact.title || "Dokumen")}</div>
+                          <div class="nawak-doc-sub">${escHtml(m.docArtifact.summary || "Siap diunduh")}</div>
+                        </div>
+                        <button type="button" data-nawak-doc-dl="${escHtml(m.docArtifact.id)}" class="nawak-doc-dl-btn">Unduh</button>
+                      </div>
+                    ` : ''}
                     ${m.confirmImport ? `<button type="button" data-nawak-do-import="1" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1">${IC.check("w-3 h-3")} Jalankan Impor Sekarang</button>` : ''}
                     ${m.confirmAction ? `<button type="button" data-nawak-exec="${idx}" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1">${IC.check("w-3 h-3")} ${escHtml(m.confirmAction.label)}</button>` : ''}
                     ${m.openExport ? `
@@ -13166,66 +13723,63 @@ function showNawakAIModal(originX = 0, originY = 120) {
     `; }).join("");
 
     const composerHtml = `
-      ${pendingAttachment ? `
-        <div class="nawak-attach-preview-row flex items-center gap-2 overflow-x-auto px-1">
-          ${(pendingAttachment.previewUrl && isSafeMediaUrl(pendingAttachment.previewUrl)) ? `
-            <div class="relative inline-block rounded-2xl overflow-hidden shrink-0 border" style="border-color: var(--ng-border);">
-              <img src="${escHtml(isSafeMediaUrl(pendingAttachment.previewUrl))}" alt="${escHtml(pendingAttachment.name)}" class="h-14 w-28 object-cover block" />
-              <button id="removeNawakAttachBtn" type="button" title="Hapus lampiran" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shadow-md transition" style="background: var(--ng-close-bg); color: var(--ng-close-fg);">✕</button>
-            </div>
-          ` : `
-            <div class="relative inline-flex items-center gap-2.5 pl-3 pr-9 py-2 rounded-2xl border max-w-full" style="background: var(--ng-user-bubble); border-color: var(--ng-border);">
-              <span class="w-8 h-8 rounded-xl bg-blue-500/20 text-[#60a5fa] flex items-center justify-center shrink-0">${IC.doc("w-4 h-4")}</span>
-              <div class="min-w-0">
-                <p class="font-medium truncate text-[12px] max-w-[170px]" style="color: var(--ng-text);">${escHtml(pendingAttachment.name)}</p>
-                <p class="text-[10px]" style="color: var(--ng-done-step);">Lampiran siap dikirim</p>
-              </div>
-              <button id="removeNawakAttachBtn" type="button" title="Hapus lampiran" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shadow" style="background: var(--ng-close-bg); color: var(--ng-close-fg);">✕</button>
-            </div>
-          `}
-        </div>
-      ` : ''}
-
       ${(() => {
         const isBusy = msgs.some(m => m.isLoading);
         const waveBars = Array.from({length: 14}, (_, i) => `<span class="nawak-eq-bar" style="height:${[8,12,16,10,18,14,20,16,12,18,14,10,16,9][i]}px; animation-delay:${(i*0.07).toFixed(2)}s;"></span>`).join("");
+        const safePrevImg = pendingAttachment && pendingAttachment.previewUrl ? isSafeMediaUrl(pendingAttachment.previewUrl) : "";
         return `
         <div class="nawak-composer-row">
           <button id="nawakPlusBtn" type="button" title="Menu Lampiran" aria-label="Menu Lampiran" class="nawak-plus-detached">
-            <svg class="w-6 h-6 transition-transform duration-150 ${isAttachMenuOpen ? 'rotate-45' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+            <svg class="w-6 h-6 ${isAttachMenuOpen ? 'is-open' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
           </button>
 
           <div class="nawak-composer-capsule ${isVoiceListening ? 'is-listening' : ''}">
-            ${isVoiceListening ? `
-              <div class="flex-1 flex items-center justify-center gap-2 px-2 py-1.5 min-w-0">
-                <div id="nawakVoiceWave" class="flex items-center justify-center gap-[3.5px] h-5 text-[#1d4ed8]">
-                  ${waveBars}
+            ${pendingAttachment ? `
+              <div class="nawak-att-pill-wrap">
+                <div class="nawak-att-pill">
+                  ${safePrevImg ? `
+                    <img src="${escHtml(safePrevImg)}" alt="${escHtml(pendingAttachment.name)}" class="nawak-att-thumb" />
+                  ` : `
+                    <span class="nawak-att-badge" aria-hidden="true">${IC.doc("w-3.5 h-3.5")}</span>
+                  `}
+                  <span class="nawak-att-name">${escHtml(pendingAttachment.name)}</span>
+                  <button id="removeNawakAttachBtn" type="button" title="Hapus lampiran" aria-label="Hapus lampiran" class="nawak-att-remove">×</button>
                 </div>
-                <span id="nawakVoiceLiveText" class="text-[11.5px] font-medium truncate max-w-[110px]" style="color: var(--ng-done-step);">${draftInputText ? draftInputText.replace(/</g, "&lt;") : ""}</span>
               </div>
-            ` : `
-              <textarea id="nawakInput" rows="1" enterkeyhint="enter" placeholder="${isBusy ? 'NawakAI sedang memproses...' : 'Tanya NawakAI...'}" class="flex-1 min-w-0 bg-transparent px-1 py-1.5 text-[13.5px] leading-snug max-h-[120px] overflow-y-auto resize-none focus:outline-none" style="color: var(--ng-text);">${draftInputText.replace(/</g, "&lt;")}</textarea>
-            `}
+            ` : ''}
 
-            ${isVoiceListening ? `
-              <button id="nawakVoiceBtn" type="button" title="Batalkan Suara" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition border" style="background: var(--ng-user-bubble); border-color: var(--ng-border); color: var(--ng-text);">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
-              </button>
-            ` : (!isBusy ? `
-              <button id="nawakVoiceBtn" type="button" title="Perintah Suara" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition" style="color: var(--ng-done-step);">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
-              </button>
-            ` : '')}
+            <div class="nawak-composer-input-row">
+              ${isVoiceListening ? `
+                <div class="flex-1 flex items-center justify-center gap-2 px-2 py-1.5 min-w-0">
+                  <div id="nawakVoiceWave" class="flex items-center justify-center gap-[3.5px] h-5 text-[#1d4ed8]">
+                    ${waveBars}
+                  </div>
+                  <span id="nawakVoiceLiveText" class="text-[11.5px] font-medium truncate max-w-[110px]" style="color: var(--ng-done-step);">${draftInputText ? draftInputText.replace(/</g, "&lt;") : ""}</span>
+                </div>
+              ` : `
+                <textarea id="nawakInput" rows="1" enterkeyhint="enter" placeholder="${isBusy ? 'NawakAI sedang memproses...' : 'Tanya NawakAI...'}" class="flex-1 min-w-0 bg-transparent px-1 py-1.5 text-[13.5px] leading-snug max-h-[120px] overflow-y-auto resize-none focus:outline-none" style="color: var(--ng-text);">${draftInputText.replace(/</g, "&lt;")}</textarea>
+              `}
 
-            ${isBusy ? `
-              <button id="nawakStopBtn" type="button" title="Hentikan Proses" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 hover:opacity-90 transition border" style="background: var(--ng-user-bubble); border-color: var(--ng-border); color: var(--ng-text);">
-                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
-              </button>
-            ` : `
-              <button id="nawakSendBtn" type="button" title="Kirim" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 hover:opacity-90 transition bg-[#1d4ed8] text-white">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7"/></svg>
-              </button>
-            `}
+              ${isVoiceListening ? `
+                <button id="nawakVoiceBtn" type="button" title="Batalkan Suara" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition border" style="background: var(--ng-user-bubble); border-color: var(--ng-border); color: var(--ng-text);">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+                </button>
+              ` : (!isBusy ? `
+                <button id="nawakVoiceBtn" type="button" title="Perintah Suara" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition" style="color: var(--ng-done-step);">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
+                </button>
+              ` : '')}
+
+              ${isBusy ? `
+                <button id="nawakStopBtn" type="button" title="Hentikan Proses" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 hover:opacity-90 transition border" style="background: var(--ng-user-bubble); border-color: var(--ng-border); color: var(--ng-text);">
+                  <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+                </button>
+              ` : `
+                <button id="nawakSendBtn" type="button" title="Kirim" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 hover:opacity-90 transition bg-[#1d4ed8] text-white">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7"/></svg>
+                </button>
+              `}
+            </div>
           </div>
         </div>
         `;
@@ -13254,10 +13808,10 @@ function showNawakAIModal(originX = 0, originY = 120) {
 
             <div id="nawakChatScroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 space-y-3.5">${chatHtml}</div>
             <div class="nawak-bottom-fade" aria-hidden="true"></div>
-            <button id="nawakScrollBottomBtn" type="button" title="Ke pesan terbaru" aria-label="Scroll ke bawah" class="nawak-scroll-bottom-btn hidden">
+            <button id="nawakScrollBottomBtn" type="button" title="Ke pesan terbaru" aria-label="Scroll ke bawah" class="nawak-scroll-bottom-btn is-hidden">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
             </button>
-            <div id="nawakAttachPopover" class="nawak-attach-popover ${isAttachMenuOpen ? '' : 'hidden'} absolute bottom-[calc(86px+max(14px,var(--wk-inset-bottom)))] left-4 w-[236px] rounded-[26px] p-2.5 border shadow-2xl space-y-1" style="z-index: 60; background: var(--ng-input); border-color: var(--ng-border);">
+            <div id="nawakAttachPopover" class="nawak-attach-popover ${isAttachMenuOpen ? '' : 'is-hidden'}">
               <button type="button" id="nawakMenuPhotoBtn" class="w-full flex items-center gap-3.5 px-2 py-2 rounded-2xl text-left transition hover:opacity-85" style="color: var(--ng-text);">
                 <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background: var(--ng-user-bubble);">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L7 19"/><path stroke-linecap="round" d="M19 16v5M16.5 18.5h5"/></svg>
@@ -13725,6 +14279,82 @@ function showNawakAIModal(originX = 0, originY = 120) {
         return;
       }
 
+      // Context-aware document generation & verbatim reformat (ported from NawakAi @ 8edcb9d)
+      if (!att) {
+        const plan = planUserRequest({ prompt: clean, history: state.nawakMessages });
+        if (plan.docFormat && plan.usePriorTurn && plan.lastAssistantText) {
+          state.nawakMessages.push({ role: "user", text: clean });
+          const docMsgIdx = state.nawakMessages.length;
+          const docSteps = [];
+          const pushDocStep = (lbl, kind = "", done = false) => {
+            docSteps.forEach(s => { if (s.kind !== "done") s.done = true; });
+            docSteps.push({ label: lbl, kind, done });
+            renderNawakBody();
+          };
+          state.nawakMessages.push({ role: "assistant", isLoading: true, steps: docSteps, text: "" });
+          pushDocStep(plan.steps[0]?.label || "Membaca data dari jawaban sebelumnya", "data", false);
+          try {
+            pushDocStep(plan.steps[1]?.label || `Menyusun file ${plan.docFormat.toUpperCase()}`, "format", false);
+            const docArt = await generateDocumentArtifact({
+              format: plan.docFormat,
+              title: `Laporan_${getActiveTenant().shortName || "WargaKITA"}_${new Date().toISOString().slice(0, 10)}`,
+              content: plan.lastAssistantText
+            });
+            docSteps.forEach(s => { s.done = true; });
+            docSteps.push({ label: "Selesai", kind: "done", done: true });
+            state.nawakMessages[docMsgIdx] = {
+              role: "assistant",
+              isLoading: false,
+              steps: docSteps,
+              processSummary: `Selesai • Dokumen ${docArt.format.toUpperCase()}`,
+              text: `Dokumen **${docArt.fileName}** berhasil dibuat langsung dari data pada jawaban sebelumnya. Ketuk **Unduh** di bawah ini:`,
+              docArtifact: docArt,
+              isGemini: false,
+              routeKind: plan.intent,
+              routeLabel: "Dokumen Lokal"
+            };
+          } catch (err) {
+            docSteps.forEach(s => { s.done = true; });
+            docSteps.push({ label: "Selesai", kind: "done", done: true });
+            state.nawakMessages[docMsgIdx] = {
+              role: "assistant",
+              isLoading: false,
+              steps: docSteps,
+              processSummary: "Selesai • Ekspor Lokal",
+              text: `Belum bisa membuat file otomatis (${err && err.message ? err.message : "modul belum siap"}). Silakan gunakan tombol ekspor di bawah ini:`,
+              openExport: true,
+              isGemini: false,
+              routeKind: plan.intent,
+              routeLabel: "Lokal • Instan"
+            };
+          }
+          saveNawakHistory(state.profile?.id, state.nawakMessages);
+          renderNawakBody();
+          const scD = document.getElementById("nawakChatScroll"); if (scD) scD.scrollTop = scD.scrollHeight;
+          return;
+        }
+        if (plan.intent === "reformat" && plan.lastAssistantText && /\bmarkdown|copad|copas|salin\b/i.test(clean)) {
+          state.nawakMessages.push({ role: "user", text: clean });
+          const cleanPrev = plan.lastAssistantText.trim();
+          const wrapped = "```markdown\n" + cleanPrev + "\n```";
+          state.nawakMessages.push({
+            role: "assistant",
+            isLoading: false,
+            steps: [{ label: "Mengambil teks asli jawaban terakhir", kind: "data", done: true }, { label: "Memformat ulang secara verbatim", kind: "format", done: true }, { label: "Selesai", kind: "done", done: true }],
+            processSummary: "Selesai • Format Verbatim",
+            text: wrapped,
+            copyText: cleanPrev,
+            isGemini: false,
+            routeKind: "reformat",
+            routeLabel: "Lokal • Verbatim"
+          });
+          saveNawakHistory(state.profile?.id, state.nawakMessages);
+          renderNawakBody();
+          const scR = document.getElementById("nawakChatScroll"); if (scR) scR.scrollTop = scR.scrollHeight;
+          return;
+        }
+      }
+
       if (canNawakImport) {
         const rawRows = parseRawImportText(clean);
         if (rawRows.length > 0) {
@@ -13882,6 +14512,7 @@ function showNawakAIModal(originX = 0, originY = 120) {
       state.nawakExportStatuses = EXPORT_STATUS_OPTIONS.map(x => x.key);
       renderNawakBody();
     });
+    document.querySelectorAll("[data-nawak-doc-dl]").forEach(b => b.onclick = () => downloadNawakDocArtifact(b.getAttribute("data-nawak-doc-dl")));
     document.querySelectorAll("[data-nawak-exp]").forEach(b => b.onclick = () => exportWargaByFormat(b.getAttribute("data-nawak-exp"), state.nawakExportCols, state.nawakExportStatuses));
     document.querySelectorAll("[data-nawak-copy]").forEach(b => b.onclick = async () => {
       const m = state.nawakMessages[Number(b.getAttribute("data-nawak-copy"))];
@@ -13893,9 +14524,12 @@ function showNawakAIModal(originX = 0, originY = 120) {
     const setAttachPopoverVisible = (open) => {
       isAttachMenuOpen = !!open;
       const pop = document.getElementById("nawakAttachPopover");
-      if (pop) pop.classList.toggle("hidden", !isAttachMenuOpen);
+      if (pop) {
+        pop.classList.toggle("is-hidden", !isAttachMenuOpen);
+        pop.classList.toggle("hidden", !isAttachMenuOpen);
+      }
       const pSvg = document.querySelector("#nawakPlusBtn svg");
-      if (pSvg) pSvg.classList.toggle("rotate-45", isAttachMenuOpen);
+      if (pSvg) pSvg.classList.toggle("is-open", isAttachMenuOpen);
     };
 
     const plusBtn = document.getElementById("nawakPlusBtn");
@@ -14059,10 +14693,12 @@ function showNawakAIModal(originX = 0, originY = 120) {
     const syncScrollBottomBtn = () => {
       if (!chatScrollEl || !scrollBottomBtn) return;
       if (!msgs || msgs.length === 0) {
+        scrollBottomBtn.classList.add("is-hidden");
         scrollBottomBtn.classList.add("hidden");
         return;
       }
       const dist = chatScrollEl.scrollHeight - chatScrollEl.scrollTop - chatScrollEl.clientHeight;
+      scrollBottomBtn.classList.toggle("is-hidden", dist <= 80);
       scrollBottomBtn.classList.toggle("hidden", dist <= 80);
     };
     if (chatScrollEl) {
