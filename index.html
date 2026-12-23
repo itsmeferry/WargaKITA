@@ -64,7 +64,7 @@
     }
     * { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     h1, h2, h3 { font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.015em; }
-    html, body { height: 100%; margin: 0; padding: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); overflow: hidden; }
+    html, body { height: 100%; margin: 0; padding: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); overflow: hidden; overflow-x: clip; }
     .app-shell {
       max-width: 1120px; margin: 0 auto; height: 100dvh; max-height: 100dvh;
       background: var(--md-sys-color-surface); display: flex; flex-direction: column;
@@ -1294,8 +1294,6 @@
       .app-shell:not(.mobile-mode) .wk-bottom-scrim { display: none; }
       .app-shell:not(.mobile-mode) .scroll-area { padding-top: 4px; padding-bottom: calc(40px + var(--wk-inset-bottom)); }
       .app-shell:not(.mobile-mode) .fab-btn { bottom: calc(24px + var(--wk-inset-bottom)); right: 24px; }
-      .app-shell:not(.mobile-mode) .nawak-float-btn { right: 24px; bottom: calc(24px + var(--wk-inset-bottom)); }
-      .app-shell:not(.mobile-mode) .nawak-float-btn.nawak-above-fab { bottom: calc(82px + var(--wk-inset-bottom)); }
     }
     .scroll-area {
       flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
@@ -1433,13 +1431,25 @@
     }
     .fab-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
     .fab-btn:active { transform: scale(0.94); }
+    @keyframes nawakPeekRight {
+      0%, 100% { transform: translateX(0px) rotate(-26deg); }
+      50% { transform: translateX(-4px) rotate(-26deg); }
+    }
+    @keyframes nawakPeekLeft {
+      0%, 100% { transform: translateX(0px) rotate(26deg); }
+      50% { transform: translateX(4px) rotate(26deg); }
+    }
     .nawak-float-btn {
-      position: absolute;
-      right: 12px;
-      bottom: calc(80px + var(--wk-inset-bottom));
+      position: fixed;
+      top: 52%;
+      right: -24px;
+      left: auto;
+      bottom: auto;
       z-index: 38;
-      width: 50px;
-      height: 50px;
+      width: 52px;
+      height: 52px;
+      min-width: 48px;
+      min-height: 48px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1449,13 +1459,41 @@
       cursor: grab;
       touch-action: none;
       user-select: none;
-      filter: drop-shadow(0 8px 16px rgba(29, 78, 216, 0.38));
-      transition: transform 180ms var(--motion-spring);
+      will-change: transform, left, right, top;
+      filter: drop-shadow(0 8px 16px rgba(29, 78, 216, 0.34));
+      transition: right 320ms cubic-bezier(0.22, 1, 0.36, 1), left 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .nawak-float-btn.nawak-above-fab {
-      bottom: calc(132px + var(--wk-inset-bottom));
+    .nawak-float-btn[data-side="right"][data-nawak-dock="peek"] {
+      right: -24px;
+      left: auto;
+      transform: rotate(-26deg);
+      animation: nawakPeekRight 3.4s ease-in-out infinite;
     }
-    .nawak-float-btn:active { cursor: grabbing; transform: scale(0.92); }
+    .nawak-float-btn[data-side="left"][data-nawak-dock="peek"] {
+      left: -24px;
+      right: auto;
+      transform: rotate(26deg);
+      animation: nawakPeekLeft 3.4s ease-in-out infinite;
+    }
+    .nawak-float-btn[data-side="right"][data-nawak-dock="active"] {
+      right: 12px;
+      left: auto;
+      transform: rotate(0deg) scale(1.03);
+      animation: none;
+    }
+    .nawak-float-btn[data-side="left"][data-nawak-dock="active"] {
+      left: 12px;
+      right: auto;
+      transform: rotate(0deg) scale(1.03);
+      animation: none;
+    }
+    .nawak-float-btn.is-dragging {
+      transition: none !important;
+      animation: none !important;
+      cursor: grabbing;
+      transform: rotate(0deg) scale(1.05) !important;
+    }
+    .nawak-float-btn:active { cursor: grabbing; }
     html.wk-reduced-glass .wk-glass-bar,
     html.wk-reduced-glass .wk-glass-card,
     html.wk-reduced-glass .wk-bottom-sheet,
@@ -1621,6 +1659,127 @@
       --ng-send-fg: #ffffff;
       --ng-close-bg: #ffffff;
       --ng-close-fg: #111111;
+    }
+    /* NawakAi v2.0.7: White eyes alive blink + detached + composer dock scrim */
+    @keyframes nawakAliveEyes {
+      0%, 38%, 44%, 82%, 88%, 100% { transform: scaleY(1) translateY(0) translateX(0); }
+      41% { transform: scaleY(0.10) translateY(1px) translateX(0); }
+      58%, 68% { transform: scaleY(1) translateY(-2px) translateX(2px); }
+      85% { transform: scaleY(0.12) translateY(1px) translateX(0); }
+    }
+    .nawak-eyes-alive {
+      transform-origin: center center;
+      animation: nawakAliveEyes 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.28));
+    }
+    html:not(.wk-dark) .nawak-eyes-on-surface {
+      filter: brightness(0) saturate(100%) drop-shadow(0 2px 10px rgba(15, 23, 42, 0.16));
+    }
+    .nawak-composer-dock-scrim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      padding: 28px 16px max(14px, var(--wk-inset-bottom));
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.76) 52%, rgba(255, 255, 255, 0.28) 82%, transparent 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      -webkit-mask-image: linear-gradient(to top, #000 72%, transparent 100%);
+      mask-image: linear-gradient(to top, #000 72%, transparent 100%);
+    }
+    html.wk-dark .nawak-composer-dock-scrim {
+      background: linear-gradient(to top, rgba(4, 8, 18, 0.94) 0%, rgba(4, 8, 18, 0.72) 52%, rgba(4, 8, 18, 0.28) 82%, transparent 100%);
+    }
+    .nawak-composer-dock-scrim > * {
+      pointer-events: auto;
+    }
+    .nawak-composer-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      width: 100%;
+    }
+    .nawak-plus-detached {
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(241, 245, 249, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      color: var(--ng-text);
+      transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+    }
+    html.wk-dark .nawak-plus-detached {
+      background: rgba(17, 25, 44, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+    }
+    .nawak-plus-detached:active { transform: scale(0.94); }
+    .nawak-composer-capsule {
+      flex: 1;
+      min-width: 0;
+      min-height: 56px;
+      border-radius: 30px;
+      padding: 6px 8px 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(241, 245, 249, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+    html.wk-dark .nawak-composer-capsule {
+      background: rgba(17, 25, 44, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .nawak-composer-capsule.is-listening {
+      border-color: #3b82f6 !important;
+    }
+    html.wk-reduced-glass .nawak-composer-dock-scrim {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      -webkit-mask-image: none !important;
+      mask-image: none !important;
+      background: linear-gradient(to top, #f8fafc 0%, rgba(248, 250, 252, 0.92) 48%, rgba(248, 250, 252, 0.48) 76%, transparent 100%) !important;
+    }
+    html.wk-dark.wk-reduced-glass .nawak-composer-dock-scrim {
+      background: linear-gradient(to top, #070d1c 0%, rgba(7, 13, 28, 0.92) 48%, rgba(7, 13, 28, 0.48) 76%, transparent 100%) !important;
+    }
+    html.wk-reduced-glass .nawak-plus-detached,
+    html.wk-reduced-glass .nawak-composer-capsule {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: var(--ng-input) !important;
+      border-color: var(--ng-border) !important;
+    }
+    html.wk-dark.wk-reduced-glass .nawak-plus-detached,
+    html.wk-dark.wk-reduced-glass .nawak-composer-capsule {
+      background: #141926 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .nawak-composer-dock-scrim {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        -webkit-mask-image: none !important;
+        mask-image: none !important;
+      }
+      .nawak-plus-detached,
+      .nawak-composer-capsule {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: var(--ng-input) !important;
+        border-color: var(--ng-border) !important;
+      }
     }
     html, body, button, a, input, select, textarea { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     @keyframes nawakFaceSpinBounce { 0% { transform: rotate(0deg) scale(1); } 22% { transform: rotate(18deg) scale(1.14) translateY(-1.5px); } 45% { transform: rotate(360deg) scale(1.08); } 68% { transform: rotate(345deg) scale(1.12) translateY(-1.5px); } 100% { transform: rotate(360deg) scale(1); } }
@@ -2891,12 +3050,12 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.0.6";
-const APP_VERSION_CODE = 56;
+const APP_VERSION = "v2.0.7";
+const APP_VERSION_CODE = 57;
 const APP_RELEASE_NOTES = [
-  "Maskot NawakAi diperbarui menggunakan paket resmi WebP transparan 256×256 (100% lokal & offline) dengan animasi GPU halus dari mascot-animator.css.",
-  "Seluruh 8 mood utama (idle, welcome, thinking, proud, shocked, party, update, mini_face) memakai ekspresi unik berbeda tanpa duplikasi dan tanpa mulut.",
-  "Menambahkan 5 reaksi ketuk acak (NAWAK_TAP_REACTIONS) dengan animasi pop saat tombol maskot NawakAi diketuk."
+  "Ikon Proses NawakAI dan beranda 'Ada yang bisa dibantu?' kini menggunakan 8 ekspresi mata putih resmi WebP dengan animasi kedip halus dan pergantian frame otomatis.",
+  "Chatbox NawakAI diperbarui mengikuti gaya resmi NawakAi dengan tombol + bulat terpisah (56×56px) di kiri kapsul, mendukung mode Transparan + Blur (scrim gelap) dan Solid (OLED).",
+  "Tombol mengambang NawakAI kini tampil sebagai dock ngintip dinamis (miring ±26° di sisi kiri/kanan), keluar tegak saat greeting aktif, dan auto-snap ke tepi terdekat saat digeser."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";
@@ -2958,6 +3117,52 @@ const NAWAK_TAP_REACTIONS = [
   "25_sneaky_side_peek.webp",
   "26_laser_focused.webp"
 ];
+const NAWAK_EYES_BASE = "./assets/nawakai/eyes/";
+const NAWAK_EYES_FILES = [
+  "13_surprised_wide_eyes.webp",
+  "19_deep_thinking_eyes.webp",
+  "10_joyful_hop_eyes.webp",
+  "11_playful_wink_tilt_eyes.webp",
+  "16_laughing_out_loud_eyes.webp",
+  "23_cool_smug_eyes.webp",
+  "21_goofy_mismatched_eyes.webp",
+  "20_speedy_determined_eyes.webp"
+];
+const NAWAK_EYES_BLINK_POOL = [
+  "11_playful_wink_tilt_eyes.webp",
+  "10_joyful_hop_eyes.webp",
+  "19_deep_thinking_eyes.webp"
+];
+window.__wkNawakEyesIdx = 0;
+function stopNawakWelcomeEyesLoop() {
+  if (window.__wkNawakEyesTimer) {
+    clearInterval(window.__wkNawakEyesTimer);
+    window.__wkNawakEyesTimer = null;
+  }
+  if (window.__wkNawakEyesRevertTimer) {
+    clearTimeout(window.__wkNawakEyesRevertTimer);
+    window.__wkNawakEyesRevertTimer = null;
+  }
+}
+function startNawakWelcomeEyesLoop() {
+  stopNawakWelcomeEyesLoop();
+  const img = document.getElementById("nawakWelcomeEyesImg");
+  if (!img) return;
+  window.__wkNawakEyesTimer = setInterval(() => {
+    const el = document.getElementById("nawakWelcomeEyesImg");
+    if (!el || !el.isConnected) {
+      stopNawakWelcomeEyesLoop();
+      return;
+    }
+    const nextFile = NAWAK_EYES_BLINK_POOL[Math.floor(Math.random() * NAWAK_EYES_BLINK_POOL.length)];
+    el.src = NAWAK_EYES_BASE + nextFile;
+    if (window.__wkNawakEyesRevertTimer) clearTimeout(window.__wkNawakEyesRevertTimer);
+    window.__wkNawakEyesRevertTimer = setTimeout(() => {
+      const cur = document.getElementById("nawakWelcomeEyesImg");
+      if (cur && cur.isConnected) cur.src = NAWAK_EYES_BASE + "13_surprised_wide_eyes.webp";
+    }, 620);
+  }, 5200);
+}
 
 function getNawakSvg(mood = state.nawakMood || "idle", sizeCls = "w-12 h-12") {
   const entry = NAWAK_MASCOT_MAP[mood] || NAWAK_MASCOT_MAP.idle;
@@ -3068,15 +3273,29 @@ function setNawakMood(mood, soundType = "", resetMs = 4500) {
   if (btn) btn.innerHTML = getNawakSvg(mood, "w-12 h-12");
   const topIc = document.getElementById("nawakTopLauncherIcon");
   if (topIc) topIc.innerHTML = getNawakSvg(mood, "w-6 h-6");
+  const shouldActive = (mood && mood !== "idle") || !!state.nawakBubbleText;
+  if (btn && !btn.classList.contains("is-dragging")) {
+    btn.setAttribute("data-nawak-dock", shouldActive ? "active" : "peek");
+  }
+  if (window.__wkNawakPeekTimer) {
+    clearTimeout(window.__wkNawakPeekTimer);
+    window.__wkNawakPeekTimer = null;
+  }
   if (resetMs > 0) {
-    setTimeout(() => {
+    window.__wkNawakPeekTimer = setTimeout(() => {
+      const popupOpen = !!document.getElementById("nawakPopupShell");
+      const b = document.getElementById("openNawakAIBtn");
+      if (popupOpen || (b && b.classList.contains("is-dragging"))) return;
       if (state.nawakMood === mood) {
         state.nawakMood = "idle";
-        const b = document.getElementById("openNawakAIBtn");
-        if (b) b.innerHTML = getNawakSvg("idle", "w-12 h-12");
+        if (b) {
+          b.innerHTML = getNawakSvg("idle", "w-12 h-12");
+          if (!state.nawakBubbleText) b.setAttribute("data-nawak-dock", "peek");
+        }
         const t = document.getElementById("nawakTopLauncherIcon");
         if (t) t.innerHTML = getNawakSvg("idle", "w-6 h-6");
       }
+      window.__wkNawakPeekTimer = null;
     }, resetMs);
   }
 }
@@ -3366,11 +3585,15 @@ const state = {
   nawakPos: (() => {
     try {
       const p = JSON.parse(localStorage.getItem("wk_nawak_pos") || "null");
-      if (p && typeof p.x === "number" && typeof p.y === "number") {
-        return { x: Math.max(8, p.x), y: Math.max(8, p.y) };
+      if (p && (p.side === "left" || p.side === "right") && typeof p.y === "number") {
+        return { side: p.side, y: Math.max(88, Math.round(p.y)) };
       }
-      return null;
-    } catch (_) { return null; }
+      if (p && typeof p.x === "number" && typeof p.y === "number") {
+        const vw = (typeof window !== "undefined" && window.innerWidth) ? window.innerWidth : 400;
+        return { side: (p.x + 25) < vw / 2 ? "left" : "right", y: Math.max(88, Math.round(p.y)) };
+      }
+      return { side: "right", y: null };
+    } catch (_) { return { side: "right", y: null }; }
   })(),
   nawakBubbleText: "",
   nawakMood: "idle",
@@ -4377,10 +4600,15 @@ function openModal(html) {
   window.wkSyncBackState();
 }
 function closeModal() {
+  stopNawakWelcomeEyesLoop();
   const m = document.getElementById("modalRoot");
   m.classList.add("hidden");
   m.innerHTML = "";
   window.wkSyncBackState();
+  const nbtn = document.getElementById("openNawakAIBtn");
+  if (nbtn && !nbtn.classList.contains("is-dragging")) {
+    nbtn.setAttribute("data-nawak-dock", ((state.nawakMood && state.nawakMood !== "idle") || state.nawakBubbleText) ? "active" : "peek");
+  }
 }
 
 
@@ -6670,7 +6898,7 @@ function render() {
           </div>
         </div>
       ` : ''}
-      <button id="openNawakAIBtn" type="button" title="Geser atau ketuk NawakAI" class="nawak-float-btn${(fabHtml && !state.nawakPos) ? ' nawak-above-fab' : ''}" style="${state.nawakPos ? `left:${Math.round(state.nawakPos.x)}px;top:${Math.round(state.nawakPos.y)}px;right:auto;bottom:auto;` : ''}">
+      <button id="openNawakAIBtn" type="button" title="Geser atau ketuk NawakAI" data-side="${(state.nawakPos && state.nawakPos.side === 'left') ? 'left' : 'right'}" data-nawak-dock="${((state.nawakMood && state.nawakMood !== 'idle') || state.nawakBubbleText) ? 'active' : 'peek'}" class="nawak-float-btn" style="${(state.nawakPos && typeof state.nawakPos.y === 'number') ? `top:${Math.round(state.nawakPos.y)}px;` : ''}">
         ${getNawakSvg(state.nawakMood, "w-12 h-12")}
       </button>
       <div class="wk-bottom-scrim no-print" aria-hidden="true"></div>
@@ -11565,12 +11793,11 @@ function showNawakAIModal(originX = 0, originY = 120) {
   let draftInputText = "";
   const expandedUserMsgs = new Set();
   const nawakFaceOnlySvg = (isThinking) => `
-    <span class="w-6 h-6 inline-flex items-center justify-center shrink-0">
-      <svg class="w-5 h-5 shrink-0 ${isThinking ? 'nawak-face-loader' : ''}" style="color: ${isThinking ? 'var(--ng-active-step)' : 'var(--ng-done-step)'};" viewBox="0 0 28 28" fill="none">
-        <circle class="${isThinking ? 'nawak-face-eye' : ''}" cx="9.5" cy="11.5" r="2.2" fill="currentColor"/>
-        <circle class="${isThinking ? 'nawak-face-eye' : ''}" cx="18.5" cy="11.5" r="2.2" fill="currentColor"/>
-        <path class="${isThinking ? 'nawak-face-mouth' : ''}" d="${isThinking ? 'M9.5 17.2c1.5 1.3 3 1.7 4.5 1.7s3-.4 4.5-1.7' : 'M9.5 17.2c1.4 1.8 3 2.5 4.5 2.5s3.1-.7 4.5-2.5'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-      </svg>
+    <span class="inline-flex items-center justify-center w-5 h-5 shrink-0">
+      <img src="${NAWAK_EYES_BASE}${isThinking ? '19_deep_thinking_eyes.webp' : '13_surprised_wide_eyes.webp'}"
+           alt="NawakAI"
+           class="nawak-eyes-on-surface w-[18px] h-[18px] object-contain select-none pointer-events-none ${isThinking ? 'motion-tilt-think' : ''}"
+           draggable="false" />
     </span>
   `;
 
@@ -11618,14 +11845,12 @@ function showNawakAIModal(originX = 0, originY = 120) {
         <div class="text-center space-y-1.5 px-2">
           <p class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--ng-done-step);">${getTimeGreeting()}, ${escHtml(actorName)}</p>
           <h3 class="text-[22px] font-extrabold leading-tight tracking-tight" style="color: var(--ng-text);">Ada yang bisa dibantu?</h3>
-          <div class="pt-1 flex items-center justify-center">
-            <svg class="w-8 h-8" style="color: var(--color-accent, #1d4ed8);" viewBox="0 0 28 28" fill="none" aria-label="NawakAI">
-              <circle cx="5.8" cy="14.5" r="1.4" fill="#fda4af" opacity="0.9"/>
-              <circle cx="22.2" cy="14.5" r="1.4" fill="#fda4af" opacity="0.9"/>
-              <circle class="nawak-eye" cx="9.5" cy="11.5" r="2.3" fill="currentColor"/>
-              <circle class="nawak-eye" cx="18.5" cy="11.5" r="2.3" fill="currentColor"/>
-              <path class="nawak-mouth" d="M9 17.2c1.5 1.9 3.2 2.7 5 2.7s3.5-.8 5-2.7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
-            </svg>
+          <div class="pt-1 flex items-center justify-center cursor-pointer" id="nawakWelcomeEyesBtn" title="Ketuk untuk ganti ekspresi mata NawakAI">
+            <img id="nawakWelcomeEyesImg"
+                 src="./assets/nawakai/eyes/13_surprised_wide_eyes.webp"
+                 alt="NawakAI"
+                 class="nawak-eyes-alive nawak-eyes-on-surface w-11 h-11 object-contain select-none pointer-events-none"
+                 draggable="false" />
           </div>
         </div>
         <div class="w-full grid grid-cols-2 gap-2.5">
@@ -11797,7 +12022,7 @@ function showNawakAIModal(originX = 0, originY = 120) {
         const isBusy = msgs.some(m => m.isLoading);
         const waveBars = Array.from({length: 14}, (_, i) => `<span class="nawak-eq-bar" style="height:${[8,12,16,10,18,14,20,16,12,18,14,10,16,9][i]}px; animation-delay:${(i*0.07).toFixed(2)}s;"></span>`).join("");
         return `
-          <div id="nawakAttachPopover" class="nawak-attach-popover ${isAttachMenuOpen ? '' : 'hidden'} absolute bottom-[62px] left-0 z-30 w-[236px] rounded-[26px] p-2.5 border shadow-2xl space-y-1" style="background: var(--ng-input); border-color: var(--ng-border);">
+          <div id="nawakAttachPopover" class="nawak-attach-popover ${isAttachMenuOpen ? '' : 'hidden'} absolute bottom-[calc(68px+max(14px,var(--wk-inset-bottom)))] left-4 z-30 w-[236px] rounded-[26px] p-2.5 border shadow-2xl space-y-1" style="background: var(--ng-input); border-color: var(--ng-border);">
             <button type="button" id="nawakMenuPhotoBtn" class="w-full flex items-center gap-3.5 px-2 py-2 rounded-2xl text-left transition hover:opacity-85" style="color: var(--ng-text);">
               <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background: var(--ng-user-bubble);">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L7 19"/><path stroke-linecap="round" d="M19 16v5M16.5 18.5h5"/></svg>
@@ -11824,41 +12049,43 @@ function showNawakAIModal(originX = 0, originY = 120) {
             </button>
           </div>
 
-        <div class="rounded-[28px] px-2 py-1.5 flex items-center gap-1.5 border transition-colors" style="background: var(--ng-input); border-color: ${isVoiceListening ? '#3b82f6' : 'var(--ng-border)'};">
-          <button id="nawakPlusBtn" type="button" title="Menu Lampiran" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:opacity-80 shrink-0 transition" style="background: var(--ng-user-bubble); color: var(--ng-text);">
-            <svg class="w-5 h-5 transition-transform duration-150 ${isAttachMenuOpen ? 'rotate-45' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+        <div class="nawak-composer-row">
+          <button id="nawakPlusBtn" type="button" title="Menu Lampiran" aria-label="Menu Lampiran" class="nawak-plus-detached">
+            <svg class="w-6 h-6 transition-transform duration-150 ${isAttachMenuOpen ? 'rotate-45' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
           </button>
 
-          ${isVoiceListening ? `
-            <div class="flex-1 flex items-center justify-center gap-2 px-2 py-1.5 min-w-0">
-              <div id="nawakVoiceWave" class="flex items-center justify-center gap-[3.5px] h-5 text-[#1d4ed8]">
-                ${waveBars}
+          <div class="nawak-composer-capsule ${isVoiceListening ? 'is-listening' : ''}">
+            ${isVoiceListening ? `
+              <div class="flex-1 flex items-center justify-center gap-2 px-2 py-1.5 min-w-0">
+                <div id="nawakVoiceWave" class="flex items-center justify-center gap-[3.5px] h-5 text-[#1d4ed8]">
+                  ${waveBars}
+                </div>
+                <span id="nawakVoiceLiveText" class="text-[11.5px] font-medium truncate max-w-[110px]" style="color: var(--ng-done-step);">${draftInputText ? draftInputText.replace(/</g, "&lt;") : ""}</span>
               </div>
-              <span id="nawakVoiceLiveText" class="text-[11.5px] font-medium truncate max-w-[110px]" style="color: var(--ng-done-step);">${draftInputText ? draftInputText.replace(/</g, "&lt;") : ""}</span>
-            </div>
-          ` : `
-            <textarea id="nawakInput" rows="1" enterkeyhint="enter" placeholder="${isBusy ? 'NawakAI sedang memproses...' : 'Tanya NawakAI...'}" class="flex-1 min-w-0 bg-transparent px-1.5 py-1.5 text-[13.5px] leading-snug max-h-[120px] overflow-y-auto resize-none focus:outline-none" style="color: var(--ng-text);">${draftInputText.replace(/</g, "&lt;")}</textarea>
-          `}
+            ` : `
+              <textarea id="nawakInput" rows="1" enterkeyhint="enter" placeholder="${isBusy ? 'NawakAI sedang memproses...' : 'Tanya NawakAI...'}" class="flex-1 min-w-0 bg-transparent px-1 py-1.5 text-[13.5px] leading-snug max-h-[120px] overflow-y-auto resize-none focus:outline-none" style="color: var(--ng-text);">${draftInputText.replace(/</g, "&lt;")}</textarea>
+            `}
 
-          ${isVoiceListening ? `
-            <button id="nawakVoiceBtn" type="button" title="Batalkan Suara" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition border" style="background: var(--ng-user-bubble); border-color: var(--ng-border); color: var(--ng-text);">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
-            </button>
-          ` : (!isBusy ? `
-            <button id="nawakVoiceBtn" type="button" title="Perintah Suara" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition" style="color: var(--ng-done-step);">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
-            </button>
-          ` : '')}
+            ${isVoiceListening ? `
+              <button id="nawakVoiceBtn" type="button" title="Batalkan Suara" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition border" style="background: var(--ng-user-bubble); border-color: var(--ng-border); color: var(--ng-text);">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+              </button>
+            ` : (!isBusy ? `
+              <button id="nawakVoiceBtn" type="button" title="Perintah Suara" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition" style="color: var(--ng-done-step);">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
+              </button>
+            ` : '')}
 
-          ${isBusy ? `
-            <button id="nawakStopBtn" type="button" title="Hentikan Proses" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 hover:opacity-90 transition border" style="background: var(--ng-user-bubble); border-color: var(--ng-border); color: var(--ng-text);">
-              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
-            </button>
-          ` : `
-            <button id="nawakSendBtn" type="button" title="Kirim" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 hover:opacity-90 transition bg-[#1d4ed8] text-white">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7"/></svg>
-            </button>
-          `}
+            ${isBusy ? `
+              <button id="nawakStopBtn" type="button" title="Hentikan Proses" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 hover:opacity-90 transition border" style="background: var(--ng-user-bubble); border-color: var(--ng-border); color: var(--ng-text);">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+              </button>
+            ` : `
+              <button id="nawakSendBtn" type="button" title="Kirim" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 hover:opacity-90 transition bg-[#1d4ed8] text-white">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </button>
+            `}
+          </div>
         </div>
         `;
       })()}
@@ -11868,9 +12095,9 @@ function showNawakAIModal(originX = 0, originY = 120) {
     if (!existingShell) {
       openModal(`
         <div id="nawakPopupShell" class="nawak-pop-in relative w-full sm:w-[calc(100%-24px)] max-w-md mx-auto self-end sm:self-center sm:my-auto" style="--nw-ox:${originX}px; --nw-oy:${originY}px;">
-          <div class="nawak-gemini-modal wk-bottom-sheet w-full px-4 pt-3 pb-[max(14px,var(--wk-inset-bottom))] sm:px-5 flex flex-col h-[min(calc(var(--vvh,100dvh)-54px),700px)] shadow-2xl overflow-hidden box-border" style="border-color: var(--ng-border);">
+          <div class="nawak-gemini-modal wk-bottom-sheet relative w-full pt-3 sm:px-0 flex flex-col h-[min(calc(var(--vvh,100dvh)-54px),700px)] shadow-2xl overflow-hidden box-border" style="border-color: var(--ng-border);">
             <div class="wk-sheet-handle sm:hidden mt-0.5 mb-2 shrink-0"></div>
-            <div class="relative flex items-center justify-between pb-2.5 shrink-0 min-h-[44px]">
+            <div class="relative flex items-center justify-between px-4 sm:px-5 pb-2.5 shrink-0 min-h-[44px]">
               <button id="nawakClearBtn" type="button" title="Kembali ke Beranda NawakAI" class="w-9 h-9 rounded-full flex items-center justify-center z-10 transition" style="background: var(--ng-user-bubble); color: var(--ng-text);">${IC.refresh("w-4 h-4")}</button>
               <div class="pointer-events-none inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border" style="background: var(--ng-user-bubble); border-color: var(--ng-border);">
                 <div id="nawakTopLauncherIcon" class="w-6 h-6 flex items-center justify-center shrink-0">
@@ -11881,8 +12108,8 @@ function showNawakAIModal(originX = 0, originY = 120) {
               <button id="closeModalBtn" type="button" title="Tutup Sheet" class="w-9 h-9 rounded-full flex items-center justify-center z-10 transition" style="background: var(--ng-user-bubble); color: var(--ng-text);">${IC.close("w-4 h-4")}</button>
             </div>
 
-            <div id="nawakChatScroll" class="flex-1 min-h-0 overflow-y-auto py-2 space-y-3.5">${chatHtml}</div>
-            <div id="nawakComposerArea" class="relative pt-2 space-y-2 shrink-0">${composerHtml}</div>
+            <div id="nawakChatScroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 pt-2 pb-[116px] space-y-3.5">${chatHtml}</div>
+            <div id="nawakComposerArea" class="nawak-composer-dock-scrim space-y-2 shrink-0">${composerHtml}</div>
             <input id="nawakAttachPhoto" type="file" accept="image/*" class="hidden" />
             <input id="nawakAttachCamera" type="file" accept="image/*" capture="environment" class="hidden" />
             <input id="nawakAttachInput" type="file" class="hidden" />
@@ -12428,6 +12655,17 @@ function showNawakAIModal(originX = 0, originY = 120) {
         ev.stopPropagation();
         setAttachPopoverVisible(!isAttachMenuOpen);
       };
+    }
+    const welcomeEyesBtn = document.getElementById("nawakWelcomeEyesBtn");
+    if (welcomeEyesBtn) {
+      startNawakWelcomeEyesLoop();
+      welcomeEyesBtn.onclick = () => {
+        window.__wkNawakEyesIdx = (window.__wkNawakEyesIdx + 1) % NAWAK_EYES_FILES.length;
+        const img = document.getElementById("nawakWelcomeEyesImg");
+        if (img) img.src = NAWAK_EYES_BASE + NAWAK_EYES_FILES[window.__wkNawakEyesIdx];
+      };
+    } else {
+      stopNawakWelcomeEyesLoop();
     }
     const chatScrollEl = document.getElementById("nawakChatScroll");
     if (chatScrollEl) {
@@ -16550,42 +16788,45 @@ function bindScreenEvents() {
   function syncNawakLayout(allowEntrance = false) {
     const nbtn = document.getElementById("openNawakAIBtn");
     if (!nbtn) return;
-    const container = nbtn.offsetParent || document.querySelector(".app-shell");
-    const cw = container ? container.clientWidth : window.innerWidth;
-    const ch = container ? container.clientHeight : window.innerHeight;
-    const navEl = document.querySelector(".wk-bottom-nav");
-    const hasFloatingNav = !!(navEl && getComputedStyle(navEl).display !== "none" && navEl.offsetTop > 0);
-    const maxYClamp = hasFloatingNav ? Math.max(12, navEl.offsetTop - 58) : Math.max(8, ch - 62);
-    const bubBottomReserve = hasFloatingNav ? Math.max(76, (ch - navEl.offsetTop) + 8) : 20;
-    if (state.nawakPos && typeof state.nawakPos.x === "number" && typeof state.nawakPos.y === "number") {
-      const maxX = Math.max(8, cw - 58);
-      const cx = Math.min(maxX, Math.max(8, Math.round(state.nawakPos.x)));
-      const cy = Math.min(maxYClamp, Math.max(8, Math.round(state.nawakPos.y)));
-      nbtn.style.right = "auto";
-      nbtn.style.bottom = "auto";
-      nbtn.style.left = cx + "px";
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const minY = 88;
+    const maxY = Math.max(minY, vh - 170);
+    const saved = state.nawakPos || { side: "right", y: null };
+    const side = saved.side === "left" ? "left" : "right";
+    const defaultY = Math.max(minY, Math.min(maxY, Math.round(vh * 0.56)));
+    const cy = (typeof saved.y === "number" && Number.isFinite(saved.y))
+      ? Math.min(maxY, Math.max(minY, Math.round(saved.y)))
+      : defaultY;
+    if (!nbtn.classList.contains("is-dragging")) {
+      nbtn.setAttribute("data-side", side);
+      const isActive = (state.nawakMood && state.nawakMood !== "idle") || !!state.nawakBubbleText;
+      nbtn.setAttribute("data-nawak-dock", isActive ? "active" : "peek");
       nbtn.style.top = cy + "px";
+      nbtn.style.bottom = "auto";
+      nbtn.style.left = "";
+      nbtn.style.right = "";
     }
     const nbub = document.getElementById("nawakWelcomeBubble");
     if (!nbub) {
       if (!state.nawakBubbleText) window.__wkAnimatedBubbleKey = "";
       return;
     }
-    const bx = nbtn.offsetLeft;
-    const by = nbtn.offsetTop;
-    const bw = nbtn.offsetWidth || 50;
-    const bh = nbtn.offsetHeight || 50;
-    const botCx = bx + bw / 2;
-    const botCy = by + bh / 2;
-    const isRight = botCx > cw / 2;
+    const bw = nbtn.offsetWidth || 52;
+    const bh = nbtn.offsetHeight || 52;
+    const isRight = side === "right";
+    const botLeft = isRight ? (vw - bw - 12) : 12;
+    const botCx = botLeft + bw / 2;
+    const botCy = cy + bh / 2;
+    nbub.style.position = "fixed";
     nbub.classList.toggle("tail-right", isRight);
     nbub.classList.toggle("tail-left", !isRight);
-    const bubW = Math.min(248, Math.max(186, cw - 84));
+    const bubW = Math.min(248, Math.max(186, vw - 84));
     nbub.style.width = bubW + "px";
-    let bubX = isRight ? (bx - bubW - 14) : (bx + bw + 14);
-    bubX = Math.max(10, Math.min(Math.max(10, cw - bubW - 10), bubX));
+    let bubX = isRight ? (botLeft - bubW - 12) : (botLeft + bw + 12);
+    bubX = Math.max(10, Math.min(Math.max(10, vw - bubW - 10), bubX));
     const bubH = nbub.offsetHeight || 114;
-    let bubY = Math.max(12, Math.min(Math.max(12, ch - bubH - bubBottomReserve), botCy - bubH / 2));
+    const bubY = Math.max(12, Math.min(Math.max(12, vh - bubH - 96), botCy - bubH / 2));
     nbub.style.left = Math.round(bubX) + "px";
     nbub.style.top = Math.round(bubY) + "px";
     nbub.style.right = "auto";
@@ -16616,20 +16857,11 @@ function bindScreenEvents() {
     };
     const onStart = (ev) => {
       const pt = getPoint(ev);
-      const container = nawakBtn.offsetParent || document.querySelector(".app-shell");
-      const cw = container ? container.clientWidth : window.innerWidth;
-      const ch = container ? container.clientHeight : window.innerHeight;
+      const rect = nawakBtn.getBoundingClientRect();
       dragging = true; moved = false;
       startX = pt.clientX; startY = pt.clientY;
-      const navEl = document.querySelector(".wk-bottom-nav");
-      const hasFloatingNav = !!(navEl && getComputedStyle(navEl).display !== "none" && navEl.offsetTop > 0);
-      const maxTopClamp = hasFloatingNav ? Math.max(12, navEl.offsetTop - 58) : Math.max(8, ch - 62);
-      origLeft = Math.min(Math.max(8, nawakBtn.offsetLeft), Math.max(8, cw - 58));
-      origTop = Math.min(Math.max(8, nawakBtn.offsetTop), maxTopClamp);
-      nawakBtn.style.right = "auto";
-      nawakBtn.style.bottom = "auto";
-      nawakBtn.style.left = Math.round(origLeft) + "px";
-      nawakBtn.style.top = Math.round(origTop) + "px";
+      origLeft = rect.left;
+      origTop = rect.top;
     };
     const onMove = (ev) => {
       if (!dragging) return;
@@ -16638,28 +16870,38 @@ function bindScreenEvents() {
       if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
       if (!moved) return;
       if (ev.cancelable) ev.preventDefault();
-      const container = nawakBtn.offsetParent || document.querySelector(".app-shell");
-      const cw = container ? container.clientWidth : window.innerWidth;
-      const ch = container ? container.clientHeight : window.innerHeight;
-      const navEl = document.querySelector(".wk-bottom-nav");
-      const hasFloatingNav = !!(navEl && getComputedStyle(navEl).display !== "none" && navEl.offsetTop > 0);
-      const maxX = Math.max(8, cw - 58);
-      const maxY = hasFloatingNav ? Math.max(12, navEl.offsetTop - 58) : Math.max(8, ch - 62);
-      const nx = Math.min(maxX, Math.max(8, origLeft + dx));
-      const ny = Math.min(maxY, Math.max(8, origTop + dy));
+      if (!nawakBtn.classList.contains("is-dragging")) {
+        nawakBtn.classList.add("is-dragging");
+      }
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const minY = 88;
+      const maxY = Math.max(minY, vh - 170);
+      const nx = Math.min(Math.max(4, vw - 56), Math.max(4, origLeft + dx));
+      const ny = Math.min(maxY, Math.max(minY, origTop + dy));
+      nawakBtn.style.right = "auto";
+      nawakBtn.style.bottom = "auto";
       nawakBtn.style.left = Math.round(nx) + "px";
       nawakBtn.style.top = Math.round(ny) + "px";
-      state.nawakPos = { x: Math.round(nx), y: Math.round(ny) };
-      syncNawakLayout(false);
     };
     const onEnd = (ev) => {
       if (!dragging) return;
       dragging = false;
       if (ev && ev.type === "touchend" && ev.cancelable) ev.preventDefault();
       if (moved) {
+        const rect = nawakBtn.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const minY = 88;
+        const maxY = Math.max(minY, vh - 170);
+        const snapSide = (rect.left + rect.width / 2) < vw / 2 ? "left" : "right";
+        const snapY = Math.min(maxY, Math.max(minY, Math.round(rect.top)));
+        nawakBtn.classList.remove("is-dragging");
+        state.nawakPos = { side: snapSide, y: snapY };
         savePos();
         syncNawakLayout(false);
       } else {
+        nawakBtn.classList.remove("is-dragging");
         const br = nawakBtn.getBoundingClientRect();
         const ox = Math.round((br.left + br.width / 2) - (window.innerWidth / 2));
         const oy = Math.round((br.top + br.height / 2) - (window.innerHeight / 2));
@@ -16670,7 +16912,8 @@ function bindScreenEvents() {
     const onCancel = () => {
       if (!dragging) return;
       dragging = false;
-      if (moved) savePos();
+      nawakBtn.classList.remove("is-dragging");
+      syncNawakLayout(false);
     };
     if (window.__wkNawakDragCleanup) { try { window.__wkNawakDragCleanup(); } catch (_) {} }
     nawakBtn.addEventListener("mousedown", onStart);

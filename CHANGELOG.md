@@ -1,3 +1,13 @@
+## [2.0.7] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 57`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.7` (`versionCode = 57`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+
+### Mata Putih NawakAi, Chatbox Detached `+` & Floating Dock Ngintip (`versionCode = 57`)
+- **Aset Mata Putih Resmi (`NawakAi_Eyes_White_Pack.zip`):** Menyalin 8 file `*_eyes.webp` lossless transparan `128×128` (~8,5 KB) ke `assets/nawakai/eyes/` (Web / GitHub Pages) dan `android/app/src/main/assets/nawakai/eyes/` (Android WebView offline, 100% lokal tanpa CDN).
+- **Ikon `Proses NawakAI` & Beranda `"Ada yang bisa dibantu?"`:** Mengganti `nawakFaceOnlySvg` dan SVG smiley biru berpipi pink dengan mata putih murni, lengkap dengan animasi kedip halus CSS (`nawakAliveEyes`), pergantian frame asli setiap `~5,2` detik (dibersihkan otomatis saat modal ditutup), serta tap-to-cycle seluruh 8 ekspresi mata putih. Header pill `[maskot] NawakAI • RT 17`, tombol refresh, dan tombol tutup tetap dipertahankan persis seperti `v2.0.6`.
+- **Chatbox Gaya Resmi `itsmeferry/NawakAi`:** Memisahkan tombol **`+` bulat `56×56px`** di kiri kapsul input (`border-radius: 30px`, ikon `+` berputar `45°` saat menu lampiran terbuka) dengan dukungan mode **Transparan + Blur** (scrim gradasi gelap saat pesan melintas di bawah chatbox) dan **Solid (OLED)**.
+- **Floating Launcher Mode Dock Ngintip (`#openNawakAIBtn`):** Menjadikan `#openNawakAIBtn` dock *peek* dinamis (`position: fixed`, `overflow-x: clip`, miring `-26°` kanan / `+26°` kiri dengan napas tipis), keluar tegak saat greeting/aktif lalu kembali *peek*, serta auto-snap kiri/kanan dengan batas vertikal aman (`wk_nawak_pos` `{ side, y }` kompatibel format lama `{ x, y }`).
+- **Kompatibilitas & Versi UI Bersih:** Mempertahankan `WKNative`, `NAWAK_AUDIO`, dan vendor offline Android; UI hanya menampilkan `v2.0.7` (tanpa `VC 57`).
+
 ## [2.0.6] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 56`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 - **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.6` (`versionCode = 56`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 
