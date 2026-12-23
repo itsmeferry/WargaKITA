@@ -235,6 +235,12 @@ class MainActivity : AppCompatActivity() {
 
     private var pendingApkDownloadUrl: String? = null
     private var pendingApkVersion: String? = null
+    @Volatile
+    private var isDownloadingApk: Boolean = false
+    private var lastDownloadedApkUrl: String? = null
+    private var lastDownloadedApkFile: File? = null
+    private val apkUpdateChannelId = "wargakita_updates"
+    private val apkUpdateNotifId = 9001
 
     private val installUnknownAppsLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -252,6 +258,113 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun canPostAppNotifications(): Boolean {
+        if (Build.VERSION.SDK_INT >= 33) {
+            return ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        }
+        return true
+    }
+
+    private fun ensureApkUpdateChannel(nm: NotificationManager) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (nm.getNotificationChannel(apkUpdateChannelId) == null) {
+                val ch = NotificationChannel(
+                    apkUpdateChannelId,
+                    "Pembaruan Aplikasi",
+                    NotificationManager.IMPORTANCE_LOW
+                ).apply {
+                    description = "Progres unduhan pembaruan APK WargaKITA"
+                    setShowBadge(false)
+                    enableVibration(false)
+                    setSound(null, null)
+                }
+                nm.createNotificationChannel(ch)
+            }
+        }
+    }
+
+    private fun updateApkDownloadNotification(
+        status: String,
+        pct: Int,
+        versionLabel: String,
+        apkFile: File? = null,
+        errorMessage: String? = null
+    ) {
+        if (!canPostAppNotifications()) return
+        try {
+            val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            ensureApkUpdateChannel(nm)
+            val safeVer = if (versionLabel.isNotBlank()) versionLabel else "terbaru"
+            val builder = NotificationCompat.Builder(this, apkUpdateChannelId)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setOnlyAlertOnce(true)
+                .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            when (status) {
+                "starting", "downloading" -> {
+                    val p = pct.coerceIn(0, 100)
+                    builder
+                        .setContentTitle("Mengunduh WargaKITA $safeVer")
+                        .setContentText("Progres unduhan $p%...")
+                        .setProgress(100, p, p <= 0)
+                        .setOngoing(true)
+                        .setAutoCancel(false)
+                }
+                "installing", "ready" -> {
+                    builder
+                        .setContentTitle("Pembaruan WargaKITA $safeVer siap dipasang")
+                        .setContentText("Unduhan 100% selesai. Ketuk untuk memasang APK.")
+                        .setProgress(0, 0, false)
+                        .setOngoing(false)
+                        .setAutoCancel(true)
+                    if (apkFile != null && apkFile.exists()) {
+                        val apkUri = FileProvider.getUriForFile(
+                            this,
+                            "${BuildConfig.APPLICATION_ID}.fileprovider",
+                            apkFile
+                        )
+                        val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(apkUri, "application/vnd.android.package-archive")
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        val pi = PendingIntent.getActivity(
+                            this,
+                            apkUpdateNotifId,
+                            installIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                        builder.setContentIntent(pi)
+                    }
+                }
+                "error" -> {
+                    builder
+                        .setContentTitle("Gagal mengunduh WargaKITA $safeVer")
+                        .setContentText(errorMessage ?: "Silakan coba unduh ulang dari Pengaturan.")
+                        .setProgress(0, 0, false)
+                        .setOngoing(false)
+                        .setAutoCancel(true)
+                }
+                else -> return
+            }
+            nm.notify(apkUpdateNotifId, builder.build())
+        } catch (_: SecurityException) {
+        } catch (_: Exception) {}
+    }
+
+    private fun launchApkInstaller(outFile: File, downloaded: Long, totalBytes: Long) {
+        runOnUiThread {
+            try {
+                val apkUri = FileProvider.getUriForFile(this@MainActivity, "${BuildConfig.APPLICATION_ID}.fileprovider", outFile)
+                val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(apkUri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(installIntent)
+            } catch (e: Exception) {
+                emitApkProgress("error", 0, downloaded, totalBytes, e.message ?: "Gagal membuka pemasang APK Android.")
+            }
+        }
+    }
+
     private fun emitApkProgress(status: String, pct: Int, downloaded: Long, total: Long, message: String) {
         val qs = JSONObject.quote(status)
         val qm = JSONObject.quote(message)
@@ -265,13 +378,26 @@ class MainActivity : AppCompatActivity() {
         WebViewSecurityPolicy.isAllowedDriveUrl(rawUrl)
 
     private fun startInAppApkDownload(apkUrl: String, versionLabel: String) {
+        if (isDownloadingApk) {
+            return
+        }
+        val cached = lastDownloadedApkFile
+        if (lastDownloadedApkUrl == apkUrl && cached != null && cached.exists() && cached.length() >= 100_000L) {
+            val sz = cached.length()
+            emitApkProgress("installing", 100, sz, sz, "Membuka pemasang APK...")
+            updateApkDownloadNotification("ready", 100, versionLabel, cached)
+            launchApkInstaller(cached, sz, sz)
+            return
+        }
+        isDownloadingApk = true
         Thread {
             var conn: HttpURLConnection? = null
             try {
                 if (!isAllowedApkUrl(apkUrl)) {
                     throw Exception("Sumber unduhan APK tidak diizinkan.")
                 }
-                emitApkProgress("downloading", 2, 0L, 0L, "Menghubungkan ke server unduhan...")
+                emitApkProgress("downloading", 0, 0L, 0L, "Menghubungkan ke server unduhan...")
+                updateApkDownloadNotification("downloading", 0, versionLabel)
                 var currentUrl = apkUrl
                 var redirects = 0
                 while (redirects < 6) {
@@ -314,6 +440,8 @@ class MainActivity : AppCompatActivity() {
                 var downloaded = 0L
                 var lastPct = -1
                 var lastEmitTime = 0L
+                var lastNotifPct = -1
+                var lastNotifTime = 0L
                 activeConn.inputStream.use { input ->
                     FileOutputStream(outFile).use { output ->
                         val buf = ByteArray(16384)
@@ -324,7 +452,7 @@ class MainActivity : AppCompatActivity() {
                             downloaded += read
                             val now = System.currentTimeMillis()
                             val pct = if (totalBytes > 0L) {
-                                ((downloaded * 99L) / totalBytes).toInt().coerceIn(3, 99)
+                                ((downloaded * 99L) / totalBytes).toInt().coerceIn(1, 99)
                             } else {
                                 minOf(95, 5 + (downloaded / (300L * 1024L)).toInt() * 3)
                             }
@@ -332,6 +460,11 @@ class MainActivity : AppCompatActivity() {
                                 lastPct = pct
                                 lastEmitTime = now
                                 emitApkProgress("downloading", pct, downloaded, totalBytes, "")
+                            }
+                            if (pct != lastNotifPct && (now - lastNotifTime >= 250L || pct - lastNotifPct >= 2)) {
+                                lastNotifPct = pct
+                                lastNotifTime = now
+                                updateApkDownloadNotification("downloading", pct, versionLabel)
                             }
                         }
                         output.flush()
@@ -344,22 +477,17 @@ class MainActivity : AppCompatActivity() {
                     throw Exception("Berkas APK tidak lengkap atau bukan paket APK yang valid.")
                 }
 
+                lastDownloadedApkUrl = apkUrl
+                lastDownloadedApkFile = outFile
                 emitApkProgress("installing", 100, downloaded, if (totalBytes > 0L) totalBytes else downloaded, "Unduhan selesai! Membuka pemasang APK...")
-                runOnUiThread {
-                    try {
-                        val apkUri = FileProvider.getUriForFile(this@MainActivity, "${BuildConfig.APPLICATION_ID}.fileprovider", outFile)
-                        val installIntent = Intent(Intent.ACTION_VIEW).apply {
-                            setDataAndType(apkUri, "application/vnd.android.package-archive")
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                        }
-                        startActivity(installIntent)
-                    } catch (e: Exception) {
-                        emitApkProgress("error", 0, downloaded, totalBytes, e.message ?: "Gagal membuka pemasang APK Android.")
-                    }
-                }
+                updateApkDownloadNotification("ready", 100, versionLabel, outFile)
+                launchApkInstaller(outFile, downloaded, totalBytes)
             } catch (e: Exception) {
-                emitApkProgress("error", 0, 0L, 0L, e.message ?: "Gagal mengunduh pembaruan APK.")
+                val errMsg = e.message ?: "Gagal mengunduh pembaruan APK."
+                emitApkProgress("error", 0, 0L, 0L, errMsg)
+                updateApkDownloadNotification("error", 0, versionLabel, null, errMsg)
             } finally {
+                isDownloadingApk = false
                 try { conn?.disconnect() } catch (_: Exception) {}
             }
         }.start()

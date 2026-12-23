@@ -1613,15 +1613,128 @@
       border: 1px solid var(--wk-bubble-border, rgba(59, 130, 246, 0.22));
       border-radius: 22px 22px 6px 22px;
     }
-    .nawak-bot-bubble {
-      background: var(--ng-bot-bubble, var(--color-surface-subtle));
+    .nawak-bot-unboxed {
+      background: transparent;
+      border: none;
+      padding: 2px 0;
       color: var(--ng-text, var(--color-text));
-      border: 1px solid var(--wk-bubble-border, var(--ng-border));
-      border-radius: 22px 22px 22px 6px;
     }
+    .nawak-md-card {
+      margin: 10px 0;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    html.wk-dark .nawak-md-card {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: #0b1120;
+    }
+    .nawak-md-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nawak-md-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+      transition: opacity 150ms ease, background 150ms ease;
+      cursor: pointer;
+    }
+    .nawak-md-copy-btn:active { opacity: 0.72; }
+    .nawak-md-pre {
+      margin: 0;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #e2e8f0;
+    }
+    .nawak-bot-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+    }
+    .nawak-bot-act-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ng-done-step);
+      background: transparent;
+      transition: background 150ms ease, color 150ms ease, transform 120ms ease;
+      cursor: pointer;
+    }
+    .nawak-bot-act-btn:hover { background: var(--ng-user-bubble); color: var(--ng-text); }
+    .nawak-bot-act-btn:active { transform: scale(0.92); }
+    .nawak-bot-act-btn.is-active { color: #3b82f6; background: rgba(59, 130, 246, 0.14); }
+    .nawak-bot-act-btn.is-neg { color: #f43f5e; background: rgba(244, 63, 94, 0.14); }
+    .nawak-route-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ng-done-step);
+      opacity: 0.78;
+      letter-spacing: 0.01em;
+    }
+    .nawak-scroll-bottom-btn {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(92px + max(14px, var(--wk-inset-bottom)));
+      z-index: 30;
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(241, 245, 249, 0.88);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      transition: opacity 180ms ease, transform 180ms ease;
+      cursor: pointer;
+    }
+    html.wk-dark .nawak-scroll-bottom-btn {
+      background: rgba(20, 26, 40, 0.78);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .nawak-scroll-bottom-btn:active { transform: translateX(-50%) scale(0.92); }
     @keyframes nawakSpinSlow { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.1); } 100% { transform: rotate(360deg) scale(1); } }
     .nawak-think-spin { animation: nawakSpinSlow 2.2s linear infinite; transform-origin: center; }
     .nawak-process-box { background: transparent !important; border: none !important; padding: 2px 0 !important; }
+    .nawak-process-box summary::-webkit-details-marker { display: none; }
+    .nawak-process-box:not([open]) .nawak-think-hide { display: none; }
+    .nawak-process-box[open] .nawak-think-show { display: none; }
+    .nawak-process-box .nawak-think-chev { transition: transform 180ms ease; }
+    .nawak-process-box[open] .nawak-think-chev { transform: rotate(180deg); }
     html.wk-dark .nawak-process-box { background: transparent !important; border: none !important; }
     html.wk-dark .nawak-process-box summary { color: #e2e8f0 !important; }
     html.wk-dark .nawak-process-box .nawak-step-lbl { color: #cbd5e1 !important; }
@@ -1660,7 +1773,7 @@
       --ng-close-bg: #ffffff;
       --ng-close-fg: #111111;
     }
-    /* NawakAi v2.0.7: White eyes alive blink + detached + composer dock scrim */
+    /* NawakAi v2.0.7 + v2.0.8: White eyes alive blink + symmetric header/composer glass scrims */
     @keyframes nawakAliveEyes {
       0%, 38%, 44%, 82%, 88%, 100% { transform: scaleY(1) translateY(0) translateX(0); }
       41% { transform: scaleY(0.10) translateY(1px) translateX(0); }
@@ -1675,6 +1788,50 @@
     html:not(.wk-dark) .nawak-eyes-on-surface {
       filter: brightness(0) saturate(100%) drop-shadow(0 2px 10px rgba(15, 23, 42, 0.16));
     }
+    .nawak-header-scrim {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      border-bottom: none !important;
+      padding: 10px 16px 24px;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.62) 56%, rgba(255, 255, 255, 0.18) 84%, transparent 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+    }
+    html.wk-dark .nawak-header-scrim {
+      background: linear-gradient(to bottom, rgba(4, 8, 18, 0.90) 0%, rgba(4, 8, 18, 0.56) 56%, rgba(4, 8, 18, 0.14) 84%, transparent 100%);
+    }
+    .nawak-header-scrim > * {
+      pointer-events: auto;
+    }
+    .nawak-header-scrim #nawakClearBtn,
+    .nawak-header-scrim #closeModalBtn {
+      background: rgba(241, 245, 249, 0.78) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+    }
+    html.wk-dark .nawak-header-scrim #nawakClearBtn,
+    html.wk-dark .nawak-header-scrim #closeModalBtn {
+      background: rgba(20, 26, 40, 0.68) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc !important;
+    }
+    .nawak-header-scrim .nawak-header-pill {
+      background: rgba(241, 245, 249, 0.78) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-color: rgba(15, 23, 42, 0.10) !important;
+    }
+    html.wk-dark .nawak-header-scrim .nawak-header-pill {
+      background: rgba(20, 26, 40, 0.68) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+    }
     .nawak-composer-dock-scrim {
       position: absolute;
       left: 0;
@@ -1683,14 +1840,14 @@
       z-index: 25;
       padding: 28px 16px max(14px, var(--wk-inset-bottom));
       pointer-events: none;
-      background: linear-gradient(to top, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.76) 52%, rgba(255, 255, 255, 0.28) 82%, transparent 100%);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: linear-gradient(to top, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.68) 52%, rgba(255, 255, 255, 0.22) 84%, transparent 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       -webkit-mask-image: linear-gradient(to top, #000 72%, transparent 100%);
       mask-image: linear-gradient(to top, #000 72%, transparent 100%);
     }
     html.wk-dark .nawak-composer-dock-scrim {
-      background: linear-gradient(to top, rgba(4, 8, 18, 0.94) 0%, rgba(4, 8, 18, 0.72) 52%, rgba(4, 8, 18, 0.28) 82%, transparent 100%);
+      background: linear-gradient(to top, rgba(4, 8, 18, 0.92) 0%, rgba(4, 8, 18, 0.62) 52%, rgba(4, 8, 18, 0.18) 84%, transparent 100%);
     }
     .nawak-composer-dock-scrim > * {
       pointer-events: auto;
@@ -1717,7 +1874,7 @@
       transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
     }
     html.wk-dark .nawak-plus-detached {
-      background: rgba(17, 25, 44, 0.62);
+      background: rgba(20, 26, 40, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.16);
       color: #f8fafc;
     }
@@ -1738,11 +1895,21 @@
       transition: border-color 180ms ease, background 180ms ease;
     }
     html.wk-dark .nawak-composer-capsule {
-      background: rgba(17, 25, 44, 0.62);
+      background: rgba(20, 26, 40, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.16);
     }
     .nawak-composer-capsule.is-listening {
       border-color: #3b82f6 !important;
+    }
+    html.wk-reduced-glass .nawak-header-scrim {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      -webkit-mask-image: none !important;
+      mask-image: none !important;
+      background: linear-gradient(to bottom, #f8fafc 0%, rgba(248, 250, 252, 0.92) 52%, rgba(248, 250, 252, 0.42) 80%, transparent 100%) !important;
+    }
+    html.wk-dark.wk-reduced-glass .nawak-header-scrim {
+      background: linear-gradient(to bottom, #000000 0%, rgba(0, 0, 0, 0.90) 52%, rgba(0, 0, 0, 0.42) 80%, transparent 100%) !important;
     }
     html.wk-reduced-glass .nawak-composer-dock-scrim {
       backdrop-filter: none !important;
@@ -1752,21 +1919,28 @@
       background: linear-gradient(to top, #f8fafc 0%, rgba(248, 250, 252, 0.92) 48%, rgba(248, 250, 252, 0.48) 76%, transparent 100%) !important;
     }
     html.wk-dark.wk-reduced-glass .nawak-composer-dock-scrim {
-      background: linear-gradient(to top, #070d1c 0%, rgba(7, 13, 28, 0.92) 48%, rgba(7, 13, 28, 0.48) 76%, transparent 100%) !important;
+      background: linear-gradient(to top, #000000 0%, rgba(0, 0, 0, 0.92) 48%, rgba(0, 0, 0, 0.48) 76%, transparent 100%) !important;
     }
     html.wk-reduced-glass .nawak-plus-detached,
-    html.wk-reduced-glass .nawak-composer-capsule {
+    html.wk-reduced-glass .nawak-composer-capsule,
+    html.wk-reduced-glass .nawak-header-scrim #nawakClearBtn,
+    html.wk-reduced-glass .nawak-header-scrim #closeModalBtn,
+    html.wk-reduced-glass .nawak-header-scrim .nawak-header-pill {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       background: var(--ng-input) !important;
       border-color: var(--ng-border) !important;
     }
     html.wk-dark.wk-reduced-glass .nawak-plus-detached,
-    html.wk-dark.wk-reduced-glass .nawak-composer-capsule {
+    html.wk-dark.wk-reduced-glass .nawak-composer-capsule,
+    html.wk-dark.wk-reduced-glass .nawak-header-scrim #nawakClearBtn,
+    html.wk-dark.wk-reduced-glass .nawak-header-scrim #closeModalBtn,
+    html.wk-dark.wk-reduced-glass .nawak-header-scrim .nawak-header-pill {
       background: #141926 !important;
       border-color: rgba(255, 255, 255, 0.10) !important;
     }
     @media (prefers-reduced-transparency: reduce) {
+      .nawak-header-scrim,
       .nawak-composer-dock-scrim {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -1774,7 +1948,10 @@
         mask-image: none !important;
       }
       .nawak-plus-detached,
-      .nawak-composer-capsule {
+      .nawak-composer-capsule,
+      .nawak-header-scrim #nawakClearBtn,
+      .nawak-header-scrim #closeModalBtn,
+      .nawak-header-scrim .nawak-header-pill {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         background: var(--ng-input) !important;
@@ -1816,9 +1993,12 @@
     }
     #nawakChatScroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
     .nawak-attach-popover {
+      z-index: 60 !important;
       animation: nawakMenuPop 170ms var(--motion-spring) forwards;
       transform-origin: bottom left;
       will-change: transform, opacity;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
     }
     .nawak-pop-out {
       animation: nawakAndroidClose 180ms ease-in forwards;
@@ -3161,12 +3341,12 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.0.7";
-const APP_VERSION_CODE = 57;
+const APP_VERSION = "v2.0.8";
+const APP_VERSION_CODE = 58;
 const APP_RELEASE_NOTES = [
-  "Ikon Proses NawakAI dan beranda 'Ada yang bisa dibantu?' kini menggunakan 8 ekspresi mata putih resmi WebP dengan animasi kedip halus dan pergantian frame otomatis.",
-  "Chatbox NawakAI diperbarui mengikuti gaya resmi NawakAi dengan tombol + bulat terpisah (56×56px) di kiri kapsul, mendukung mode Transparan + Blur (scrim gelap) dan Solid (OLED).",
-  "Tombol mengambang NawakAI kini tampil sebagai dock ngintip dinamis (miring ±26° di sisi kiri/kanan), keluar tegak saat greeting aktif, dan auto-snap ke tepi terdekat saat digeser."
+  "Engine NawakAI Hybrid dengan intent router cerdas (Jalur Cepat lokal instan, Jalur Pintar streaming SSE via BFF NawakAi dengan auto-fallback Supabase, dan sanitasi otomatis NIK/KK/HP).",
+  "Skill lanjutan role-gated (gambar, pencarian ringan, PDF/Excel/Word) lengkap dengan kuota harian lokal serta tampilan jawaban bot unboxed, blok markdown Salin, baris aksi Like/Dislike/Share/Copy/TTS, dan tombol scroll bawah.",
+  "Header & composer NawakAI simetris dengan scrim kaca gelap tipis, proses berpikir resmi tanpa bullet besar, pill switcher RT 17 di Pengaturan, serta auto-download APK berprogress bar notifikasi 0–100%."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";
@@ -6243,13 +6423,37 @@ function stripForSpeech(txt) {
 }
 
 function formatNawakMarkdown(raw) {
-  let txt = String(raw || "").trim()
+  const codeBlocks = [];
+  let src = String(raw || "").trim().replace(/\r\n/g, "\n");
+  src = src.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    const cleanLang = (String(lang || "").trim().toLowerCase() || "markdown").replace(/[^a-z0-9_-]/g, "");
+    const escCode = String(code || "").replace(/\n$/, "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    const idx = codeBlocks.length;
+    codeBlocks.push(
+      `<div class="nawak-md-card">` +
+        `<div class="nawak-md-card-head">` +
+          `<span>${cleanLang}</span>` +
+          `<button type="button" class="nawak-md-copy-btn" data-nawak-code-copy="${idx}">` +
+            `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>` +
+            `<span>Salin</span>` +
+          `</button>` +
+        `</div>` +
+        `<pre class="nawak-md-pre"><code>${escCode}</code></pre>` +
+      `</div>`
+    );
+    return `\u0000WK_CODE_${idx}\u0000`;
+  });
+  let txt = src
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
   txt = txt.replace(/\*\*([^*\n]+?)\*\*/g, '<strong class="font-bold">$1</strong>');
   txt = txt.replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
   txt = txt.replace(/`([^`\n]+?)`/g, '<code class="px-1 py-0.5 rounded font-mono text-[12px]" style="background: var(--ng-user-bubble);">$1</code>');
+  txt = txt.replace(/\u0000WK_CODE_(\d+)\u0000/g, (_, idx) => codeBlocks[Number(idx)] || "");
   return txt;
 }
 
@@ -8636,6 +8840,7 @@ function renderSettingsView() {
   const modeText = state.themeMode === "dark" ? tr("theme_dark") : (state.themeMode === "light" ? tr("theme_light") : tr("theme_system"));
   const cardStyleText = (state.glassMode || "on") === "on" ? tr("card_glass") : tr("card_solid");
   const activeTenant = getActiveTenant();
+  const isDevAdmin = state.profile?.role === "developer_admin";
   const header = `
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -8647,7 +8852,18 @@ function renderSettingsView() {
           <p class="text-xs text-slate-500 truncate">${escHtml(tr("settings_sub"))}</p>
         </div>
       </div>
-      <span class="wk-bento-badge is-accent">${escHtml(activeTenant.shortName)}</span>
+      ${isDevAdmin ? `
+        <button id="switchTenantBtn" type="button" title="${escHtml(tr("set_switch_env"))} (${escHtml(activeTenant.shortName)})" aria-label="${escHtml(tr("set_switch_env"))}" class="wk-gear-pill-btn h-10 px-3.5 rounded-full no-print">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+          <span>${escHtml(activeTenant.shortName)}</span>
+          <svg class="w-3.5 h-3.5 opacity-75 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4M16 15l-4 4-4-4"/></svg>
+        </button>
+      ` : `
+        <span class="wk-gear-pill-btn h-10 px-3.5 rounded-full cursor-default select-none pointer-events-none no-print">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+          <span>${escHtml(activeTenant.shortName)}</span>
+        </span>
+      `}
     </div>
   `;
   const body = `
@@ -8766,14 +8982,42 @@ function renderSettingsView() {
               ${APP_RELEASE_NOTES.map(note => `<div class="flex items-start gap-1.5"><span class="text-[#1d4ed8] font-bold shrink-0">&bull;</span><span>${escHtml(note)}</span></div>`).join("")}
             </div>
           </div>
-          ${state.updateInfo ? `<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2.5 text-xs"><div class="flex items-center gap-2 font-semibold text-emerald-800 min-w-0">${IC.spark("w-4 h-4 shrink-0")}<span class="truncate">${escHtml(tr("set_upd_avail"))} <strong>${escHtml(state.updateInfo.version)}</strong></span></div><button id="openUpdateModalBtn" type="button" class="px-3 py-1 rounded-full bg-emerald-600 text-white font-semibold shrink-0">${escHtml(tr("btn_view"))}</button></div>` : ''}
-          <div class="grid grid-cols-1 gap-2">
-            ${state.profile?.role === "developer_admin" ? `<button id="switchTenantBtn" type="button" class="w-full h-11 rounded-full m3-hero-tonal text-xs font-bold flex items-center justify-center gap-2">${IC.refresh("w-3.5 h-3.5")}<span>${escHtml(tr("set_switch_env"))} (${escHtml(activeTenant.shortName)})</span></button>` : ''}
-            <button id="directDownloadApkBtn" type="button" class="w-full h-11 btn-accent rounded-full text-xs font-semibold flex items-center justify-center gap-2">${IC.download("w-4 h-4")}<span>${escHtml(tr("dl_apk"))}</span></button>
-            <button id="checkUpdateManualBtn" type="button" class="w-full h-11 rounded-full m3-tonal-surface text-slate-700 text-xs font-semibold flex items-center justify-center gap-2">${IC.refresh("w-3.5 h-3.5")}<span>${escHtml(tr("check_upd"))}</span></button>
-          </div>
+          ${(() => {
+            const updBtnView = typeof getUnifiedUpdateBtnView === "function" ? getUnifiedUpdateBtnView() : { label: tr("check_upd"), isAccent: false, showBar: false, pct: 0, disabled: false };
+            return `
+              <div class="space-y-2">
+                <button id="wkUnifiedUpdateBtn" type="button" ${updBtnView.disabled ? 'disabled' : ''} class="w-full h-11 rounded-full text-xs font-semibold flex items-center justify-center gap-2 transition ${updBtnView.isAccent ? 'btn-accent' : 'm3-tonal-surface text-slate-700'} ${updBtnView.disabled ? 'opacity-80' : ''}">
+                  <span id="wkUnifiedUpdateIcon" class="inline-flex items-center justify-center shrink-0">${updBtnView.isAccent ? IC.download("w-4 h-4") : IC.refresh("w-3.5 h-3.5")}</span>
+                  <span id="wkUnifiedUpdateLabel">${escHtml(updBtnView.label)}</span>
+                </button>
+                <div id="wkSettingsApkBarWrap" class="${updBtnView.showBar ? '' : 'hidden'} w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                  <div id="wkSettingsApkBar" class="h-full rounded-full bg-[#1d4ed8] transition-all duration-150" style="width:${updBtnView.pct || 0}%"></div>
+                </div>
+              </div>
+            `;
+          })()}
         </div>
       </div>
+      ${isDevAdmin ? `
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Konfigurasi NawakAI Hub (Developer)</p>
+        <div class="flat-card p-4 space-y-3 no-print text-xs">
+          <div class="space-y-1">
+            <label for="wkBffUrlInput" class="font-bold text-slate-700 block">URL BFF NawakAi (Opsional)</label>
+            <input id="wkBffUrlInput" type="url" value="${escHtml(typeof getNawakBffBaseUrl === 'function' ? getNawakBffBaseUrl() : '')}" placeholder="https://nawakai-hub.example.com" class="w-full h-10 px-3 rounded-xl border m3-tonal-surface text-xs focus:outline-none" />
+            <p class="text-[11px] text-slate-500">Kosongkan untuk auto-fallback ke Supabase Edge Function. Konteks NIK/KK/HP disensor otomatis sebelum dikirim.</p>
+          </div>
+          <label class="flex items-center justify-between gap-3 pt-1 cursor-pointer">
+            <span class="min-w-0">
+              <span class="font-bold text-slate-700 block">Buka Skill Hub untuk Semua Role</span>
+              <span class="text-[11px] text-slate-500 block">Default nonaktif (khusus Developer &amp; Pengurus).</span>
+            </span>
+            <input id="wkPublicSkillsToggle" type="checkbox" ${localStorage.getItem("wk_nawakai_public_skills") === "1" ? "checked" : ""} class="w-4 h-4 accent-[#1d4ed8] shrink-0" />
+          </label>
+          <button id="wkSaveBffCfgBtn" type="button" class="w-full h-10 rounded-full m3-hero-tonal text-xs font-bold flex items-center justify-center gap-2">Simpan Konfigurasi Hub</button>
+        </div>
+      </div>
+      ` : ''}
     </div>
   `;
   return { header, body };
@@ -9195,7 +9439,41 @@ function compareVersions(v1, v2) {
   return 0;
 }
 
-window.wkApkDlState = { active: false, assetStamp: "" };
+window.wkApkDlState = { active: false, status: "idle", pct: 0, assetStamp: "", readyVersion: "", autoStartedFor: "" };
+function getUnifiedUpdateBtnView() {
+  const dl = window.wkApkDlState || {};
+  const info = state.updateInfo;
+  const targetVer = (info && info.version) || dl.readyVersion || "";
+  if (dl.active && (dl.status === "starting" || dl.status === "downloading")) {
+    const p = Math.max(0, Math.min(100, Number(dl.pct) || 0));
+    return { label: `Mengunduh… ${p}%`, isAccent: true, showBar: true, pct: p, disabled: true };
+  }
+  if (dl.status === "installing" || dl.status === "ready") {
+    return { label: `Pasang Pembaruan${targetVer ? ` (${targetVer})` : ""}`, isAccent: true, showBar: true, pct: 100, disabled: false };
+  }
+  if (info && info.downloadUrl) {
+    return { label: `Unduh APK Terbaru (${info.version})`, isAccent: true, showBar: false, pct: 0, disabled: false };
+  }
+  return { label: tr("check_upd"), isAccent: false, showBar: false, pct: 0, disabled: false };
+}
+function syncUnifiedUpdateBtnUI() {
+  const btn = document.getElementById("wkUnifiedUpdateBtn");
+  const lbl = document.getElementById("wkUnifiedUpdateLabel");
+  const ico = document.getElementById("wkUnifiedUpdateIcon");
+  const barWrap = document.getElementById("wkSettingsApkBarWrap");
+  const bar = document.getElementById("wkSettingsApkBar");
+  if (!btn) return;
+  const v = getUnifiedUpdateBtnView();
+  if (lbl) lbl.textContent = v.label;
+  if (ico) ico.innerHTML = v.isAccent ? IC.download("w-4 h-4") : IC.refresh("w-3.5 h-3.5");
+  btn.disabled = !!v.disabled;
+  btn.classList.toggle("btn-accent", !!v.isAccent);
+  btn.classList.toggle("m3-tonal-surface", !v.isAccent);
+  btn.classList.toggle("text-slate-700", !v.isAccent);
+  btn.classList.toggle("opacity-80", !!v.disabled);
+  if (barWrap) barWrap.classList.toggle("hidden", !v.showBar);
+  if (bar) bar.style.width = `${v.pct || 0}%`;
+}
 window.wkOnApkDownloadProgress = function(status, pct, downloadedBytes, totalBytes, message) {
   const wrap = document.getElementById("wkApkDlProgressWrap");
   const bar = document.getElementById("wkApkDlBar");
@@ -9205,22 +9483,27 @@ window.wkOnApkDownloadProgress = function(status, pct, downloadedBytes, totalByt
   const fmtMb = (b) => b > 0 ? `${(b / (1024 * 1024)).toFixed(1)} MB` : "";
   if (wrap) wrap.classList.remove("hidden");
   const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  window.wkApkDlState.status = status || "idle";
+  window.wkApkDlState.pct = p;
   if (bar) bar.style.width = `${p}%`;
   if (pctEl) pctEl.textContent = `${p}%`;
   if (status === "starting" || status === "downloading") {
     window.wkApkDlState.active = true;
-    if (btn) { btn.disabled = true; btn.classList.add("opacity-70"); btn.innerHTML = `Mengunduh Pembaruan (${p}%)...`; }
+    if (btn) { btn.disabled = true; btn.classList.add("opacity-70"); btn.innerHTML = `Mengunduh… ${p}%`; }
     const sizeLabel = totalBytes > 0 ? ` (${fmtMb(downloadedBytes)} / ${fmtMb(totalBytes)})` : (downloadedBytes > 0 ? ` (${fmtMb(downloadedBytes)})` : "");
     if (stEl) stEl.textContent = `Mengunduh APK langsung di dalam aplikasi${sizeLabel}`;
-  } else if (status === "installing") {
+  } else if (status === "installing" || status === "ready") {
     window.wkApkDlState.active = false;
+    window.wkApkDlState.pct = 100;
+    if (state.updateInfo && state.updateInfo.version) window.wkApkDlState.readyVersion = state.updateInfo.version;
     if (window.wkApkDlState.assetStamp) {
       try { localStorage.setItem("wk_applied_asset_stamp", window.wkApkDlState.assetStamp); } catch (_) {}
     }
     if (bar) bar.style.width = "100%";
     if (pctEl) pctEl.textContent = "100%";
-    if (stEl) stEl.textContent = "Unduhan selesai! Membuka pemasang APK Android...";
-    if (btn) { btn.disabled = false; btn.classList.remove("opacity-70"); btn.innerHTML = `${IC.download("w-4 h-4")} Pasang Ulang APK`; }
+    if (stEl) stEl.textContent = "Unduhan selesai! Ketuk tombol di bawah untuk memasang APK.";
+    const rVer = window.wkApkDlState.readyVersion ? ` (${window.wkApkDlState.readyVersion})` : "";
+    if (btn) { btn.disabled = false; btn.classList.remove("opacity-70"); btn.innerHTML = `${IC.download("w-4 h-4")} Pasang Pembaruan${rVer}`; }
   } else if (status === "permission") {
     window.wkApkDlState.active = false;
     if (stEl) stEl.textContent = message || "Izinkan pemasangan APK di Pengaturan Android, unduhan akan lanjut otomatis.";
@@ -9231,6 +9514,7 @@ window.wkOnApkDownloadProgress = function(status, pct, downloadedBytes, totalByt
     if (btn) { btn.disabled = false; btn.classList.remove("opacity-70"); btn.innerHTML = `${IC.download("w-4 h-4")} Coba Unduh Lagi`; }
     showToast(message || "Gagal mengunduh update APK.");
   }
+  syncUnifiedUpdateBtnUI();
 };
 
 function getInstalledVersionCode() {
@@ -9394,17 +9678,29 @@ async function checkAppUpdate(manual = false) {
       };
       state.updateInfo = info;
       if (typeof render === "function") render();
-      sendPhoneNotif(
-        `Update WargaKITA ${latestTag} Tersedia`,
-        `Versi terpasang ${APP_VERSION}. Ketuk untuk mengunduh & memasang langsung di aplikasi.`
-      );
+      const autoKey = `${info.version}:${info.versionCode || 0}:${info.assetStamp || ""}`;
+      const hasNativeUpdater = !!(window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstallApk === "function");
+      if (hasNativeUpdater && !(window.wkApkDlState && window.wkApkDlState.active) && window.wkApkDlState.autoStartedFor !== autoKey) {
+        window.wkApkDlState.autoStartedFor = autoKey;
+        sendPhoneNotif(
+          `Update WargaKITA ${latestTag} Tersedia`,
+          `Mengunduh otomatis pembaruan ${latestTag} di latar belakang...`
+        );
+        startInAppApkUpdate(info);
+      } else {
+        sendPhoneNotif(
+          `Update WargaKITA ${latestTag} Tersedia`,
+          `Versi terpasang ${APP_VERSION}. Ketuk untuk mengunduh & memasang langsung di aplikasi.`
+        );
+      }
       const modalRoot = document.getElementById("modalRoot");
       const canAutoPopup = manual || !modalRoot || modalRoot.classList.contains("hidden");
-      if (canAutoPopup && !(window.wkApkDlState && window.wkApkDlState.active)) {
+      if (canAutoPopup && !hasNativeUpdater && !(window.wkApkDlState && window.wkApkDlState.active)) {
         setNawakMood("update", "update", 8000);
         setTimeout(() => playNawakVoice("update"), 320);
         showUpdateAvailableModal(info);
       }
+      syncUnifiedUpdateBtnUI();
       return info;
     } else {
       state.updateInfo = null;
@@ -9551,76 +9847,414 @@ function buildNawakContext() {
   };
 }
 
+// ============================================================================
+// NawakAI v2.0.8 Hybrid Engine: Router, Templates, Sanitizer, SSE & Skills
+// ============================================================================
+function getNawakBffBaseUrl() {
+  try {
+    return String(localStorage.getItem("wk_nawakai_bff_url") || "").trim().replace(/\/+$/, "");
+  } catch (_) {
+    return "";
+  }
+}
+
+function isNawakPublicSkillsEnabled() {
+  try {
+    return localStorage.getItem("wk_nawakai_public_skills") === "1";
+  } catch (_) {
+    return false;
+  }
+}
+
+function canUseNawakExternalSkill() {
+  const role = String(state.profile?.role || "").toLowerCase();
+  if (role === "developer_admin") return true;
+  if (["pak_rt", "wakil_rt", "sekretaris", "bendahara", "pengurus"].includes(role)) return true;
+  return isNawakPublicSkillsEnabled();
+}
+
+const NAWAK_SKILL_QUOTA_LIMITS = {
+  smart_image: 5,
+  smart_search: 15,
+  smart_office: 5
+};
+
+function getNawakQuotaKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `wk_nawakai_skill_quota_${y}${m}${day}`;
+}
+
+function getNawakSkillQuota() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(getNawakQuotaKey()) || "{}");
+    return {
+      smart_image: Number(raw.smart_image || 0),
+      smart_search: Number(raw.smart_search || 0),
+      smart_office: Number(raw.smart_office || 0)
+    };
+  } catch (_) {
+    return { smart_image: 0, smart_search: 0, smart_office: 0 };
+  }
+}
+
+function consumeNawakSkillQuota(route) {
+  const role = String(state.profile?.role || "").toLowerCase();
+  if (role === "developer_admin") return { ok: true, remaining: 999 };
+  const bucket = (route === "smart_pdf" || route === "smart_excel" || route === "smart_word") ? "smart_office" : route;
+  const limit = NAWAK_SKILL_QUOTA_LIMITS[bucket] || 5;
+  const q = getNawakSkillQuota();
+  if ((q[bucket] || 0) >= limit) {
+    return { ok: false, limit, remaining: 0, bucket };
+  }
+  q[bucket] = (q[bucket] || 0) + 1;
+  try { localStorage.setItem(getNawakQuotaKey(), JSON.stringify(q)); } catch (_) {}
+  return { ok: true, limit, remaining: Math.max(0, limit - q[bucket]), bucket };
+}
+
+const NAWAK_RT_PROMPT_TEMPLATES = {
+  undangan_kerja_bakti: "Susun undangan kerja bakti warga yang formal namun santun untuk grup WhatsApp RT. Cantumkan tempat tanggal, jam, lokasi, daftar perlengkapan yang perlu dibawa, dan penutup sopan.",
+  imbauan_iuran: "Susun imbauan pembayaran iuran bulanan RT yang sopan, informatif, tidak menyinggung, serta mudah dibaca di layar HP untuk grup WhatsApp warga.",
+  berita_duka: "Susun pengumuman berita duka (lelayu) dengan bahasa halus, doa singkat, serta tempat/detail takziah dan pemakaman yang siap dilengkapi pengurus.",
+  rekap_kas_wa: "Susun rekap kas RT ringkas menggunakan poin angka agar mudah dipindai di layar HP, berdasarkan metrik agregat yang tersedia.",
+  surat_pengantar: "Susun draf surat pengantar resmi RT/RW siap salin ke dokumen dengan kop singkat, placeholder identitas (kosongkan NIK/KK asli), keperluan, dan blok tanda tangan."
+};
+
+function matchNawakRtTemplate(query) {
+  const q = String(query || "").toLowerCase();
+  if (/kerja\s*bakti|gotong\s*royong|bersih\s*(desa|rt|lingkungan)/.test(q)) {
+    return { id: "undangan_kerja_bakti", prompt: NAWAK_RT_PROMPT_TEMPLATES.undangan_kerja_bakti };
+  }
+  if (/imbauan|pengingat|tagih|iuran/.test(q) && /(buat|draf|wa|pengumuman|pesan|kirim)/.test(q)) {
+    return { id: "imbauan_iuran", prompt: NAWAK_RT_PROMPT_TEMPLATES.imbauan_iuran };
+  }
+  if (/duka|lelayu|meninggal|wafat|takziah|tahlil/.test(q)) {
+    return { id: "berita_duka", prompt: NAWAK_RT_PROMPT_TEMPLATES.berita_duka };
+  }
+  if (/rekap.*(kas|wa)|kas.*wa|ringkasan.*wa/.test(q)) {
+    return { id: "rekap_kas_wa", prompt: NAWAK_RT_PROMPT_TEMPLATES.rekap_kas_wa };
+  }
+  if (/surat\s*pengantar|domisili|keterangan\s*rt/.test(q)) {
+    return { id: "surat_pengantar", prompt: NAWAK_RT_PROMPT_TEMPLATES.surat_pengantar };
+  }
+  return null;
+}
+
+function classifyNawakRoute(query) {
+  const q = String(query || "").toLowerCase().trim();
+  if (!q) return "fast_local";
+  // Office document skills
+  if (/(buat|bikin|export|cetak|dokumen|laporan|unduh)\s+pdf\b|\bpdf\b.*(buat|bikin|laporan|dokumen)/i.test(q)) return "smart_pdf";
+  if (/(buat|bikin|export|rekap|spreadsheet)\s+(excel|xlsx)\b|\b(excel|xlsx|spreadsheet)\b/i.test(q) && !/import|unggah|baca/i.test(q)) return "smart_excel";
+  if (/(buat|bikin|export|surat|dokumen)\s+(word|docx)\b|\b(word|docx)\b/i.test(q) && !/import|unggah|baca/i.test(q)) return "smart_word";
+  // Image skill (excluding standard local birthday card)
+  const isLocalBdayCard = /(kartu|gambar).*(ultah|ulang\s*tahun)/i.test(q);
+  if (!isLocalBdayCard && /(buat\s+gambar|bikin\s+poster|bikin\s+banner|buat\s+banner|spanduk|ilustrasi|generate\s+image|bikin\s+gambar)/i.test(q)) return "smart_image";
+  // Web search skill
+  if (/(cari\s+info|search\b|cek\s+berita|kapan\s+libur|berita\s+terbaru|panduan\s+resmi|info\s+terbaru)/i.test(q)) return "smart_search";
+  // Fast local operational RT intents
+  if (/\b(cek|berapa|saldo|tunggakan|siapa\s+ultah|status|catat|cari\s+kk|data\s+janda|export\s+warga|lunas|approve|acc)\b/i.test(q) &&
+      !/\b(buatkan\s+surat|pengumuman|undangan|imbauan|berita\s+duka|notulen|rekap\s+wa|sambutan|analisis|bandingkan|jelaskan|strategi)\b/i.test(q)) {
+    return "fast_local";
+  }
+  // Draft & template RT intents
+  if (/\b(buatkan\s+surat|buat\s+surat|draf|pengumuman|undangan|imbauan|berita\s+duka|lelayu|notulen|rekap\s+wa|sambutan|surat\s+pengantar)\b/i.test(q)) {
+    return "smart_draft";
+  }
+  // Open reasoning / analysis / strategy intents
+  if (/\b(analisis|bandingkan|jelaskan|ide|saran|kenapa|mengapa|strategi|opini|evaluasi|rekomendasi|bagaimana\s+cara)\b/i.test(q)) {
+    return "smart_open";
+  }
+  return "fast_local";
+}
+
+function sanitizeContextForExternalBff(rawCtx) {
+  const t = getActiveTenant();
+  const s = typeof getGlobalSummary === "function" ? getGlobalSummary() : {};
+  const baseText = typeof rawCtx === "string"
+    ? rawCtx
+    : `Tenant: ${t.name || t.shortName}; Total KK: ${state.households.length}; Total Warga: ${state.residents.length}; Saldo Kas: ${s.kasBalance || 0}; Tunggakan: ${s.totalTunggakan || 0}; Pemasukan Bulan Ini: ${s.income || 0}; Pengeluaran Bulan Ini: ${s.expense || 0}; Bulan Aktif: ${MONTHS[(state.periodMonth || 1) - 1] || ""} ${state.periodYear || ""}; Role: ${state.profile?.role || "pengurus"}`;
+  return {
+    tenantLabel: t.name || t.shortName,
+    totalHouseholds: state.households.length,
+    totalResidents: state.residents.length,
+    totalKK: Number(s.totalKK || state.households.length || 0),
+    saldoKas: Number(s.kasBalance || 0),
+    totalTunggakan: Number(s.totalTunggakan || 0),
+    pemasukanBulanIni: Number(s.income || 0),
+    pengeluaranBulanIni: Number(s.expense || 0),
+    activeMonth: `${MONTHS[(state.periodMonth || 1) - 1] || ""} ${state.periodYear || ""}`.trim(),
+    userRole: state.profile?.role || "pengurus",
+    summaryOnly: true,
+    metricsText: String(baseText || "")
+      .replace(/\b\d{12,16}\b/g, "[REDACTED]")
+      .replace(/(\+62|08)\d{7,13}/g, "[REDACTED]")
+      .slice(0, 1200)
+  };
+}
+
 let lastNawakSyncTs = 0;
-async function askNawakGemini(query, onStep, abortSignal) {
+async function askNawakGemini(query, onStep, abortSignal, onChunk) {
   const qLow = String(query || "").toLowerCase();
   const wantsCard = (qLow.includes("gambar") || qLow.includes("kartu")) && (qLow.includes("ultah") || qLow.includes("ulang tahun") || qLow.includes("ucapan"));
+  const route = classifyNawakRoute(query);
+  const isExternalSkill = ["smart_image", "smart_search", "smart_pdf", "smart_excel", "smart_word"].includes(route);
+  const isSmartText = route === "smart_draft" || route === "smart_open";
 
   if (state.households.length === 0 && db && state.session) {
-    if (onStep) onStep(`Memuat data ${getActiveTenant().shortName}...`, false);
+    if (onStep) onStep(`Memuat data ${getActiveTenant().shortName}`, false);
     try {
       await loadAllData(true);
       lastNawakSyncTs = Date.now();
     } catch (_) {}
-    if (onStep) onStep(`Memuat data ${getActiveTenant().shortName}...`, true);
+    if (onStep) onStep(`Memuat data ${getActiveTenant().shortName}`, true);
   } else if (db && state.session && Date.now() - lastNawakSyncTs > 90000) {
-    // Refresh in background so local commands respond instantaneously!
     lastNawakSyncTs = Date.now();
     loadAllData(true).catch(() => {});
   }
 
-  if (onStep) onStep(`Menganalisis ${state.households.length} KK, ${state.residents.length} warga & kas ${getActiveTenant().shortName}...`, true);
-  const directLocal = await generateNawakAIReply(query);
-  const isDraftOrOpen = /\b(buatkan|draf|pengumuman|surat|ide|saran|bandingkan|analisis|jelaskan|kenapa|mengapa|opini)\b/i.test(qLow);
-  if (directLocal && (directLocal.confirmAction || directLocal.isAnnouncementSkill || (directLocal.exactMatch && !isDraftOrOpen))) {
-    return { ...directLocal, isGemini: false, openBdayCard: wantsCard };
-  }
-  if (!state.session) {
-    if (onStep) onStep(`Nyusun jawaban lokal ${getActiveTenant().shortName}...`, true);
-    return { ...(await generateNawakAIReply(query)), isGemini: false, openBdayCard: wantsCard };
+  // Handle role-gated BFF skills (image, web search, PDF/Excel/Word)
+  if (isExternalSkill) {
+    const skillNames = {
+      smart_image: "Buat Gambar / Poster",
+      smart_search: "Pencarian Info Web",
+      smart_pdf: "Dokumen PDF",
+      smart_excel: "Rekap Excel",
+      smart_word: "Dokumen Word"
+    };
+    const friendlySkill = skillNames[route] || "Skill NawakAi Hub";
+    const isOffice = ["smart_pdf", "smart_excel", "smart_word"].includes(route);
+    if (!canUseNawakExternalSkill()) {
+      return {
+        text: `Fitur **${friendlySkill}** saat ini dibatasi khusus untuk **Pengurus / Developer**. Anda tetap bisa memakai seluruh fitur RT dan asisten lokal WargaKITA seperti biasa.`,
+        isGemini: false,
+        routeKind: route,
+        routeLabel: "Lokal • Instan",
+        openExport: isOffice,
+        openBdayCard: wantsCard
+      };
+    }
+    const bffUrl = getNawakBffBaseUrl();
+    if (!bffUrl || __wkIsOffline) {
+      const localTip = isOffice
+        ? "\n\nUntuk ekspor data warga ke PDF/Excel/Word secara lokal & instan, silakan gunakan pilihan format di bawah ini:"
+        : "\n\nSaat ini Anda tetap bisa memakai seluruh fitur RT secara normal.";
+      return {
+        text: `Fitur **${friendlySkill}** membutuhkan koneksi ke server **NawakAi Hub**.${localTip}`,
+        isGemini: false,
+        routeKind: route,
+        routeLabel: "Lokal • Instan",
+        openExport: isOffice,
+        openBdayCard: wantsCard
+      };
+    }
+    const quota = consumeNawakSkillQuota(route);
+    if (!quota.ok) {
+      return {
+        text: `Kuota harian lokal untuk **${friendlySkill}** (${quota.limit}x/hari) sudah tercapai hari ini. Silakan coba lagi besok.`,
+        isGemini: false,
+        routeKind: route,
+        routeLabel: "Lokal • Instan",
+        openExport: isOffice,
+        openBdayCard: wantsCard
+      };
+    }
+    if (onStep) onStep("Menganalisis niat & konteks RT...", true);
+    if (onStep) onStep(`Menghubungkan ke NawakAi Hub (${friendlySkill})...`, false);
+    try {
+      const ac = new AbortController();
+      if (abortSignal) { if (abortSignal.aborted) ac.abort(); else abortSignal.addEventListener("abort", () => ac.abort(), { once: true }); }
+      const timer = setTimeout(() => ac.abort(), 9000);
+      const res = await fetch(`${bffUrl}/api/skills/${route.replace("smart_", "")}`, {
+        method: "POST",
+        signal: ac.signal,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Nawak-App": "wargakita",
+          "X-Nawak-Role": state.profile?.role || "pengurus"
+        },
+        body: JSON.stringify({
+          query,
+          intent: route,
+          context: sanitizeContextForExternalBff()
+        })
+      });
+      clearTimeout(timer);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data && (data.reply || data.url || data.imageUrl)) {
+        if (onStep) onStep(`Menghubungkan ke NawakAi Hub (${friendlySkill})...`, true);
+        let replyText = String(data.reply || `Berhasil menyiapkan **${friendlySkill}** melalui NawakAi Hub.`);
+        if (data.url && /^https?:\/\//i.test(data.url)) replyText += `\n\nTautan hasil: ${data.url}`;
+        return {
+          text: replyText,
+          copyText: String(data.copyText || ""),
+          isGemini: true,
+          routeKind: route,
+          routeLabel: "Jalur Pintar",
+          openExport: isOffice && !data.url,
+          openBdayCard: wantsCard
+        };
+      }
+    } catch (_) {}
+    if (onStep) onStep(`Menghubungkan ke NawakAi Hub (${friendlySkill})...`, true);
+    return {
+      text: `Fitur **${friendlySkill}** belum merespons dari server **NawakAi Hub** (mungkin server sedang tidur atau endpoint/CORS belum aktif). Saat ini Anda tetap bisa memakai seluruh fitur RT secara normal.${isOffice ? "\n\nAnda juga bisa langsung ekspor lokal lewat panel di bawah:" : ""}`,
+      isGemini: false,
+      routeKind: route,
+      routeLabel: "Lokal • Instan",
+      openExport: isOffice,
+      openBdayCard: wantsCard
+    };
   }
 
-  const fullContext = buildNawakContext();
-  if (onStep) onStep("Ngolah jawaban karo Gemini AI...", false);
-  try {
-    const ac = new AbortController();
-    if (abortSignal) { if (abortSignal.aborted) ac.abort(); else abortSignal.addEventListener('abort', () => ac.abort(), { once: true }); }
-    const timer = setTimeout(() => ac.abort(), 10000);
-    const res = await fetch(getNawakAIEndpoint(), {
-      method: "POST",
-      signal: ac.signal,
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${state.session.access_token}`,
-        "apikey": getActiveTenant().supabaseKey
-      },
-      body: JSON.stringify({
-        query,
-        userName: state.profile?.display_name || "Pengurus",
-        userRole: state.profile?.role || "pengurus",
-        context: fullContext,
-        userMemory: loadNawakMemory(state.profile?.id),
-        agentContext: {
-          lastTopic: nawakAgentCtx.lastTopic || "",
-          lastHeadName: nawakAgentCtx.lastHouseholdId ? getHeadNameForHousehold(nawakAgentCtx.lastHouseholdId) : "",
-          hasLastDraft: !!nawakAgentCtx.lastDraft
+  // Jalur Cepat (instant local + Supabase tenant state)
+  if (onStep) onStep(`Menganalisis ${state.households.length} KK, ${state.residents.length} warga & kas ${getActiveTenant().shortName}`, true);
+  const directLocal = await generateNawakAIReply(query);
+  if (directLocal && (directLocal.confirmAction || directLocal.isAnnouncementSkill || (directLocal.exactMatch && !isSmartText))) {
+    return { ...directLocal, isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
+  }
+  if (!state.session && !getNawakBffBaseUrl()) {
+    if (onStep) onStep(`Menyusun jawaban lokal ${getActiveTenant().shortName}`, true);
+    return { ...(await generateNawakAIReply(query)), isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
+  }
+
+  // Jalur Pintar: match template + sanitize for external BFF
+  const matchedTpl = route === "smart_draft" ? matchNawakRtTemplate(query) : null;
+  const enrichedQuery = matchedTpl
+    ? `${query}\n\n[Panduan Template RT — ${matchedTpl.id}]: ${matchedTpl.prompt}`
+    : query;
+  if (onStep) onStep("Menganalisis niat & konteks RT...", true);
+  if (onStep) onStep("Menyusun draf (Jalur Pintar)...", false);
+
+  // 1) Try external NawakAi Hub BFF with SSE streaming (/api/gemini/stream), timeout 4500ms
+  const bffUrl = getNawakBffBaseUrl();
+  if (bffUrl && !__wkIsOffline) {
+    let bffTimer = null;
+    try {
+      const ac = new AbortController();
+      if (abortSignal) { if (abortSignal.aborted) ac.abort(); else abortSignal.addEventListener("abort", () => ac.abort(), { once: true }); }
+      bffTimer = setTimeout(() => ac.abort(), 4500);
+      const res = await fetch(`${bffUrl}/api/gemini/stream`, {
+        method: "POST",
+        signal: ac.signal,
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "text/event-stream, application/json",
+          "X-Nawak-App": "wargakita",
+          "X-Nawak-Role": state.profile?.role || "pengurus"
         },
-        history: (state.nawakMessages || []).filter(m => !m.isLoading).slice(-12).map(m => ({ role: m.role, text: m.text }))
-      })
-    });
-    clearTimeout(timer);
-    let data = null;
-    try { data = await res.json(); } catch (_) {}
-    if (res.ok && data && data.reply && !data.error && !String(data.reply).includes("belum bisa memproses")) {
-      state.nawakEngineStatus = "Gemini AI Aktif";
-      if (data.memoryNote && state.profile?.id) addNawakMemory(state.profile.id, data.memoryNote);
-      if (onStep) onStep("Ngolah jawaban karo Gemini AI...", true);
-      return { text: String(data.reply), copyText: String(data.copyText || ""), isGemini: true, openBdayCard: wantsCard };
+        body: JSON.stringify({
+          query: enrichedQuery,
+          intent: route,
+          templateId: matchedTpl ? matchedTpl.id : "",
+          userName: state.profile?.display_name || "Pengurus",
+          userRole: state.profile?.role || "pengurus",
+          context: sanitizeContextForExternalBff(),
+          history: (state.nawakMessages || []).filter(m => !m.isLoading).slice(-8).map(m => ({ role: m.role, text: String(m.text || "").replace(/\b\d{12,16}\b/g, "[REDACTED]") }))
+        })
+      });
+      clearTimeout(bffTimer);
+      bffTimer = null;
+      if (res.ok) {
+        const ctype = String(res.headers.get("content-type") || "").toLowerCase();
+        if (ctype.includes("text/event-stream") && res.body && res.body.getReader) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buf = "";
+          let acc = "";
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split(/\r?\n/);
+            buf = lines.pop() || "";
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith("data:")) continue;
+              const payload = trimmed.slice(5).trim();
+              if (!payload || payload === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(payload);
+                const piece = parsed.delta || parsed.text || parsed.chunk || parsed.reply || "";
+                if (piece) {
+                  acc += String(piece);
+                  if (typeof onChunk === "function") onChunk(acc);
+                }
+              } catch (_) {
+                acc += payload;
+                if (typeof onChunk === "function") onChunk(acc);
+              }
+            }
+          }
+          if (acc.trim()) {
+            state.nawakEngineStatus = "Jalur Pintar (Hub SSE)";
+            if (onStep) onStep("Menyusun draf (Jalur Pintar)...", true);
+            return { text: acc.trim(), copyText: "", isGemini: true, routeKind: route, routeLabel: "Jalur Pintar", openBdayCard: wantsCard };
+          }
+        } else {
+          const data = await res.json().catch(() => null);
+          const reply = data && (data.reply || data.text);
+          if (reply) {
+            state.nawakEngineStatus = "Jalur Pintar (Hub)";
+            if (onStep) onStep("Menyusun draf (Jalur Pintar)...", true);
+            return { text: String(reply), copyText: String(data.copyText || ""), isGemini: true, routeKind: route, routeLabel: "Jalur Pintar", openBdayCard: wantsCard };
+          }
+        }
+      }
+    } catch (_) {
+      if (bffTimer) clearTimeout(bffTimer);
     }
-  } catch (_) {}
+  }
+
+  // 2) Auto-fallback to Supabase Edge Function (getNawakAIEndpoint())
+  if (state.session) {
+    const fullContext = buildNawakContext();
+    try {
+      const ac = new AbortController();
+      if (abortSignal) { if (abortSignal.aborted) ac.abort(); else abortSignal.addEventListener("abort", () => ac.abort(), { once: true }); }
+      const timer = setTimeout(() => ac.abort(), 10000);
+      const res = await fetch(getNawakAIEndpoint(), {
+        method: "POST",
+        signal: ac.signal,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${state.session.access_token}`,
+          "apikey": getActiveTenant().supabaseKey
+        },
+        body: JSON.stringify({
+          query: enrichedQuery,
+          intent: route,
+          templateId: matchedTpl ? matchedTpl.id : "",
+          userName: state.profile?.display_name || "Pengurus",
+          userRole: state.profile?.role || "pengurus",
+          context: fullContext,
+          userMemory: loadNawakMemory(state.profile?.id),
+          agentContext: {
+            lastTopic: nawakAgentCtx.lastTopic || "",
+            lastHeadName: nawakAgentCtx.lastHouseholdId ? getHeadNameForHousehold(nawakAgentCtx.lastHouseholdId) : "",
+            hasLastDraft: !!nawakAgentCtx.lastDraft
+          },
+          history: (state.nawakMessages || []).filter(m => !m.isLoading).slice(-12).map(m => ({ role: m.role, text: m.text }))
+        })
+      });
+      clearTimeout(timer);
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+      if (res.ok && data && data.reply && !data.error && !String(data.reply).includes("belum bisa memproses")) {
+        state.nawakEngineStatus = "Gemini AI Aktif";
+        if (data.memoryNote && state.profile?.id) addNawakMemory(state.profile.id, data.memoryNote);
+        if (onStep) onStep("Menyusun draf (Jalur Pintar)...", true);
+        return { text: String(data.reply), copyText: String(data.copyText || ""), isGemini: true, routeKind: route, routeLabel: "Jalur Pintar", openBdayCard: wantsCard };
+      }
+    } catch (_) {}
+  }
+
+  // 3) Final fallback: local offline reply
   state.nawakEngineStatus = `Asisten Pintar ${getActiveTenant().shortName}`;
-  if (onStep) onStep(`Nyusun jawaban lokal ${getActiveTenant().shortName}...`, true);
-  return { ...(await generateNawakAIReply(query)), isGemini: false, openBdayCard: wantsCard };
+  if (onStep) onStep(`Menyusun jawaban lokal ${getActiveTenant().shortName}`, true);
+  return { ...(await generateNawakAIReply(query)), isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
 }
 
 const NAWAK_SLANG_DICT = {
@@ -11907,13 +12541,15 @@ function showNawakAIModal(originX = 0, originY = 120) {
   let draftInputText = "";
   const expandedUserMsgs = new Set();
   const nawakFaceOnlySvg = (isThinking) => `
-    <span class="inline-flex items-center justify-center w-5 h-5 shrink-0">
+    <span class="inline-flex items-center justify-center w-4 h-4 shrink-0">
       <img src="${NAWAK_EYES_BASE}${isThinking ? '19_deep_thinking_eyes.webp' : '13_surprised_wide_eyes.webp'}"
            alt="NawakAI"
-           class="nawak-eyes-on-surface w-[18px] h-[18px] object-contain select-none pointer-events-none ${isThinking ? 'motion-tilt-think' : ''}"
+           class="nawak-eyes-on-surface w-4 h-4 object-contain select-none pointer-events-none ${isThinking ? 'motion-tilt-think' : ''}"
            draggable="false" />
     </span>
   `;
+  let openMoreMenuIdx = -1;
+  let speakingMsgIdx = -1;
 
   let isVoiceListening = false;
   let isAttachMenuOpen = false;
@@ -12008,42 +12644,30 @@ function showNawakAIModal(originX = 0, originY = 120) {
         ` : `
           <div class="w-full max-w-[98%] space-y-2 py-0.5">
             ${(m.steps && m.steps.length) ? `
-              <details ${m.isLoading ? 'open' : ''} class="nawak-process-box group text-[12.5px]">
-                <summary class="list-none cursor-pointer flex items-center gap-2.5 font-medium select-none py-0.5" style="color: ${m.isLoading ? 'var(--ng-active-step)' : 'var(--ng-done-step)'};">
+              <details ${m.isLoading ? 'open' : ''} class="nawak-process-box group text-xs">
+                <summary class="list-none cursor-pointer inline-flex items-center gap-1.5 text-xs font-medium select-none py-0.5" style="color: ${m.isLoading ? 'var(--ng-active-step)' : 'var(--ng-done-step)'};">
                   ${nawakFaceOnlySvg(!!m.isLoading)}
-                  <span>${m.isLoading ? 'Sedang berpikir' : 'Proses NawakAI'}</span>
-                  <span class="text-[11px] transition-transform group-open:rotate-180" style="color: var(--ng-done-step);">▾</span>
+                  <span class="nawak-think-show">Tampilkan proses berpikir</span>
+                  <span class="nawak-think-hide">Sembunyikan proses berpikir</span>
+                  <svg class="nawak-think-chev w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </summary>
-                <div class="mt-2 ml-[9px] pl-4 space-y-2.5 py-1 text-[12.5px] leading-snug" style="border-left: 1px solid var(--ng-line);">
+                <div class="mt-1.5 mb-1 ml-[7px] pl-3.5 border-l-2 space-y-2 text-xs leading-relaxed" style="border-color: var(--ng-line);">
                   ${m.steps.map((st, sIdx) => {
                     const isCurr = m.isLoading && !st.done && (activeStepIdx === -1 || sIdx === activeStepIdx);
+                    const hasDetail = st.detail && String(st.detail).trim();
                     return `
-                      <div class="nawak-step-enter flex items-start gap-2" style="color: ${isCurr ? 'var(--ng-active-step)' : 'var(--ng-done-step)'}; font-weight: ${isCurr ? '500' : '400'};">
-                        <span class="w-4 h-4 mt-0.5 flex items-center justify-center shrink-0">
-                          <span class="w-2 h-2 rounded-full" style="background: ${isCurr ? 'var(--ng-active-step)' : 'var(--ng-done-step)'};"></span>
-                        </span>
-                        <span>${st.label}</span>
+                      <div class="nawak-step-enter space-y-0.5" style="color: ${isCurr ? 'var(--ng-active-step)' : 'var(--ng-done-step)'};">
+                        <div class="font-medium leading-relaxed">${escHtml(st.label || "")}</div>
+                        ${hasDetail ? `<div class="opacity-85 leading-relaxed">${escHtml(st.detail)}</div>` : ''}
                       </div>
                     `;
                   }).join("")}
-                  ${!m.isLoading ? `
-                    <div class="nawak-step-enter flex items-center gap-2 pt-0.5 font-medium" style="color: var(--ng-active-step);">
-                      <span class="w-4 h-4 flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/></svg>
-                      </span>
-                      <span>Selesai</span>
-                    </div>
-                  ` : ''}
                 </div>
               </details>
             ` : ''}
-            ${!m.isLoading ? `
-              <div class="nawak-step-enter nawak-bot-bubble ${hasWideBotCard ? 'w-full' : 'w-fit max-w-[94%]'} px-3.5 py-2.5 text-[13px] leading-relaxed space-y-2.5 shadow-sm">
-                <div class="flex items-center gap-1.5 pb-1 border-b" style="border-color: var(--ng-border);">
-                  ${getNawakMiniFaceSvg("w-4 h-4")}
-                  <span class="text-[11px] font-extrabold tracking-tight" style="color: var(--color-accent, #1d4ed8);">NawakAI</span>
-                </div>
-                <p class="whitespace-pre-line m-0">${formatNawakMarkdown(m.text)}</p>
+            ${(!m.isLoading || (m.text && m.text.trim())) ? `
+              <div class="nawak-step-enter nawak-bot-unboxed w-full text-[13.5px] leading-relaxed space-y-2.5">
+                <div class="whitespace-pre-line m-0">${formatNawakMarkdown(m.text)}</div>
                 ${(m.copyText || m.openBdayCard || m.openExport || m.confirmImport || m.confirmAction || (m.quickNav && m.quickNav.length) || (m.followUps && m.followUps.length)) ? `
                   <div class="flex flex-wrap gap-1.5 pt-1">
                     ${m.confirmImport ? `<button type="button" data-nawak-do-import="1" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1">${IC.check("w-3 h-3")} Jalankan Impor Sekarang</button>` : ''}
@@ -12096,6 +12720,43 @@ function showNawakAIModal(originX = 0, originY = 120) {
                     ${m.copyText ? `<a href="https://wa.me/?text=${encodeURIComponent(m.copyText)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-[#16a34a] text-white text-[11px] font-semibold inline-flex items-center gap-1">Kirim ke WA</a>` : ''}
                   </div>
                 ` : ''}
+                ${!m.isLoading ? `
+                  <div class="space-y-1.5 pt-0.5 relative">
+                    <div class="nawak-bot-actions">
+                      <div class="flex items-center gap-0.5">
+                        <button type="button" data-nawak-like="${idx}" title="Suka" aria-label="Suka" class="nawak-bot-act-btn ${m.feedback === 'like' ? 'is-active' : ''}">
+                          <svg class="w-3.5 h-3.5" fill="${m.feedback === 'like' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4.3-7.2A2 2 0 0 1 15 3.9V9h4.6a2 2 0 0 1 2 2.4l-1.3 7.1a2 2 0 0 1-2 1.5H7"/></svg>
+                        </button>
+                        <button type="button" data-nawak-dislike="${idx}" title="Kurang tepat" aria-label="Kurang tepat" class="nawak-bot-act-btn ${m.feedback === 'dislike' ? 'is-neg' : ''}">
+                          <svg class="w-3.5 h-3.5" fill="${m.feedback === 'dislike' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3Zm0 0-4.3 7.2A2 2 0 0 1 9 20.1V15H4.4a2 2 0 0 1-2-2.4l1.3-7.1a2 2 0 0 1 2-1.5H17"/></svg>
+                        </button>
+                        <button type="button" data-nawak-share="${idx}" title="Bagikan" aria-label="Bagikan" class="nawak-bot-act-btn">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+                        </button>
+                        <button type="button" data-nawak-copymsg="${idx}" title="Salin jawaban" aria-label="Salin jawaban" class="nawak-bot-act-btn">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        </button>
+                        <button type="button" data-nawak-more="${idx}" title="Lainnya" aria-label="Lainnya" class="nawak-bot-act-btn">
+                          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                        </button>
+                      </div>
+                      <button type="button" data-nawak-tts="${idx}" title="${speakingMsgIdx === idx ? 'Hentikan suara' : 'Dengarkan'}" aria-label="Dengarkan jawaban" class="nawak-bot-act-btn ${speakingMsgIdx === idx ? 'is-active' : ''}">
+                        ${speakingMsgIdx === idx
+                          ? `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`
+                          : `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H2v6h4l5 4V5Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`
+                        }
+                      </button>
+                    </div>
+                    ${openMoreMenuIdx === idx ? `
+                      <div class="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl border text-[11px] font-semibold" style="background: var(--ng-user-bubble); border-color: var(--ng-border); color: var(--ng-text);">
+                        <button type="button" data-nawak-copymsg="${idx}" class="px-2.5 py-1 rounded-full hover:opacity-80" style="background: var(--ng-bg);">Salin Teks</button>
+                        <a href="https://wa.me/?text=${encodeURIComponent(String(m.copyText || m.text || ''))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-[#16a34a] text-white">Kirim WA</a>
+                        <button type="button" data-nawak-retry="${idx}" class="px-2.5 py-1 rounded-full hover:opacity-80" style="background: var(--ng-bg);">Tanya Ulang</button>
+                      </div>
+                    ` : ''}
+                    ${m.routeLabel ? `<div class="nawak-route-badge"><span>${escHtml(m.routeLabel)}</span></div>` : (m.isGemini ? `<div class="nawak-route-badge"><span>Jalur Pintar</span></div>` : `<div class="nawak-route-badge"><span>Lokal • Instan</span></div>`)}
+                  </div>
+                ` : ''}
               </div>
             ` : ''}
           </div>
@@ -12136,33 +12797,6 @@ function showNawakAIModal(originX = 0, originY = 120) {
         const isBusy = msgs.some(m => m.isLoading);
         const waveBars = Array.from({length: 14}, (_, i) => `<span class="nawak-eq-bar" style="height:${[8,12,16,10,18,14,20,16,12,18,14,10,16,9][i]}px; animation-delay:${(i*0.07).toFixed(2)}s;"></span>`).join("");
         return `
-          <div id="nawakAttachPopover" class="nawak-attach-popover ${isAttachMenuOpen ? '' : 'hidden'} absolute bottom-[calc(68px+max(14px,var(--wk-inset-bottom)))] left-4 z-30 w-[236px] rounded-[26px] p-2.5 border shadow-2xl space-y-1" style="background: var(--ng-input); border-color: var(--ng-border);">
-            <button type="button" id="nawakMenuPhotoBtn" class="w-full flex items-center gap-3.5 px-2 py-2 rounded-2xl text-left transition hover:opacity-85" style="color: var(--ng-text);">
-              <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background: var(--ng-user-bubble);">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L7 19"/><path stroke-linecap="round" d="M19 16v5M16.5 18.5h5"/></svg>
-              </span>
-              <span class="text-[14px] font-semibold">Foto</span>
-            </button>
-            <button type="button" id="nawakMenuCamBtn" class="w-full flex items-center gap-3.5 px-2 py-2 rounded-2xl text-left transition hover:opacity-85" style="color: var(--ng-text);">
-              <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background: var(--ng-user-bubble);">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-              </span>
-              <span class="text-[14px] font-semibold">Kamera</span>
-            </button>
-            <button type="button" id="nawakMenuFileBtn" class="w-full flex items-center gap-3.5 px-2 py-2 rounded-2xl text-left transition hover:opacity-85" style="color: var(--ng-text);">
-              <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background: var(--ng-user-bubble);">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-              </span>
-              <span class="text-[14px] font-semibold">File</span>
-            </button>
-            <button type="button" id="nawakMenuDriveBtn" class="w-full flex items-center gap-3.5 px-2 py-2 rounded-2xl text-left transition hover:opacity-85" style="color: var(--ng-text);">
-              <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background: var(--ng-user-bubble);">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8.5 3.5h7l6 10.5-3.5 6h-12l-3.5-6 6-10.5Z"/><path d="M8.5 3.5 15 14M15.5 3.5 9 14M2.5 14h19"/></svg>
-              </span>
-              <span class="text-[14px] font-semibold">Google Drive</span>
-            </button>
-          </div>
-
         <div class="nawak-composer-row">
           <button id="nawakPlusBtn" type="button" title="Menu Lampiran" aria-label="Menu Lampiran" class="nawak-plus-detached">
             <svg class="w-6 h-6 transition-transform duration-150 ${isAttachMenuOpen ? 'rotate-45' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
@@ -12209,20 +12843,51 @@ function showNawakAIModal(originX = 0, originY = 120) {
     if (!existingShell) {
       openModal(`
         <div id="nawakPopupShell" class="nawak-pop-in relative w-full sm:w-[calc(100%-24px)] max-w-md mx-auto self-end sm:self-center sm:my-auto" style="--nw-ox:${originX}px; --nw-oy:${originY}px;">
-          <div class="nawak-gemini-modal wk-bottom-sheet relative w-full pt-3 sm:px-0 flex flex-col h-[min(calc(var(--vvh,100dvh)-54px),700px)] shadow-2xl overflow-hidden box-border" style="border-color: var(--ng-border);">
-            <div class="wk-sheet-handle sm:hidden mt-0.5 mb-2 shrink-0"></div>
-            <div class="relative flex items-center justify-between px-4 sm:px-5 pb-2.5 shrink-0 min-h-[44px]">
-              <button id="nawakClearBtn" type="button" title="Kembali ke Beranda NawakAI" class="w-9 h-9 rounded-full flex items-center justify-center z-10 transition" style="background: var(--ng-user-bubble); color: var(--ng-text);">${IC.refresh("w-4 h-4")}</button>
-              <div class="pointer-events-none inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border" style="background: var(--ng-user-bubble); border-color: var(--ng-border);">
-                <div id="nawakTopLauncherIcon" class="w-6 h-6 flex items-center justify-center shrink-0">
-                  ${getNawakSvg(state.nawakMood || "idle", "w-6 h-6")}
+          <div class="nawak-gemini-modal wk-bottom-sheet relative w-full sm:px-0 flex flex-col h-[min(calc(var(--vvh,100dvh)-54px),700px)] shadow-2xl overflow-hidden box-border" style="border-color: var(--ng-border);">
+            <div class="nawak-header-scrim">
+              <div class="wk-sheet-handle sm:hidden mt-0.5 mb-2 shrink-0"></div>
+              <div class="relative flex items-center justify-between min-h-[44px]">
+                <button id="nawakClearBtn" type="button" title="Kembali ke Beranda NawakAI" class="w-9 h-9 rounded-full flex items-center justify-center z-10 transition" style="background: var(--ng-user-bubble); color: var(--ng-text);">${IC.refresh("w-4 h-4")}</button>
+                <div class="nawak-header-pill pointer-events-none inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border" style="background: var(--ng-user-bubble); border-color: var(--ng-border);">
+                  <div id="nawakTopLauncherIcon" class="w-6 h-6 flex items-center justify-center shrink-0">
+                    ${getNawakSvg(state.nawakMood || "idle", "w-6 h-6")}
+                  </div>
+                  <span class="text-[11.5px] font-bold whitespace-nowrap" style="color: var(--ng-done-step);">NawakAI • ${escHtml(getActiveTenant().shortName)}</span>
                 </div>
-                <span class="text-[11.5px] font-bold whitespace-nowrap" style="color: var(--ng-done-step);">NawakAI • ${escHtml(getActiveTenant().shortName)}</span>
+                <button id="closeModalBtn" type="button" title="Tutup Sheet" class="w-9 h-9 rounded-full flex items-center justify-center z-10 transition" style="background: var(--ng-user-bubble); color: var(--ng-text);">${IC.close("w-4 h-4")}</button>
               </div>
-              <button id="closeModalBtn" type="button" title="Tutup Sheet" class="w-9 h-9 rounded-full flex items-center justify-center z-10 transition" style="background: var(--ng-user-bubble); color: var(--ng-text);">${IC.close("w-4 h-4")}</button>
             </div>
 
-            <div id="nawakChatScroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 pt-2 pb-[116px] space-y-3.5">${chatHtml}</div>
+            <div id="nawakChatScroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 pt-[76px] pb-[122px] space-y-3.5">${chatHtml}</div>
+            <button id="nawakScrollBottomBtn" type="button" title="Ke pesan terbaru" aria-label="Scroll ke bawah" class="nawak-scroll-bottom-btn hidden">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+            </button>
+            <div id="nawakAttachPopover" class="nawak-attach-popover ${isAttachMenuOpen ? '' : 'hidden'} absolute bottom-[calc(86px+max(14px,var(--wk-inset-bottom)))] left-4 w-[236px] rounded-[26px] p-2.5 border shadow-2xl space-y-1" style="z-index: 60; background: var(--ng-input); border-color: var(--ng-border);">
+              <button type="button" id="nawakMenuPhotoBtn" class="w-full flex items-center gap-3.5 px-2 py-2 rounded-2xl text-left transition hover:opacity-85" style="color: var(--ng-text);">
+                <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background: var(--ng-user-bubble);">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L7 19"/><path stroke-linecap="round" d="M19 16v5M16.5 18.5h5"/></svg>
+                </span>
+                <span class="text-[14px] font-semibold">Foto</span>
+              </button>
+              <button type="button" id="nawakMenuCamBtn" class="w-full flex items-center gap-3.5 px-2 py-2 rounded-2xl text-left transition hover:opacity-85" style="color: var(--ng-text);">
+                <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background: var(--ng-user-bubble);">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                </span>
+                <span class="text-[14px] font-semibold">Kamera</span>
+              </button>
+              <button type="button" id="nawakMenuFileBtn" class="w-full flex items-center gap-3.5 px-2 py-2 rounded-2xl text-left transition hover:opacity-85" style="color: var(--ng-text);">
+                <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background: var(--ng-user-bubble);">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </span>
+                <span class="text-[14px] font-semibold">File</span>
+              </button>
+              <button type="button" id="nawakMenuDriveBtn" class="w-full flex items-center gap-3.5 px-2 py-2 rounded-2xl text-left transition hover:opacity-85" style="color: var(--ng-text);">
+                <span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background: var(--ng-user-bubble);">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8.5 3.5h7l6 10.5-3.5 6h-12l-3.5-6 6-10.5Z"/><path d="M8.5 3.5 15 14M15.5 3.5 9 14M2.5 14h19"/></svg>
+                </span>
+                <span class="text-[14px] font-semibold">Google Drive</span>
+              </button>
+            </div>
             <div id="nawakComposerArea" class="nawak-composer-dock-scrim space-y-2 shrink-0">${composerHtml}</div>
             <input id="nawakAttachPhoto" type="file" accept="image/*" class="hidden" />
             <input id="nawakAttachCamera" type="file" accept="image/*" capture="environment" class="hidden" />
@@ -12687,10 +13352,23 @@ function showNawakAIModal(originX = 0, originY = 120) {
       try { if (activeNawakAbort) activeNawakAbort.abort(); } catch (_) {}
       activeNawakAbort = new AbortController();
       setNawakMood("thinking", "thinking", 0);
+      let lastStreamRenderTs = 0;
       askNawakGemini(clean, (label, done) => {
         if (myRunId !== activeNawakRunId) return;
         onStep(label, done);
-      }, activeNawakAbort.signal).then((ans) => {
+      }, activeNawakAbort.signal, (streamText) => {
+        if (myRunId !== activeNawakRunId) return;
+        if (state.nawakMessages[msgIdx]) {
+          state.nawakMessages[msgIdx].text = String(streamText || "");
+          const now = Date.now();
+          if (now - lastStreamRenderTs >= 60) {
+            lastStreamRenderTs = now;
+            renderNawakBody();
+            const scS = document.getElementById("nawakChatScroll");
+            if (scS) scS.scrollTop = scS.scrollHeight;
+          }
+        }
+      }).then((ans) => {
         if (myRunId !== activeNawakRunId) return;
         activeNawakAbort = null;
         setNawakMood("proud", "proud", 2800);
@@ -12703,7 +13381,10 @@ function showNawakAIModal(originX = 0, originY = 120) {
           copyText: ans.copyText,
           ...(ans.copyText ? (() => { nawakAgentCtx.lastDraft = ans.copyText; nawakAgentCtx.pendingSlot = { kind: 'refine_draft' }; return {}; })() : {}),
           isGemini: !!ans.isGemini,
+          routeKind: ans.routeKind || (ans.isGemini ? "smart_open" : "fast_local"),
+          routeLabel: ans.routeLabel || (ans.isGemini ? "Jalur Pintar" : "Lokal • Instan"),
           openBdayCard: !!ans.openBdayCard,
+          openExport: !!ans.openExport,
           confirmAction: ans.confirmAction || null,
           followUps: ans.followUps || null,
           quickNav: ans.quickNav || null
@@ -12783,10 +13464,116 @@ function showNawakAIModal(originX = 0, originY = 120) {
     } else {
       stopNawakWelcomeEyesLoop();
     }
+    document.querySelectorAll("[data-nawak-code-copy]").forEach(b => b.onclick = async () => {
+      const pre = b.closest(".nawak-md-card")?.querySelector("pre code");
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent || "");
+        const lbl = b.querySelector("span");
+        if (lbl) { lbl.textContent = "Disalin"; setTimeout(() => { lbl.textContent = "Salin"; }, 1400); }
+        showToast("Blok teks berhasil disalin.");
+      } catch (_) { showToast("Silakan salin teks secara manual."); }
+    });
+    document.querySelectorAll("[data-nawak-like]").forEach(b => b.onclick = () => {
+      const idx = Number(b.getAttribute("data-nawak-like"));
+      const m = state.nawakMessages[idx];
+      if (!m) return;
+      m.feedback = m.feedback === "like" ? "" : "like";
+      saveNawakHistory(state.profile?.id, state.nawakMessages);
+      renderNawakBody();
+      if (m.feedback === "like") showToast("Terima kasih atas masukannya!");
+    });
+    document.querySelectorAll("[data-nawak-dislike]").forEach(b => b.onclick = () => {
+      const idx = Number(b.getAttribute("data-nawak-dislike"));
+      const m = state.nawakMessages[idx];
+      if (!m) return;
+      m.feedback = m.feedback === "dislike" ? "" : "dislike";
+      saveNawakHistory(state.profile?.id, state.nawakMessages);
+      renderNawakBody();
+      if (m.feedback === "dislike") showToast("Masukan dicatat untuk perbaikan jawaban.");
+    });
+    document.querySelectorAll("[data-nawak-copymsg]").forEach(b => b.onclick = async () => {
+      const m = state.nawakMessages[Number(b.getAttribute("data-nawak-copymsg"))];
+      if (!m) return;
+      try {
+        await navigator.clipboard.writeText(String(m.copyText || m.text || ""));
+        openMoreMenuIdx = -1;
+        renderNawakBody();
+        showToast("Jawaban disalin ke clipboard.");
+      } catch (_) { showToast("Silakan salin teks secara manual."); }
+    });
+    document.querySelectorAll("[data-nawak-share]").forEach(b => b.onclick = async () => {
+      const m = state.nawakMessages[Number(b.getAttribute("data-nawak-share"))];
+      if (!m) return;
+      const payload = String(m.copyText || m.text || "");
+      try {
+        if (navigator.share) await navigator.share({ title: "NawakAI WargaKITA", text: payload });
+        else { await navigator.clipboard.writeText(payload); showToast("Teks disalin untuk dibagikan."); }
+      } catch (_) {}
+    });
+    document.querySelectorAll("[data-nawak-more]").forEach(b => b.onclick = (ev) => {
+      ev.stopPropagation();
+      const idx = Number(b.getAttribute("data-nawak-more"));
+      openMoreMenuIdx = openMoreMenuIdx === idx ? -1 : idx;
+      renderNawakBody();
+    });
+    document.querySelectorAll("[data-nawak-retry]").forEach(b => b.onclick = () => {
+      const idx = Number(b.getAttribute("data-nawak-retry"));
+      const prevUser = state.nawakMessages.slice(0, idx).reverse().find(x => x.role === "user");
+      openMoreMenuIdx = -1;
+      if (prevUser && prevUser.text) askQuestion(prevUser.text);
+    });
+    document.querySelectorAll("[data-nawak-tts]").forEach(b => b.onclick = () => {
+      const idx = Number(b.getAttribute("data-nawak-tts"));
+      const m = state.nawakMessages[idx];
+      if (!m) return;
+      if (speakingMsgIdx === idx) {
+        stopNawakSpeech();
+        speakingMsgIdx = -1;
+        renderNawakBody();
+        return;
+      }
+      stopNawakSpeech();
+      const cleanSpeech = String(m.copyText || m.text || "").replace(/```[\s\S]*?```/g, " ").replace(/[*_`#]/g, "").trim().slice(0, 1200);
+      speakingMsgIdx = idx;
+      renderNawakBody();
+      if (window.AndroidBridge && typeof window.AndroidBridge.speakJavanese === "function") {
+        try { window.AndroidBridge.speakJavanese(cleanSpeech); } catch (_) { speakingMsgIdx = -1; renderNawakBody(); }
+        return;
+      }
+      if ("speechSynthesis" in window) {
+        try {
+          const u = new SpeechSynthesisUtterance(cleanSpeech);
+          u.lang = "id-ID";
+          u.onend = () => { speakingMsgIdx = -1; renderNawakBody(); };
+          u.onerror = () => { speakingMsgIdx = -1; renderNawakBody(); };
+          window.speechSynthesis.speak(u);
+          return;
+        } catch (_) {}
+      }
+      speakingMsgIdx = -1;
+      renderNawakBody();
+      showToast("Fitur suara tidak tersedia di perangkat ini.");
+    });
+
     const chatScrollEl = document.getElementById("nawakChatScroll");
+    const scrollBottomBtn = document.getElementById("nawakScrollBottomBtn");
+    const syncScrollBottomBtn = () => {
+      if (!chatScrollEl || !scrollBottomBtn) return;
+      const dist = chatScrollEl.scrollHeight - chatScrollEl.scrollTop - chatScrollEl.clientHeight;
+      scrollBottomBtn.classList.toggle("hidden", dist <= 60);
+    };
     if (chatScrollEl) {
+      chatScrollEl.onscroll = syncScrollBottomBtn;
       chatScrollEl.onclick = () => {
         if (isAttachMenuOpen) setAttachPopoverVisible(false);
+        if (openMoreMenuIdx !== -1) { openMoreMenuIdx = -1; renderNawakBody(); }
+      };
+      requestAnimationFrame(syncScrollBottomBtn);
+    }
+    if (scrollBottomBtn && chatScrollEl) {
+      scrollBottomBtn.onclick = () => {
+        chatScrollEl.scrollTo({ top: chatScrollEl.scrollHeight, behavior: "smooth" });
       };
     }
 
@@ -17418,27 +18205,38 @@ function bindScreenEvents() {
     };
   });
 
-  const dlApkBtn = document.getElementById("directDownloadApkBtn");
-  if (dlApkBtn) dlApkBtn.onclick = async () => {
+  const unifiedUpdBtn = document.getElementById("wkUnifiedUpdateBtn");
+  if (unifiedUpdBtn) unifiedUpdBtn.onclick = async () => {
+    const dl = window.wkApkDlState || {};
+    if (dl.active) return;
     if (state.updateInfo && state.updateInfo.downloadUrl) {
       showUpdateAvailableModal(state.updateInfo);
       startInAppApkUpdate(state.updateInfo);
       return;
     }
-    showToast("Mengambil berkas APK terbaru...");
-    const res = await checkAppUpdate(false);
-    if (res && res.downloadUrl) {
-      const infoObj = state.updateInfo || { version: res.latestTag || APP_VERSION, notes: "", assetStamp: res.assetStamp || "", downloadUrl: res.downloadUrl };
-      showUpdateAvailableModal(infoObj);
-      startInAppApkUpdate(infoObj);
-    } else {
-      showToast("Belum bisa mengambil tautan rilis APK.");
+    const res = await checkAppUpdate(true);
+    if (res && res.downloadUrl && !res.upToDate && state.updateInfo) {
+      showUpdateAvailableModal(state.updateInfo);
+      startInAppApkUpdate(state.updateInfo);
     }
   };
-  const chkUpdBtn = document.getElementById("checkUpdateManualBtn");
-  if (chkUpdBtn) chkUpdBtn.onclick = () => checkAppUpdate(true);
-  const openUpdBtn = document.getElementById("openUpdateModalBtn");
-  if (openUpdBtn) openUpdBtn.onclick = () => showUpdateAvailableModal(state.updateInfo);
+  const saveBffBtn = document.getElementById("wkSaveBffCfgBtn");
+  if (saveBffBtn) saveBffBtn.onclick = () => {
+    if (state.profile?.role !== "developer_admin") return;
+    const urlInp = document.getElementById("wkBffUrlInput");
+    const pubChk = document.getElementById("wkPublicSkillsToggle");
+    const rawUrl = String(urlInp ? urlInp.value : "").trim().replace(/\/+$/, "");
+    if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
+      showToast("URL BFF harus diawali https:// atau http://");
+      return;
+    }
+    try {
+      if (rawUrl) localStorage.setItem("wk_nawakai_bff_url", rawUrl);
+      else localStorage.removeItem("wk_nawakai_bff_url");
+      localStorage.setItem("wk_nawakai_public_skills", pubChk && pubChk.checked ? "1" : "0");
+    } catch (_) {}
+    showToast(rawUrl ? "Konfigurasi NawakAI Hub tersimpan." : "BFF dikosongkan (fallback Supabase aktif).");
+  };
 
   const app = document.getElementById("auditPrevPageBtn"); if (app) app.onclick = () => { if (state.auditPage > 1) { state.auditPage--; render(); } };
   const anp = document.getElementById("auditNextPageBtn"); if (anp) anp.onclick = () => { if (state.auditPage < (window.__auditTotalPages || 1)) { state.auditPage++; render(); } };
