@@ -1,3 +1,12 @@
+## [2.0.6] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 56`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.6` (`versionCode = 56`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+
+### Penggantian Maskot Resmi NawakAi (WebP Pack, Zero Inline SVG) (`versionCode = 56`)
+- **Aset Resmi NawakAi Offline (`256×256` WebP Transparan):** Menyalin seluruh 27 file WebP dan `mascot-animator.css` dari `NawakAi_Mascot_Complete_Pack.zip` (`app-ready-webp/`) ke `assets/nawakai/` (Web / GitHub Pages) dan `android/app/src/main/assets/nawakai/` (Android WebView offline, 100% lokal tanpa CDN).
+- **Pemetaan 8 Mood Unik Tanpa Ekspresi Ganda:** Mengganti vektor inline `getNawakSvg()` & `getNawakMiniFaceSvg()` di `index.html` dan `android/app/src/main/assets/wargakita.html` dengan `<img>` WebP resmi tanpa mulut: `idle` (`13_surprised_wide.webp`), `welcome` (`10_joyful_hop.webp`), `thinking` (`19_deep_thinking.webp`), `proud` (`23_cool_smug.webp`), `shocked` (`21_goofy_mismatched.webp`), `party` (`16_laughing_out_loud.webp`), `update` (`20_speedy_determined.webp`), dan `mini_face` (`11_playful_wink_tilt.webp`).
+- **5 Reaksi Ketuk (`NAWAK_TAP_REACTIONS`):** Menambahkan 5 ekspresi reaksi ketuk berbeda (`05_goofy_cross_eyes`, `09_cozy_half_lidded`, `17_shy_bashful`, `25_sneaky_side_peek`, `26_laser_focused`) dengan animasi `.anim-pop` saat maskot launcher diketuk.
+- **Kompatibilitas Penuh & Versi UI Bersih:** Mempertahankan seluruh `WKNative`, `NAWAK_AUDIO`, drag position, `localStorage` (`wk_nawak_*`), vendor offline, serta tetap menyembunyikan `Version Code` (`VC 56`) di seluruh antarmuka (hanya menampilkan `v2.0.6`).
+
 ## [2.0.5] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 55`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 - **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.5` (`versionCode = 55`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 

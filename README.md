@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.0.5%20%7C%20VC%2055-0D6B65?style=for-the-badge" alt="Version 2.0.5 (VC 55)" />
+  <img src="https://img.shields.io/badge/Version-2.0.6%20%7C%20VC%2056-0D6B65?style=for-the-badge" alt="Version 2.0.6 (VC 56)" />
   <img src="https://img.shields.io/badge/Android-17%20%7C%20Material%203%20Expressive-315C75?style=for-the-badge" alt="Android 17 Material 3 Expressive" />
   <img src="https://img.shields.io/badge/Platform-Android%20%2B%20Web%20PWA-3E806F?style=for-the-badge" alt="Android and Web PWA" />
   <img src="https://img.shields.io/badge/Languages-10%20Bahasa%20(ID%C2%B7EN%C2%B7MS%C2%B7Nusantara)-7565A8?style=for-the-badge" alt="10 Languages" />
@@ -24,6 +24,11 @@
 | Direktori KK dan warga | Asisten operasional RT | Pembayaran dan laporan | Agenda dan notifikasi |
 
 ---
+
+**Sorotan rilis v2.0.6 (Version Code: 56)**
+- **Maskot Resmi NawakAi (WebP Pack, Offline):** Mengganti seluruh SVG inline `getNawakSvg()` & `getNawakMiniFaceSvg()` dengan aset WebP transparan `256×256` resmi dan `mascot-animator.css` di `assets/nawakai/` dan `android/app/src/main/assets/nawakai/`.
+- **8 Mood Unik + 5 Reaksi Ketuk:** Seluruh mood (`idle`, `welcome`, `thinking`, `proud`, `shocked`, `party`, `update`, `mini_face`) memiliki ekspresi berbeda tanpa mulut, ditambah 5 reaksi ketuk acak (`NAWAK_TAP_REACTIONS`) dengan animasi `.anim-pop`.
+- **Stabilitas & Tampilan Versi Bersih:** Mempertahankan `WKNative`, `NAWAK_AUDIO`, drag position, serta vendor offline Android; UI hanya menampilkan `v2.0.6`.
 
 **Sorotan rilis v2.0.5 (Version Code: 55)**
 - **Polish `Tema & Mode Tampilan` & Pindah `Gaya Kartu`:** Ikon *wand-sparkles* lega pada baris *Material You Dynamic Color*, pemindahan kontrol *Gaya Kartu* (`Kaca` | `Solid`) ke dalam sub-halaman *Tema & Mode Tampilan*, serta opsi baru **Warna Bottom Navbar** (`Monokrom` default | `Ikuti Tema` ultra-flat).
@@ -65,7 +70,7 @@
 ## Daftar Isi (Menu, Sub-Menu & Kegunaan)
 
 <details open>
-<summary><strong>Navigasi Lengkap Menu & Sub-Menu WargaKITA v2.0.5 (VC 55)</strong></summary>
+<summary><strong>Navigasi Lengkap Menu & Sub-Menu WargaKITA v2.0.6 (VC 56)</strong></summary>
 
 1. [**Tab 1 — Dashboard & Pusat Kendali**](#1-tab-1--dashboard--pusat-kendali)
    - **1.1 Ringkasan KPI & Grafik Tren 6 Bulan:** Pantau total KK aktif, warga aktif, saldo kas approved, piutang iuran, dan grafik batang pemasukan 6 bulan (Desktop Navigation Rail & Mobile).
@@ -329,7 +334,7 @@ Khusus akun dengan peran **Developer Admin (`SUPERUSER`)**, tersedia **Panel Khu
 2. **Backend Express & WebSocket (`server.ts` + Supabase Realtime):** Kanal WebSocket `/ws` dan endpoint `/api/notifications/*` + saluran `wk_realtime_dashboard_<tenantId>_v1` untuk siaran info lingkungan serta sinyal pembaruan APK ke perangkat aktif.
 3. **WebView Origin Bridge & Updater APK Native (`MainActivity.kt` & `UpdateCheckReceiver.kt`):** Penyajian aset terisolasi melalui `WebViewAssetLoader` (`https://appassets.androidplatform.net`) dengan jembatan pesan terketik `WKNative` (`WebMessageCompat`), pengunduhan APK `HttpURLConnection` + pelaporan progres *real-time* + instalasi via `FileProvider` & `REQUEST_INSTALL_PACKAGES`, serta bundel dependensi vendor lokal terverifikasi SHA-256.
 4. **Asisten AI Hibrida & Offline Assets:** Supabase Edge Function `nawak-ai` + *silent fallback* NLU 5 lapis lokal + OCR & pembaca dokumen lokal (`Tesseract.js`, `PDF.js`, `Mammoth.js`, `SheetJS`, `jsPDF`) + 7 audio ElevenLabs MP3 *offline*.
-5. **Build, Pengujian & Rilis APK Otomatis:** GitHub Actions (`.github/workflows/android-feature-validation.yml`, `android-webview-vendor.yml`, dan `build-apk.yml`) memvalidasi unit test, uji instrumentasi emulator Android, integritas aset vendor, serta membangun APK Android (`versionCode = 55`, `versionName = "2.0.5"`) untuk dipublikasikan ke **GitHub Releases**.
+5. **Build, Pengujian & Rilis APK Otomatis:** GitHub Actions (`.github/workflows/android-feature-validation.yml`, `android-webview-vendor.yml`, dan `build-apk.yml`) memvalidasi unit test, uji instrumentasi emulator Android, integritas aset vendor, serta membangun APK Android (`versionCode = 56`, `versionName = "2.0.6"`) untuk dipublikasikan ke **GitHub Releases**.
 
 ---
 
