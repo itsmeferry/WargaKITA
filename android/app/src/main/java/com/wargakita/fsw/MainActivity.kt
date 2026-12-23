@@ -32,6 +32,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import org.json.JSONObject
 import java.util.Locale
 import android.provider.CalendarContract
@@ -799,13 +800,27 @@ class MainActivity : AppCompatActivity() {
         }
 
         fun speakJavanese(text: String) {
-            if (!ttsReady || tts == null || text.isBlank()) return
-            runOnUiThread {
-                try {
-                    tts?.setPitch(1.12f)
-                    tts?.setSpeechRate(1.02f)
-                    tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "nawak_${System.currentTimeMillis()}")
-                } catch (_: Exception) {}
+            speakText(text, 1.12f, 1.02f)
+        }
+
+        fun speakText(text: String, pitch: Float = 1.0f, rate: Float = 1.0f): Boolean {
+            if (!ttsReady || tts == null || text.isBlank()) return false
+            val cleaned = text.trim().take(4000)
+            if (cleaned.isEmpty()) return false
+            return try {
+                val utteranceId = "nawak_${System.currentTimeMillis()}"
+                runOnUiThread {
+                    try {
+                        tts?.setPitch(pitch)
+                        tts?.setSpeechRate(rate)
+                        tts?.speak(cleaned, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+                    } catch (_: Exception) {
+                        evalJsSafe("window.onNawakTtsDone && window.onNawakTtsDone(true);")
+                    }
+                }
+                true
+            } catch (_: Exception) {
+                false
             }
         }
 
@@ -1559,7 +1574,9 @@ class MainActivity : AppCompatActivity() {
             "startVoiceInput" -> { requireKeys(); native.startVoiceInput() }
             "stopVoiceInput" -> { requireKeys(); native.stopVoiceInput(); null }
             "speakJavanese" -> { requireKeys("text"); native.speakJavanese(string("text", 12000)); null }
+            "speak_text" -> { requireKeys("text"); native.speakText(string("text", 12000)) }
             "stopSpeak" -> { requireKeys(); native.stopSpeak(); null }
+            "stop_speak" -> { requireKeys(); native.stopSpeak(); null }
             "getDevicePaletteJson" -> { requireKeys(); native.getDevicePaletteJson() }
             "setSystemBarAppearance" -> {
                 requireKeys("isDark"); native.setSystemBarAppearance(boolean("isDark")); null
@@ -1635,6 +1652,21 @@ class MainActivity : AppCompatActivity() {
                 if (status == TextToSpeech.SUCCESS) {
                     val res = tts?.setLanguage(Locale("id", "ID"))
                     ttsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
+                    if (ttsReady) {
+                        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                            override fun onStart(utteranceId: String?) {}
+                            override fun onDone(utteranceId: String?) {
+                                evalJsSafe("window.onNawakTtsDone && window.onNawakTtsDone(false);")
+                            }
+                            @Deprecated("Deprecated in Java")
+                            override fun onError(utteranceId: String?) {
+                                evalJsSafe("window.onNawakTtsDone && window.onNawakTtsDone(true);")
+                            }
+                            override fun onError(utteranceId: String?, errorCode: Int) {
+                                evalJsSafe("window.onNawakTtsDone && window.onNawakTtsDone(true);")
+                            }
+                        })
+                    }
                 }
             }
         } catch (_: Exception) {}

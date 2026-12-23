@@ -1,55 +1,79 @@
-# WargaKITA — Aturan Baku Versioning (`VERSIONING.md`)
+# WargaKITA — Aturan Versioning (`VERSIONING.md`)
 
-> **Status Repo Saat Ini (Verified):**
+> **Status Rilis Aktif:**
 > - Repository: `https://github.com/itsmeferry/WargaKITA` (`main`)
-> - Latest Commit: `e3dd97c` (`feat(ui): polish login/navbar, redesign Lainnya with Bento Grid, and add Pengaturan page (v2.0.1 / VC 51)`)
 > - Application ID: `com.wargakita.fsw`
-> - Versi Aktif: **`v2.0.1`** (`versionCode = 51`)
+> - Versi Aktif: **`v2.1.0`** (`versionCode = 61`, *VC disembunyikan dari UI aplikasi*)
 
 ---
 
-## 1. Skema `versionName`
+## 1. Aturan Resmi Rollover `0–10`
 
-| Tahap Rilis | Format | Aturan Kenaikan | Contoh |
-| :--- | :--- | :--- | :--- |
-| **Alpha** | `0.0.x-alpha` | `+0.0.1` per build internal (maks. 9–10x) | `0.0.1-alpha` → `0.0.9-alpha` |
-| **Beta** | `0.x.0-beta` | `+0.1.0` per wave testing (`0.x.1-beta` untuk hotfix tengah wave) | `0.1.0-beta` → `0.2.0-beta` |
-| **RC** *(Release Candidate)* | `1.0.x-rc` | `+0.0.1` per kandidat rilis final (maks. 9x) | `1.0.1-rc` → `1.0.9-rc` |
-| **Stable** | `MAJOR.MINOR.PATCH` | Mulai di `1.1.0`; `+0.0.1` patch/bugfix, `+0.1.0` fitur baru, `2.0.1-rc` → `2.1.0` untuk v2 | `2.0.1` → `2.0.2` / `2.1.0` |
+Format versi aplikasi adalah **`vMAJOR.MINOR.PATCH`** dengan batas maksimal **`10`** pada segmen `MINOR` dan `PATCH`:
 
-### Kapan Menaikkan Angka di Track Stable WargaKITA (`v2.x.x`)?
-- **PATCH (`+0.0.1`, contoh `2.0.1 → 2.0.2`):** bugfix, perbaikan tampilan/CSS kecil, typo, optimasi minor tanpa modul baru.
-- **MINOR (`+0.1.0`, contoh `2.0.1 → 2.1.0`):** fitur/halaman/modul baru yang masih kompatibel (mis. modul kas baru, dashboard baru, integrasi baru).
-- **MAJOR (`+1.0.0`, contoh `2.x.x → 3.0.0`):** perubahan arsitektur besar atau perubahan breaking yang membutuhkan migrasi skema/identitas.
-- **Perubahan dokumentasi saja (`README.md`, `VERSIONING.md`, komentar):** **tidak perlu** bump `versionName` maupun `versionCode`.
+- Jika **`patch < 10`** → naikkan `patch + 1`.
+  - Contoh: `v2.0.9` → `v2.0.10`
+- Jika **`patch === 10`** dan **`minor < 10`** → reset `patch = 0`, naikkan `minor + 1`.
+  - Contoh: `v2.0.10` → `v2.1.0`, `v2.1.10` → `v2.2.0`
+- Jika **`patch === 10`** dan **`minor === 10`** → reset `patch = 0`, reset `minor = 0`, naikkan `major + 1`.
+  - Contoh: `v2.10.10` → `v3.0.0`
+
+### Contoh Rollover
+
+| Versi Saat Ini | Versi Berikutnya | Keterangan |
+| :--- | :--- | :--- |
+| `v2.0.9` | `v2.0.10` | `patch < 10` → `patch + 1` |
+| `v2.0.10` | `v2.1.0` | `patch === 10 && minor < 10` → reset `patch`, `minor + 1` |
+| `v2.1.10` | `v2.2.0` | `patch === 10 && minor < 10` → reset `patch`, `minor + 1` |
+| `v2.9.10` | `v2.10.0` | `patch === 10 && minor < 10` → reset `patch`, `minor + 1` |
+| `v2.10.10` | `v3.0.0` | `patch === 10 && minor === 10` → reset `minor` & `patch`, `major + 1` |
+
+### Fungsi Referensi `nextVersion(current)`
+
+```js
+function nextVersion(current) {
+  const m = String(current || "").trim().match(/^v?(\d+)\.(\d+)\.(\d+)$/);
+  if (!m) throw new Error(`Format versi tidak valid: ${current}`);
+  let [major, minor, patch] = m.slice(1).map(Number);
+
+  if (patch < 10) {
+    patch += 1;
+  } else if (minor < 10) {
+    patch = 0;
+    minor += 1;
+  } else {
+    patch = 0;
+    minor = 0;
+    major += 1;
+  }
+  return `v${major}.${minor}.${patch}`;
+}
+```
 
 ---
 
-## 2. Aturan `versionCode` (Wajib Ketat)
-- Dimulai dari `1` dan **selalu naik `+1`** pada **setiap build APK release baru**, tidak peduli seberapa besar lompatan `versionName`.
-- Jangan pernah menurunkan atau mengulang `versionCode` yang sudah pernah dirilis.
-- Contoh berurutan dari posisi sekarang:
-  - `v2.0.0` → `versionCode = 50`
-  - `v2.0.1` → `versionCode = 51` *(aktif sekarang)*
-  - Rilis APK berikutnya (mis. `v2.0.2` atau `v2.1.0`) → **`versionCode = 52`**
+## 2. Aturan `versionCode`
+
+- **`versionCode` selalu naik linear `+1`** di setiap build APK rilis baru tanpa pernah di-reset atau diturunkan.
+- Contoh: `v2.0.9` (`VC 59`) → `v2.0.10` (`VC 60`) → **`v2.1.0` (`VC 61`)**.
+- **`versionCode` tetap disembunyikan dari UI aplikasi** — hanya dicantumkan di `android/app/build.gradle.kts`, dokumentasi (`README.md`, `CHANGELOG.md`, `VERSIONING.md`), dan **GitHub Releases**.
 
 ---
 
 ## 3. File yang Wajib Sinkron Saat Bump Versi
-Setiap kali merilis versi APK baru, pastikan **seluruh** file berikut sinkron:
-1. **`CHANGELOG.md`** — update **terlebih dahulu** sebelum bump angka versi.
-2. **`README.md`** — perbarui badge versi & keterangan versi terbaru.
-3. **`index.html`** — `APP_VERSION` dan `APP_VERSION_CODE`.
-4. **`android/app/assets` (`android/app/src/main/assets/wargakita.html`)** — hasil sinkronisasi dari `index.html` (pastikan `WKNative` & aset offline vendor tetap utuh).
-5. **`android/app/build.gradle.kts`** — `versionName` dan `versionCode`.
+
+1. **`CHANGELOG.md`** — catat ringkasan rilis terbaru di paling atas.
+2. **`README.md`** — perbarui badge, sorotan rilis, ringkasan daftar isi, dan baris arsitektur.
+3. **`VERSIONING.md`** — perbarui status versi aktif saat diperlukan.
+4. **`index.html`** — `APP_VERSION` dan `APP_VERSION_CODE`.
+5. **`android/app/src/main/assets/wargakita.html`** — hasil sinkronisasi dari `index.html` (pertahankan `WKNative` & aset offline).
+6. **`android/app/build.gradle.kts`** — `versionName` dan `versionCode`.
 
 ---
 
-## 4. Aturan Commit & Gate Sebelum Rilis
-- Format pesan commit: `<type>(<scope>): <ringkasan> (vX.Y.Z / VC N)`
-  - Contoh: `fix(kas): repair monthly report export alignment (v2.0.2 / VC 52)`
-- Cek wajib sebelum commit/build:
-  - `node --check` lulus pada script inline `index.html` & `android/app/src/main/assets/wargakita.html`.
-  - Tidak ada secret/`service_role`/private key yang ikut ter-commit.
-  - Tidak ada regresi ke CDN JS/CSS eksternal di aset Android offline.
-  - Tidak ada duplikasi DOM `id`.
+## 4. Gate Sebelum Commit & Release
+
+- Format pesan commit: `<type>(<scope>): <ringkasan> (vX.Y.Z / VC N)`.
+- Seluruh inline `<script>` pada `index.html` dan `android/app/src/main/assets/wargakita.html` wajib lolos validasi sintaks JS.
+- Tidak ada kebocoran API key/token/`service_role` atau tampilan `VC N` di UI aplikasi.
+- Aset offline WebView Android (`WKNative`, `NAWAK_AUDIO`, WebP NawakAi) tetap utuh.

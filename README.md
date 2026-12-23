@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.0.10%20%7C%20VC%2060-0D6B65?style=for-the-badge" alt="Version 2.0.10 (VC 60)" />
+  <img src="https://img.shields.io/badge/Version-2.1.0%20%7C%20VC%2061-0D6B65?style=for-the-badge" alt="Version 2.1.0 (VC 61)" />
   <img src="https://img.shields.io/badge/Android-17%20%7C%20Material%203%20Expressive-315C75?style=for-the-badge" alt="Android 17 Material 3 Expressive" />
   <img src="https://img.shields.io/badge/Platform-Android%20%2B%20Web%20PWA-3E806F?style=for-the-badge" alt="Android and Web PWA" />
   <img src="https://img.shields.io/badge/Languages-10%20Bahasa%20(ID%C2%B7EN%C2%B7MS%C2%B7Nusantara)-7565A8?style=for-the-badge" alt="10 Languages" />
@@ -24,6 +24,11 @@
 | Direktori KK dan warga | Asisten operasional RT | Pembayaran dan laporan | Agenda dan notifikasi |
 
 ---
+
+**Sorotan rilis v2.1.0 (Version Code: 61)**
+- **Audio/TTS Native Android & Compact Dynamic Toast:** Bridge native `TextToSpeech` `id-ID` (`speak_text` & `stop_speak` lewat `WKNative`) lengkap dengan callback selesai otomatis dan fallback `window.speechSynthesis` di web; global toast pill ringkas mengikuti warna tema dinamis (`bottom: calc(82px + max(12px, var(--wk-inset-bottom)))`).
+- **Timeline Event-Driven Ala Gemini & Navigasi Cerdas NawakAI:** Sapaan ringan dijawab instan **0 step** tanpa kotak proses; event SSE `status`/`tool`/`done` merender langkah realtime dengan titik tipis untuk analisis dan ikon outline khusus `data`/`route`/`format`/`done` + auto-collapse saat selesai; panah carousel `‹ ›` dan tombol `↓` auto-hide otomatis.
+- **Informasi Aplikasi & Rollover Versi `0–10`:** Urutan kartu Pengaturan menjadi `Lingkungan Aktif → Application ID → Versi Aplikasi → Pemilik`, serta `VERSIONING.md` diperbarui dengan aturan rollover `0–10` (`v2.0.10` → `v2.1.0`).
 
 **Sorotan rilis v2.0.10 (Version Code: 60)**
 - **Hotfix CSS Murni WebView Offline APK:** Seluruh ukuran kritis NawakAI ditulis dalam CSS murni di `<style>` (`.nawak-eyes-wrap`/`.nawak-eyes-img` `14×14px`, `.nawak-gemini-modal` `clamp(560px, calc(100dvh - 120px), 740px)`, `#nawakChatScroll` `68px/92px`, `.nawak-sheet-handle` dipisah dari `.nawak-hdr` + safe-area top) agar rapi di APK offline tanpa class Tailwind arbitrer.
@@ -90,7 +95,7 @@
 ## Daftar Isi (Menu, Sub-Menu & Kegunaan)
 
 <details open>
-<summary><strong>Navigasi Lengkap Menu & Sub-Menu WargaKITA v2.0.10 (VC 60)</strong></summary>
+<summary><strong>Navigasi Lengkap Menu & Sub-Menu WargaKITA v2.1.0 (VC 61)</strong></summary>
 
 1. [**Tab 1 — Dashboard & Pusat Kendali**](#1-tab-1--dashboard--pusat-kendali)
    - **1.1 Ringkasan KPI & Grafik Tren 6 Bulan:** Pantau total KK aktif, warga aktif, saldo kas approved, piutang iuran, dan grafik batang pemasukan 6 bulan (Desktop Navigation Rail & Mobile).
@@ -354,7 +359,7 @@ Khusus akun dengan peran **Developer Admin (`SUPERUSER`)**, tersedia **Panel Khu
 2. **Backend Express & WebSocket (`server.ts` + Supabase Realtime):** Kanal WebSocket `/ws` dan endpoint `/api/notifications/*` + saluran `wk_realtime_dashboard_<tenantId>_v1` untuk siaran info lingkungan serta sinyal pembaruan APK ke perangkat aktif.
 3. **WebView Origin Bridge & Updater APK Native (`MainActivity.kt` & `UpdateCheckReceiver.kt`):** Penyajian aset terisolasi melalui `WebViewAssetLoader` (`https://appassets.androidplatform.net`) dengan jembatan pesan terketik `WKNative` (`WebMessageCompat`), pengunduhan APK `HttpURLConnection` + pelaporan progres *real-time* + instalasi via `FileProvider` & `REQUEST_INSTALL_PACKAGES`, serta bundel dependensi vendor lokal terverifikasi SHA-256.
 4. **Asisten AI Hibrida & Offline Assets:** Supabase Edge Function `nawak-ai` + *silent fallback* NLU 5 lapis lokal + OCR & pembaca dokumen lokal (`Tesseract.js`, `PDF.js`, `Mammoth.js`, `SheetJS`, `jsPDF`) + 7 audio ElevenLabs MP3 *offline*.
-5. **Build, Pengujian & Rilis APK Otomatis:** GitHub Actions (`.github/workflows/android-feature-validation.yml`, `android-webview-vendor.yml`, dan `build-apk.yml`) memvalidasi unit test, uji instrumentasi emulator Android, integritas aset vendor, serta membangun APK Android (`versionCode = 60`, `versionName = "2.0.10"`) untuk dipublikasikan ke **GitHub Releases**.
+5. **Build, Pengujian & Rilis APK Otomatis:** GitHub Actions (`.github/workflows/android-feature-validation.yml`, `android-webview-vendor.yml`, dan `build-apk.yml`) memvalidasi unit test, uji instrumentasi emulator Android, integritas aset vendor, serta membangun APK Android (`versionCode = 61`, `versionName = "2.1.0"`) untuk dipublikasikan ke **GitHub Releases**.
 
 ---
 
