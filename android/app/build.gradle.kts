@@ -10,8 +10,8 @@ android {
         applicationId = "com.wargakita.fsw"
         minSdk = 24
         targetSdk = 37
-        versionCode = 59
-        versionName = "2.0.9"
+        versionCode = 60
+        versionName = "2.0.10"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "SUPABASE_URL", "\"https://mcezxhdabiuckeztrftm.supabase.co\"")

@@ -1,3 +1,13 @@
+## [2.0.10] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 60`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.10` (`versionCode = 60`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+
+### Hotfix CSS Murni APK, Chip `Konsep C+`, Timeline Gemini & Regex Gambar (`versionCode = 60`)
+- **Ukuran CSS Murni untuk WebView Offline APK:** Mengganti seluruh class Tailwind arbitrer yang hilang di `tailwind.min.css` offline dengan CSS murni di `<style>` — `.nawak-eyes-wrap` & `.nawak-eyes-img` (`14×14px !important`), tinggi modal `.nawak-gemini-modal` (`clamp(560px, calc(100dvh - 120px), 740px)`), padding `#nawakChatScroll` (`68px` atas / `92px` bawah), serta memindahkan `.nawak-sheet-handle` keluar dari flex bar `.nawak-hdr` (`padding-top: max(10px, env(safe-area-inset-top, 0px))`) agar tombol `Sync`, pill `NawakAI`, dan `Close` rapi tanpa bertabrakan dengan *"Proses berpikir"*.
+- **Chip Sapaan `Konsep C+` Rapi & Presisi:** Membatasi `.nawak-bubble-card` (`max-width: 205px; padding: 9px 26px 9px 12px; border-radius: 18px; font-size: 11.4px; line-height: 1.38;`, latar solid `#182540` dark / `#ffffff` light), tombol `×` absolut (`top: 6px; right: 6px; width: 16px; height: 16px;`), jarak rapat ke maskot (`chipGap = 6`), dan panah `::before` `10×10px` miring `45°` mengarah langsung ke tubuh maskot.
+- **Timeline Berpikir Gemini Presisi:** Menjadikan `.nawak-tl-rail` garis vertikal tunggal `1px` tanpa border ganda, teks analisis biasa tanpa ikon, hanya aksi nyata (`data`, `shield`, `route`, `format`) dan langkah akhir `Selesai` yang memakai badge ikon outline `11–12px` (`left: -22.5px`) berlatar `--ng-bg` agar garis terputus rapi, bobot `font-weight: 500` seragam, serta setiap jalur balasan (lokal, lampiran, dan Jalur Pintar) selalu ditutup dengan **`Selesai`**.
+- **Perluasan Regex `smart_image`:** Menambahkan pola `buatin gambar`, `bikinin gambar`, `buatin poster`, `bikinin poster`, dan `buat poster` pada `classifyNawakRoute()` agar permintaan pembuatan gambar/poster berbahasa santai langsung diarahkan ke intent `smart_image`.
+- **Kompatibilitas & Versi UI Bersih:** Mempertahankan `WKNative`, `NAWAK_AUDIO`, aset WebP/mata putih NawakAi, `wk_last_tenant_meta`, `MainActivity.kt` updater, dan vendor offline Android; UI hanya menampilkan `v2.0.10` tanpa `VC 60`.
+
 ## [2.0.9] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 59`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 - **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.9` (`versionCode = 59`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 
