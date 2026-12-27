@@ -1,5 +1,7 @@
 # WargaKITA-17 — Project Status Master
 
+> **Dokumen historis** — catatan takeover 2026-12-05/06, bukan status terkini. Status dan versi terbaru lihat README dan CHANGELOG root.
+
 **Repository:** `https://github.com/itsmeferry/WargaKITA-17`  
 **Working Branch:** `security/webview-origin-bridge-002`  
 **Open PR:** #2 (`security/webview-origin-bridge-002` -> `main`)  
@@ -10,7 +12,7 @@
 
 | Phase | Scope | Status | Evidence / Notes |
 |---|---|---|---|
-| Phase 00 | Repository Reconciliation & Baseline | `STATIC_REVIEW_PASS` | `docs/project/PROJECT-TAKEOVER-BASELINE.md`, `docs/reports/gemini/phase-00/README.md` |
+| Phase 00 | Repository Reconciliation & Baseline | `STATIC_REVIEW_PASS` | `docs/project/PROJECT-TAKEOVER-BASELINE.md` |
 | Phase 01 | Architecture, Build & Vendor Hygiene | `UNIT_TEST_PASS` | `verify.mjs` (36/21), `audit-html.mjs --strict`, CI Vendor Run `47628899409` |
 | Phase 02 | Android WebView Security & Origin Bridge Hardening | `INSTRUMENTATION_TEST_PASS` | `WebViewSecurityPolicy.kt`, `MainActivity.kt`, `WebViewSecurityPolicyTest`, `WebMessageListenerOriginIntegrationTest` (`47628899304`) |
 | Phase 03 | Backend Express Server & WebSocket Security | `BUILD_PASS` | `server.ts` headers, frame-based WS auth, `maxPayload`, rate limiting (`tsc --noEmit` exit 0) |
@@ -18,7 +20,7 @@
 | Phase 05 | Frontend Data, WS & Payment Retry Parity | `STATIC_REVIEW_PASS` | `wargakita.html` & `index.html` deterministic fallback keys, post-connect WS auth, `node --check` PASS |
 | Phase 06 | Android Build, Testing & Reliability CI Gate | `INSTRUMENTATION_TEST_PASS` / `BUILD_PASS` | Run `47628899304` (`5c09df0`): 11/11 unit + 2/2 KVM emulator tests (`15978424590`) + Debug APK (`15979200888`) |
 | Phase 07 | Performance, Material 3 Expressive UX & Accessibility | `STATIC_REVIEW_PASS` | Tokens, Extended Dark Mode, swipe-dismiss notifications, NawakAI bubble/voice verified statically; hardware check pending |
-| Phase 08 | Documentation & Operational Readiness | `IMPLEMENTED` / `STATIC_REVIEW_PASS` | `docs/reports/gemini/phase-06,08/README.md`, `RELEASE-READINESS-CHECKLIST.md`, `KNOWN-ISSUES.md`, `CHANGELOG.md` |
+| Phase 08 | Documentation & Operational Readiness | `IMPLEMENTED` / `STATIC_REVIEW_PASS` | `RELEASE-READINESS-CHECKLIST.md`, `KNOWN-ISSUES.md`, `CHANGELOG.md` |
 | Final Audit | `FINAL-TECHNICAL-AUDIT.md` & `FINAL-RELEASE-READINESS.md` | `STATIC_REVIEW_PASS` | Comprehensive 12-area audit & **CONDITIONAL GO** (PR #2 ready; Owner gates before prod release) |
 
 ## Resolved Former Blockers
