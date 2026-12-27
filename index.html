@@ -3314,6 +3314,10 @@ function getNawakAIEndpoint() {
   return `${getActiveTenant().supabaseUrl}/functions/v1/nawak-ai`;
 }
 
+function getNawakHubEndpoint() {
+  return `${getActiveTenant().supabaseUrl}/functions/v1/nawak-hub`;
+}
+
 function syncDocumentTenantMeta() {
   const t = getActiveTenant();
   document.title = `WargaKITA — ${t.name}`;
@@ -9420,21 +9424,10 @@ function renderSettingsView() {
       </div>
       ${isDevAdmin ? `
       <div class="space-y-2">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Konfigurasi NawakAI Hub (Developer)</p>
-        <div class="flat-card p-4 space-y-3 no-print text-xs">
-          <div class="space-y-1">
-            <label for="wkBffUrlInput" class="font-bold text-slate-700 block">URL BFF NawakAi (Opsional)</label>
-            <input id="wkBffUrlInput" type="url" value="${escHtml(typeof getNawakBffBaseUrl === 'function' ? getNawakBffBaseUrl() : '')}" placeholder="https://nawakai-hub.example.com" class="w-full h-10 px-3 rounded-xl border m3-tonal-surface text-xs focus:outline-none" />
-            <p class="text-[11px] text-slate-500">Kosongkan untuk auto-fallback ke Supabase Edge Function. Konteks NIK/KK/HP disensor otomatis sebelum dikirim.</p>
-          </div>
-          <label class="flex items-center justify-between gap-3 pt-1 cursor-pointer">
-            <span class="min-w-0">
-              <span class="font-bold text-slate-700 block">Buka Skill Hub untuk Semua Role</span>
-              <span class="text-[11px] text-slate-500 block">Default nonaktif (khusus Developer &amp; Pengurus).</span>
-            </span>
-            <input id="wkPublicSkillsToggle" type="checkbox" ${localStorage.getItem("wk_nawakai_public_skills") === "1" ? "checked" : ""} class="w-4 h-4 accent-[#1d4ed8] shrink-0" />
-          </label>
-          <button id="wkSaveBffCfgBtn" type="button" class="w-full h-10 rounded-full m3-hero-tonal text-xs font-bold flex items-center justify-center gap-2">Simpan Konfigurasi Hub</button>
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">NawakAI Hub (Developer)</p>
+        <div class="flat-card p-4 space-y-2 no-print text-xs">
+          <p class="font-bold text-slate-700">Chat pintar tersambung otomatis per tenant</p>
+          <p class="text-[11px] text-slate-500 leading-relaxed">Jalur chat pintar memakai Edge Function <b>nawak-hub</b> di project Supabase tenant yang sedang login, tanpa URL manual per perangkat. Konteks yang dikirim hanya agregat aman. Skill gambar, pencarian web, dan dokumen dari hub belum dibuka pada fase ini; ekspor dokumen lokal tetap tersedia.</p>
         </div>
       </div>
       ` : ''}
@@ -10264,68 +10257,222 @@ function buildNawakContext() {
 // ============================================================================
 // NawakAI v2.0.8 Hybrid Engine: Router, Templates, Sanitizer, SSE & Skills
 // ============================================================================
-function getNawakBffBaseUrl() {
+// Hub fase 1: klien hanya bicara ke adapter nawak-hub tenant aktif.
+// Secret hub tidak pernah ada di klien; adapter yang memegangnya di server.
+function getNawakHubSessionId() {
+  const tenant = getActiveTenant();
+  const key = `wk_${tenant.id}_nawak_hub_session`;
   try {
-    return String(localStorage.getItem("wk_nawakai_bff_url") || "").trim().replace(/\/+$/, "");
+    let sid = localStorage.getItem(key) || "";
+    if (!sid) {
+      sid = (window.crypto && typeof crypto.randomUUID === "function")
+        ? crypto.randomUUID()
+        : `wk-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+      localStorage.setItem(key, sid);
+    }
+    return sid;
   } catch (_) {
-    return "";
+    return `wk-${tenant.id}-session`;
   }
 }
 
-function isNawakPublicSkillsEnabled() {
-  try {
-    return localStorage.getItem("wk_nawakai_public_skills") === "1";
-  } catch (_) {
-    return false;
+function nawakHubSkillForRoute(route, query) {
+  const q = String(query || "").toLowerCase();
+  if (route === "smart_draft") return "draf-surat-dokumen";
+  if (/\b(ringkas|rangkum|ringkasan|rangkuman)\b/.test(q)) return "ringkasan";
+  if (/\b(tabel|analisis data|bandingkan angka|rekap angka)\b/.test(q)) return "analisis-tabel";
+  return "chat-umum";
+}
+
+// Parser SSE murni (bisa dites terpisah): terima potongan teks sembarang,
+// keluarkan event {event, data} utuh. Heartbeat ": ping" diabaikan.
+function createNawakHubSseParser(onEvent) {
+  let buffer = "";
+  let eventName = "";
+  let dataLines = [];
+  const dispatch = () => {
+    if (!eventName && dataLines.length === 0) return;
+    const raw = dataLines.join("\n");
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = { text: raw }; }
+    onEvent({ event: eventName || "message", data });
+    eventName = "";
+    dataLines = [];
+  };
+  const line = (rawLine) => {
+    const text = String(rawLine || "").replace(/\r$/, "");
+    if (!text) { dispatch(); return; }
+    if (text.startsWith(":")) return;
+    if (text.startsWith("event:")) { eventName = text.slice(6).trim().toLowerCase(); return; }
+    if (text.startsWith("data:")) { dataLines.push(text.slice(5).replace(/^ /, "")); }
+  };
+  return {
+    push(chunk) {
+      buffer += String(chunk || "");
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+      lines.forEach(line);
+    },
+    flush() {
+      if (buffer) { line(buffer); buffer = ""; }
+      dispatch();
+    }
+  };
+}
+
+function nawakHubFriendlyError(status, code, serverMessage) {
+  const c = String(code || "").toUpperCase();
+  if (status === 429 && c === "QUOTA_EXCEEDED") {
+    return "Kuota chat pintar NawakAi Hub hari ini sudah habis. Kuota reset pukul 00.00 WIB; fitur lokal WargaKITA tetap bisa dipakai.";
   }
+  if (status === 429) {
+    return "Chat pintar sedang dibatasi sebentar karena terlalu banyak permintaan. Coba lagi beberapa saat lagi; fitur lokal tetap bisa dipakai.";
+  }
+  if (status === 401 || status === 403) {
+    return "Sesi login belum diterima adapter hub tenant ini. Coba login ulang; fitur lokal WargaKITA tetap bisa dipakai.";
+  }
+  if (status === 404) {
+    return "Adapter NawakAi Hub belum terpasang di tenant ini, jadi chat pintar belum tersambung. Fitur lokal WargaKITA tetap bisa dipakai.";
+  }
+  if (c === "ADAPTER_NOT_CONFIGURED" || c === "HUB_UNREACHABLE" || status >= 500) {
+    return "NawakAi master/adapter hub sedang tidak terjangkau. Coba lagi sebentar; fitur lokal WargaKITA tetap bisa dipakai.";
+  }
+  return String(serverMessage || "Chat pintar belum bisa menjawab. Fitur lokal WargaKITA tetap bisa dipakai.");
 }
 
-function canUseNawakExternalSkill() {
-  const role = String(state.profile?.role || "").toLowerCase();
-  if (role === "developer_admin") return true;
-  if (["pak_rt", "wakil_rt", "sekretaris", "bendahara", "pengurus"].includes(role)) return true;
-  return isNawakPublicSkillsEnabled();
-}
-
-const NAWAK_SKILL_QUOTA_LIMITS = {
-  smart_image: 5,
-  smart_search: 15,
-  smart_office: 5
-};
-
-function getNawakQuotaKey() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `wk_nawakai_skill_quota_${y}${m}${day}`;
-}
-
-function getNawakSkillQuota() {
+async function askNawakHub({ messages, skill, context, abortSignal, onChunk, onStep }) {
+  if (!state.session || !state.session.access_token) {
+    const err = new Error(nawakHubFriendlyError(401, "UNAUTHENTICATED", ""));
+    err.status = 401; err.code = "UNAUTHENTICATED";
+    throw err;
+  }
+  if (typeof __wkIsOffline !== "undefined" && __wkIsOffline) {
+    const err = new Error("Perangkat sedang offline, jadi chat pintar NawakAi Hub belum bisa dihubungi. Fitur lokal WargaKITA tetap bisa dipakai.");
+    err.code = "OFFLINE";
+    throw err;
+  }
+  const ac = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; ac.abort(); }, 100000);
+  const onAbort = () => ac.abort();
+  if (abortSignal) {
+    if (abortSignal.aborted) ac.abort();
+    else abortSignal.addEventListener("abort", onAbort, { once: true });
+  }
+  const idempotencyKey = (window.crypto && typeof crypto.randomUUID === "function")
+    ? crypto.randomUUID()
+    : `wk-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  let acc = "";
+  let citations = [];
+  let doneBody = null;
+  let streamError = null;
+  const parser = createNawakHubSseParser(({ event, data }) => {
+    if (event === "meta") {
+      if (onStep) onStep("Tersambung ke NawakAi master...", false, "route");
+    } else if (event === "token") {
+      const piece = data && typeof data.text === "string" ? data.text : "";
+      if (piece) {
+        acc += piece;
+        if (typeof onChunk === "function") onChunk(acc);
+      }
+    } else if (event === "citations") {
+      citations = Array.isArray(data && data.citations) ? data.citations : [];
+    } else if (event === "proposed_actions") {
+      // Fase 1: aksi usulan belum dieksekusi; formatnya dikunci untuk fase 3.
+    } else if (event === "done") {
+      doneBody = data || {};
+      if (!acc.trim() && doneBody.message) {
+        acc = String(doneBody.message);
+        if (typeof onChunk === "function") onChunk(acc);
+      }
+    } else if (event === "error") {
+      const e = (data && data.error) || {};
+      streamError = new Error(nawakHubFriendlyError(502, e.code, e.message));
+      streamError.code = e.code || "HUB_STREAM_ERROR";
+    }
+  });
   try {
-    const raw = JSON.parse(localStorage.getItem(getNawakQuotaKey()) || "{}");
+    const res = await fetch(getNawakHubEndpoint(), {
+      method: "POST",
+      signal: ac.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "text/event-stream",
+        "Authorization": `Bearer ${state.session.access_token}`,
+        "apikey": getActiveTenant().supabaseKey,
+        "Idempotency-Key": idempotencyKey
+      },
+      body: JSON.stringify({
+        messages,
+        session_id: getNawakHubSessionId(),
+        skill,
+        context,
+        idempotency_key: idempotencyKey
+      })
+    });
+    const ctype = String(res.headers.get("content-type") || "").toLowerCase();
+    if (!res.ok || !ctype.includes("text/event-stream")) {
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+      const e = (data && data.error) || {};
+      const err = new Error(nawakHubFriendlyError(res.status, e.code, e.message));
+      err.status = res.status;
+      err.code = e.code || "";
+      throw err;
+    }
+    if (!res.body || !res.body.getReader) {
+      const err = new Error("Streaming jawaban tidak didukung di perangkat ini. Fitur lokal WargaKITA tetap bisa dipakai.");
+      err.code = "STREAM_UNSUPPORTED";
+      throw err;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      parser.push(decoder.decode(value, { stream: true }));
+      if (streamError) throw streamError;
+    }
+    parser.push(decoder.decode());
+    parser.flush();
+    if (streamError) throw streamError;
+    if (!acc.trim()) {
+      const err = new Error("NawakAi master belum mengembalikan jawaban. Coba lagi sebentar; fitur lokal WargaKITA tetap bisa dipakai.");
+      err.code = "EMPTY_REPLY";
+      throw err;
+    }
     return {
-      smart_image: Number(raw.smart_image || 0),
-      smart_search: Number(raw.smart_search || 0),
-      smart_office: Number(raw.smart_office || 0)
+      text: acc.trim(),
+      citations,
+      usage: doneBody ? doneBody.usage || null : null,
+      route: doneBody ? doneBody.route || null : null
     };
-  } catch (_) {
-    return { smart_image: 0, smart_search: 0, smart_office: 0 };
+  } catch (err) {
+    if (timedOut) {
+      const e = new Error("Chat pintar terlalu lama merespons (timeout). Coba lagi sebentar; fitur lokal WargaKITA tetap bisa dipakai.");
+      e.code = "TIMEOUT";
+      throw e;
+    }
+    if (abortSignal && abortSignal.aborted) {
+      const e = new Error("Permintaan dibatalkan.");
+      e.code = "ABORTED";
+      throw e;
+    }
+    if (err && err.name === "AbortError") {
+      const e = new Error("Koneksi ke NawakAi Hub terputus. Coba lagi sebentar; fitur lokal WargaKITA tetap bisa dipakai.");
+      e.code = "ABORTED";
+      throw e;
+    }
+    if (err instanceof TypeError) {
+      const e = new Error("NawakAi Hub tidak terjangkau (jaringan/CORS/adapter belum aktif). Fitur lokal WargaKITA tetap bisa dipakai.");
+      e.code = "NETWORK";
+      throw e;
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    if (abortSignal) abortSignal.removeEventListener("abort", onAbort);
   }
-}
-
-function consumeNawakSkillQuota(route) {
-  const role = String(state.profile?.role || "").toLowerCase();
-  if (role === "developer_admin") return { ok: true, remaining: 999 };
-  const bucket = (route === "smart_pdf" || route === "smart_excel" || route === "smart_word") ? "smart_office" : route;
-  const limit = NAWAK_SKILL_QUOTA_LIMITS[bucket] || 5;
-  const q = getNawakSkillQuota();
-  if ((q[bucket] || 0) >= limit) {
-    return { ok: false, limit, remaining: 0, bucket };
-  }
-  q[bucket] = (q[bucket] || 0) + 1;
-  try { localStorage.setItem(getNawakQuotaKey(), JSON.stringify(q)); } catch (_) {}
-  return { ok: true, limit, remaining: Math.max(0, limit - q[bucket]), bucket };
 }
 
 const NAWAK_RT_PROMPT_TEMPLATES = {
@@ -10757,28 +10904,26 @@ function classifyNawakRoute(query) {
   return "fast_local";
 }
 
-function sanitizeContextForExternalBff(rawCtx) {
+// Konteks hub hanya agregat skalar aman: tanpa nama/DOB/alamat/HP/NIK warga.
+function buildNawakHubAggregateContext() {
   const t = getActiveTenant();
   const s = typeof getGlobalSummary === "function" ? getGlobalSummary() : {};
-  const baseText = typeof rawCtx === "string"
-    ? rawCtx
-    : `Tenant: ${t.name || t.shortName}; Total KK: ${state.households.length}; Total Warga: ${state.residents.length}; Saldo Kas: ${s.kasBalance || 0}; Tunggakan: ${s.totalTunggakan || 0}; Pemasukan Bulan Ini: ${s.income || 0}; Pengeluaran Bulan Ini: ${s.expense || 0}; Bulan Aktif: ${MONTHS[(state.periodMonth || 1) - 1] || ""} ${state.periodYear || ""}; Role: ${state.profile?.role || "pengurus"}`;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const upcomingAgenda = (state.communityEvents || []).filter(e => String(e.event_date || "") >= todayIso).length;
   return {
-    tenantLabel: t.name || t.shortName,
-    totalHouseholds: state.households.length,
-    totalResidents: state.residents.length,
-    totalKK: Number(s.totalKK || state.households.length || 0),
-    saldoKas: Number(s.kasBalance || 0),
-    totalTunggakan: Number(s.totalTunggakan || 0),
-    pemasukanBulanIni: Number(s.income || 0),
-    pengeluaranBulanIni: Number(s.expense || 0),
-    activeMonth: `${MONTHS[(state.periodMonth || 1) - 1] || ""} ${state.periodYear || ""}`.trim(),
-    userRole: state.profile?.role || "pengurus",
-    summaryOnly: true,
-    metricsText: String(baseText || "")
-      .replace(/\b\d{12,16}\b/g, "[REDACTED]")
-      .replace(/(\+62|08)\d{7,13}/g, "[REDACTED]")
-      .slice(0, 1200)
+    kind: "aggregate",
+    data: {
+      tenantLabel: String(t.name || t.shortName || "").slice(0, 80),
+      totalKK: Number(s.totalKK || state.households.length || 0),
+      totalWarga: Number(s.totalWarga || state.residents.length || 0),
+      saldoKas: Number(s.kasBalance || 0),
+      totalTunggakan: Number(s.totalTunggakan || 0),
+      pemasukanBulanIni: Number(s.income || 0),
+      pengeluaranBulanIni: Number(s.expense || 0),
+      pendingApproval: Number(s.pendingCount || 0),
+      agendaMendatang: Number(upcomingAgenda || 0),
+      activeMonth: `${MONTHS[(state.periodMonth || 1) - 1] || ""} ${state.periodYear || ""}`.trim()
+    }
   };
 }
 
@@ -10802,7 +10947,8 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
     loadAllData(true).catch(() => {});
   }
 
-  // Handle role-gated BFF skills (image, web search, PDF/Excel/Word)
+  // Skill gambar/search/dokumen hub belum dibuka fase 1: jujur, tanpa
+  // memanggil endpoint mati. Dokumen tetap dibantu ekspor lokal existing.
   if (isExternalSkill) {
     const skillNames = {
       smart_image: "Buat Gambar / Poster",
@@ -10813,81 +10959,11 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
     };
     const friendlySkill = skillNames[route] || "Skill NawakAi Hub";
     const isOffice = ["smart_pdf", "smart_excel", "smart_word"].includes(route);
-    if (!canUseNawakExternalSkill()) {
-      return {
-        text: `Fitur **${friendlySkill}** saat ini dibatasi khusus untuk **Pengurus / Developer**. Anda tetap bisa memakai seluruh fitur RT dan asisten lokal WargaKITA seperti biasa.`,
-        isGemini: false,
-        routeKind: route,
-        routeLabel: "Lokal • Instan",
-        openExport: isOffice,
-        openBdayCard: wantsCard
-      };
-    }
-    const bffUrl = getNawakBffBaseUrl();
-    if (!bffUrl || __wkIsOffline) {
-      const localTip = isOffice
-        ? "\n\nUntuk ekspor data warga ke PDF/Excel/Word secara lokal & instan, silakan gunakan pilihan format di bawah ini:"
-        : "\n\nSaat ini Anda tetap bisa memakai seluruh fitur RT secara normal.";
-      return {
-        text: `Fitur **${friendlySkill}** membutuhkan koneksi ke server **NawakAi Hub**.${localTip}`,
-        isGemini: false,
-        routeKind: route,
-        routeLabel: "Lokal • Instan",
-        openExport: isOffice,
-        openBdayCard: wantsCard
-      };
-    }
-    const quota = consumeNawakSkillQuota(route);
-    if (!quota.ok) {
-      return {
-        text: `Kuota harian lokal untuk **${friendlySkill}** (${quota.limit}x/hari) sudah tercapai hari ini. Silakan coba lagi besok.`,
-        isGemini: false,
-        routeKind: route,
-        routeLabel: "Lokal • Instan",
-        openExport: isOffice,
-        openBdayCard: wantsCard
-      };
-    }
-    if (onStep) onStep("Sanitasi privasi NIK/KK/HP...", true, "shield");
-    if (onStep) onStep(`Menghubungkan ke NawakAi Hub (${friendlySkill})...`, false, "route");
-    try {
-      const ac = new AbortController();
-      if (abortSignal) { if (abortSignal.aborted) ac.abort(); else abortSignal.addEventListener("abort", () => ac.abort(), { once: true }); }
-      const timer = setTimeout(() => ac.abort(), 9000);
-      const res = await fetch(`${bffUrl}/api/skills/${route.replace("smart_", "")}`, {
-        method: "POST",
-        signal: ac.signal,
-        headers: {
-          "Content-Type": "application/json",
-          "X-Nawak-App": "wargakita",
-          "X-Nawak-Role": state.profile?.role || "pengurus"
-        },
-        body: JSON.stringify({
-          query,
-          intent: route,
-          context: sanitizeContextForExternalBff()
-        })
-      });
-      clearTimeout(timer);
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data && (data.reply || data.url || data.imageUrl)) {
-        if (onStep) onStep(`Menghubungkan ke NawakAi Hub (${friendlySkill})...`, true);
-        let replyText = String(data.reply || `Berhasil menyiapkan **${friendlySkill}** melalui NawakAi Hub.`);
-        if (data.url && /^https?:\/\//i.test(data.url)) replyText += `\n\nTautan hasil: ${data.url}`;
-        return {
-          text: replyText,
-          copyText: String(data.copyText || ""),
-          isGemini: true,
-          routeKind: route,
-          routeLabel: "Jalur Pintar",
-          openExport: isOffice && !data.url,
-          openBdayCard: wantsCard
-        };
-      }
-    } catch (_) {}
-    if (onStep) onStep(`Menghubungkan ke NawakAi Hub (${friendlySkill})...`, true);
+    if (onStep) onStep(`${friendlySkill} belum dibuka di hub fase ini`, true, "route");
     return {
-      text: `Fitur **${friendlySkill}** belum merespons dari server **NawakAi Hub** (mungkin server sedang tidur atau endpoint/CORS belum aktif). Saat ini Anda tetap bisa memakai seluruh fitur RT secara normal.${isOffice ? "\n\nAnda juga bisa langsung ekspor lokal lewat panel di bawah:" : ""}`,
+      text: isOffice
+        ? `Fitur **${friendlySkill}** dari NawakAi Hub belum dibuka pada fase ini. Untuk ekspor data warga secara lokal & instan, silakan gunakan pilihan format di bawah ini:`
+        : `Fitur **${friendlySkill}** dari NawakAi Hub belum dibuka pada fase ini (chat pintar teks sudah tersambung). Saat ini Anda tetap bisa memakai seluruh fitur RT dan chat pintar teks secara normal.`,
       isGemini: false,
       routeKind: route,
       routeLabel: "Lokal • Instan",
@@ -10903,7 +10979,7 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
     if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
     return { ...directLocal, isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
   }
-  if (!state.session && !getNawakBffBaseUrl()) {
+  if (!state.session) {
     if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
     return { ...(await generateNawakAIReply(query)), isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
   }
@@ -10922,161 +10998,48 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
   if (onStep) onStep("Sanitasi privasi NIK/KK/HP...", true, "shield");
   if (onStep) onStep("Mengirim ke Jalur Pintar (stream)...", false, "route");
 
-  // 1) Try external NawakAi Hub BFF with SSE streaming (/api/gemini/stream), timeout 4500ms
-  const bffUrl = getNawakBffBaseUrl();
-  if (bffUrl && !__wkIsOffline) {
-    let bffTimer = null;
-    try {
-      const ac = new AbortController();
-      if (abortSignal) { if (abortSignal.aborted) ac.abort(); else abortSignal.addEventListener("abort", () => ac.abort(), { once: true }); }
-      bffTimer = setTimeout(() => ac.abort(), 4500);
-      const res = await fetch(`${bffUrl}/api/gemini/stream`, {
-        method: "POST",
-        signal: ac.signal,
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "text/event-stream, application/json",
-          "X-Nawak-App": "wargakita",
-          "X-Nawak-Role": state.profile?.role || "pengurus"
-        },
-        body: JSON.stringify({
-          query: enrichedQuery,
-          intent: route,
-          templateId: matchedTpl ? matchedTpl.id : "",
-          userName: state.profile?.display_name || "Pengurus",
-          userRole: state.profile?.role || "pengurus",
-          context: sanitizeContextForExternalBff(),
-          history: safeHistory
-        })
-      });
-      clearTimeout(bffTimer);
-      bffTimer = null;
-      if (res.ok) {
-        const ctype = String(res.headers.get("content-type") || "").toLowerCase();
-        if (ctype.includes("text/event-stream") && res.body && res.body.getReader) {
-          const reader = res.body.getReader();
-          const decoder = new TextDecoder("utf-8");
-          let buf = "";
-          let acc = "";
-          let sseEvent = "";
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            buf += decoder.decode(value, { stream: true });
-            const lines = buf.split(/\r?\n/);
-            buf = lines.pop() || "";
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed) { sseEvent = ""; continue; }
-              if (trimmed.startsWith("event:")) {
-                sseEvent = trimmed.slice(6).trim().toLowerCase();
-                continue;
-              }
-              if (!trimmed.startsWith("data:")) continue;
-              const payload = trimmed.slice(5).trim();
-              if (!payload || payload === "[DONE]") {
-                if (payload === "[DONE]" && onStep) onStep("Selesai", true, "done");
-                continue;
-              }
-              try {
-                const parsed = JSON.parse(payload);
-                const evType = String(parsed.type || sseEvent || "").toLowerCase();
-                if (evType === "status" || evType === "step" || evType === "tool") {
-                  const lbl = String(parsed.label || parsed.message || parsed.status || parsed.tool || "").trim();
-                  const kind = parsed.kind || (evType === "tool" ? "data" : (evType === "status" ? "route" : ""));
-                  if (lbl && onStep) onStep(lbl, kind);
-                  continue;
-                }
-                if (evType === "done") {
-                  if (onStep) onStep(String(parsed.label || "Selesai"), true, "done");
-                  if (parsed.reply && !acc.trim()) acc = String(parsed.reply);
-                  continue;
-                }
-                const piece = parsed.delta || parsed.text || parsed.chunk || parsed.reply || "";
-                if (piece) {
-                  acc += String(piece);
-                  if (typeof onChunk === "function") onChunk(acc);
-                }
-              } catch (_) {
-                if (sseEvent === "status" || sseEvent === "step" || sseEvent === "tool") {
-                  if (onStep && payload) onStep(payload, sseEvent === "tool" ? "data" : "");
-                } else {
-                  acc += payload;
-                  if (typeof onChunk === "function") onChunk(acc);
-                }
-              }
-            }
-          }
-          if (acc.trim()) {
-            state.nawakEngineStatus = "Jalur Pintar (Hub SSE)";
-            if (onStep) onStep("Merapikan format jawaban...", true, "format");
-            return { text: acc.trim(), copyText: "", isGemini: true, routeKind: route, routeLabel: "Jalur Pintar", openBdayCard: wantsCard };
-          }
-        } else {
-          const data = await res.json().catch(() => null);
-          const reply = data && (data.reply || data.text);
-          if (reply) {
-            state.nawakEngineStatus = "Jalur Pintar (Hub)";
-            if (onStep) onStep("Mengirim ke Jalur Pintar (stream)...", true, "route");
-            if (onStep) onStep("Merapikan format jawaban...", true, "format");
-            return { text: String(reply), copyText: String(data.copyText || ""), isGemini: true, routeKind: route, routeLabel: "Jalur Pintar", openBdayCard: wantsCard };
-          }
-        }
-      }
-    } catch (_) {
-      if (bffTimer) clearTimeout(bffTimer);
+  // Jalur pintar teks: adapter nawak-hub tenant aktif -> NawakAi master.
+  // Lampiran/nota tidak lewat sini (tetap Edge Function lama nawak-ai).
+  const hubMessages = safeHistory.map(h => ({ role: h.role, content: h.content }));
+  let lastUserIdx = -1;
+  for (let i = hubMessages.length - 1; i >= 0; i -= 1) {
+    if (hubMessages[i].role === "user") { lastUserIdx = i; break; }
+  }
+  if (lastUserIdx >= 0) hubMessages[lastUserIdx] = { role: "user", content: enrichedQuery };
+  else hubMessages.push({ role: "user", content: enrichedQuery });
+  try {
+    const hub = await askNawakHub({
+      messages: hubMessages.slice(-20),
+      skill: nawakHubSkillForRoute(route, query),
+      context: buildNawakHubAggregateContext(),
+      abortSignal,
+      onChunk,
+      onStep
+    });
+    state.nawakEngineStatus = "Jalur Pintar (NawakAi Hub)";
+    if (onStep) onStep("Mengirim ke Jalur Pintar (stream)...", true, "route");
+    if (onStep) onStep("Merapikan format jawaban...", true, "format");
+    let replyText = hub.text;
+    if (Array.isArray(hub.citations) && hub.citations.length) {
+      const links = hub.citations
+        .map(c => (typeof c === "string" ? c : (c && (c.url || c.href)) || ""))
+        .filter(u => /^https?:\/\//i.test(u));
+      if (links.length) replyText += `\n\nSumber:\n${links.map(u => `- ${u}`).join("\n")}`;
     }
+    return { text: replyText, copyText: "", isGemini: true, routeKind: route, routeLabel: "Jalur Pintar", openBdayCard: wantsCard };
+  } catch (hubErr) {
+    if (hubErr && hubErr.code === "ABORTED" && abortSignal && abortSignal.aborted) throw hubErr;
+    state.nawakEngineStatus = `Asisten Pintar ${getActiveTenant().shortName}`;
+    if (onStep) onStep("Mengirim ke Jalur Pintar (stream)...", true, "route");
+    const local = await generateNawakAIReply(query);
+    const note = hubErr && hubErr.message ? String(hubErr.message) : "Chat pintar belum bisa menjawab.";
+    if (local && local.exactMatch && local.text) {
+      if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
+      return { ...local, text: `${note}\n\nJawaban lokal sementara:\n${local.text}`, isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
+    }
+    if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
+    return { text: note, copyText: "", isGemini: false, routeKind: route, routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
   }
-
-  // 2) Auto-fallback to Supabase Edge Function (getNawakAIEndpoint())
-  if (state.session) {
-    const fullContext = buildNawakContext();
-    try {
-      const ac = new AbortController();
-      if (abortSignal) { if (abortSignal.aborted) ac.abort(); else abortSignal.addEventListener("abort", () => ac.abort(), { once: true }); }
-      const timer = setTimeout(() => ac.abort(), 10000);
-      const res = await fetch(getNawakAIEndpoint(), {
-        method: "POST",
-        signal: ac.signal,
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${state.session.access_token}`,
-          "apikey": getActiveTenant().supabaseKey
-        },
-        body: JSON.stringify({
-          query: enrichedQuery,
-          intent: route,
-          templateId: matchedTpl ? matchedTpl.id : "",
-          userName: state.profile?.display_name || "Pengurus",
-          userRole: state.profile?.role || "pengurus",
-          context: fullContext,
-          userMemory: loadNawakMemory(state.profile?.id),
-          agentContext: {
-            lastTopic: nawakAgentCtx.lastTopic || "",
-            lastHeadName: nawakAgentCtx.lastHouseholdId ? getHeadNameForHousehold(nawakAgentCtx.lastHouseholdId) : "",
-            hasLastDraft: !!nawakAgentCtx.lastDraft
-          },
-          history: safeHistory
-        })
-      });
-      clearTimeout(timer);
-      let data = null;
-      try { data = await res.json(); } catch (_) {}
-      if (res.ok && data && data.reply && !data.error && !String(data.reply).includes("belum bisa memproses")) {
-        state.nawakEngineStatus = "Gemini AI Aktif";
-        if (data.memoryNote && state.profile?.id) addNawakMemory(state.profile.id, data.memoryNote);
-        if (onStep) onStep("Mengirim ke Jalur Pintar (stream)...", true, "route");
-        if (onStep) onStep("Merapikan format jawaban...", true, "format");
-        return { text: String(data.reply), copyText: String(data.copyText || ""), isGemini: true, routeKind: route, routeLabel: "Jalur Pintar", openBdayCard: wantsCard };
-      }
-    } catch (_) {}
-  }
-
-  // 3) Final fallback: local offline reply
-  state.nawakEngineStatus = `Asisten Pintar ${getActiveTenant().shortName}`;
-  if (onStep) onStep("Mengirim ke Jalur Pintar (stream)...", true, "route");
-  if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
-  return { ...(await generateNawakAIReply(query)), isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
 }
 
 const NAWAK_SLANG_DICT = {
@@ -14371,6 +14334,25 @@ function showNawakAIModal(originX = 0, originY = 120) {
         renderNawakBody();
         const sc2 = document.getElementById("nawakChatScroll");
         if (sc2) sc2.scrollTop = sc2.scrollHeight;
+      }).catch(() => {
+        if (myRunId !== activeNawakRunId) return;
+        activeNawakAbort = null;
+        setNawakMood("idle", "", 0);
+        steps.forEach(s => { s.done = true; });
+        if (!steps.some(s => s.kind === "done")) steps.push({ label: "Selesai", done: true, kind: "done" });
+        state.nawakMessages[msgIdx] = {
+          role: "assistant",
+          isLoading: false,
+          steps: [...steps],
+          processSummary: "Selesai • Data Lokal",
+          text: "Permintaan chat pintar terputus. Coba lagi sebentar; fitur lokal WargaKITA tetap bisa dipakai.",
+          copyText: "",
+          isGemini: false,
+          routeKind: "fast_local",
+          routeLabel: "Lokal • Instan"
+        };
+        saveNawakHistory(state.profile?.id, state.nawakMessages);
+        renderNawakBody();
       });
     };
 
@@ -19258,24 +19240,6 @@ function bindScreenEvents() {
       startInAppApkUpdate(state.updateInfo);
     }
   };
-  const saveBffBtn = document.getElementById("wkSaveBffCfgBtn");
-  if (saveBffBtn) saveBffBtn.onclick = () => {
-    if (state.profile?.role !== "developer_admin") return;
-    const urlInp = document.getElementById("wkBffUrlInput");
-    const pubChk = document.getElementById("wkPublicSkillsToggle");
-    const rawUrl = String(urlInp ? urlInp.value : "").trim().replace(/\/+$/, "");
-    if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
-      showToast("URL BFF harus diawali https:// atau http://");
-      return;
-    }
-    try {
-      if (rawUrl) localStorage.setItem("wk_nawakai_bff_url", rawUrl);
-      else localStorage.removeItem("wk_nawakai_bff_url");
-      localStorage.setItem("wk_nawakai_public_skills", pubChk && pubChk.checked ? "1" : "0");
-    } catch (_) {}
-    showToast(rawUrl ? "Konfigurasi NawakAI Hub tersimpan." : "BFF dikosongkan (fallback Supabase aktif).");
-  };
-
   const app = document.getElementById("auditPrevPageBtn"); if (app) app.onclick = () => { if (state.auditPage > 1) { state.auditPage--; render(); } };
   const anp = document.getElementById("auditNextPageBtn"); if (anp) anp.onclick = () => { if (state.auditPage < (window.__auditTotalPages || 1)) { state.auditPage++; render(); } };
   document.querySelectorAll("[data-audit-id]").forEach(btn => {
