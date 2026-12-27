@@ -254,8 +254,7 @@
   <a href="CHANGELOG.md"><img src="docs/branding/readme/doc-changelog.svg" alt="CHANGELOG.md" height="34" /></a>&nbsp;
   <a href="VERSIONING.md"><img src="docs/branding/readme/doc-versioning.svg" alt="VERSIONING.md" height="34" /></a>&nbsp;
   <a href="SECURITY.md"><img src="docs/branding/readme/doc-security.svg" alt="SECURITY.md" height="34" /></a>&nbsp;
-  <a href="CONTRIBUTING.md"><img src="docs/branding/readme/doc-contributing.svg" alt="CONTRIBUTING.md" height="34" /></a>&nbsp;
-  <a href="docs/README.md"><img src="docs/branding/readme/doc-docs.svg" alt="docs/README.md" height="34" /></a>
+  <a href="CONTRIBUTING.md"><img src="docs/branding/readme/doc-contributing.svg" alt="CONTRIBUTING.md" height="34" /></a>
 </p>
 
 WargaKITA berstatus **Proprietary / All Rights Reserved**. Source code, desain, dokumentasi, branding, dan materi orisinal yang dimiliki pemegang hak cipta tidak diberikan sebagai lisensi open-source. Penggunaan ulang, modifikasi, distribusi, atau pembuatan karya turunan memerlukan izin tertulis terlebih dahulu. Data pribadi dan data warga bukan aset berlisensi dan tidak boleh diekstrak atau dipublikasikan tanpa otorisasi yang sesuai. Baca [LICENSE](LICENSE) untuk ketentuan lengkap.
