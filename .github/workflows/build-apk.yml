@@ -23,13 +23,8 @@ jobs:
             mkdir -p extracted_repo
             cp -r android extracted_repo/android
           else
-            LATEST_ZIP=$(ls -1 WargaKITA_GitHub_Backup*.zip 2>/dev/null | sort -V | tail -n1 || true)
-            if [ -n "$LATEST_ZIP" ] && [ -f "$LATEST_ZIP" ]; then
-              unzip -oq "$LATEST_ZIP" -d extracted_repo
-            else
-              echo "Folder android/ atau file WargaKITA_GitHub_Backup*.zip tidak ditemukan."
-              exit 1
-            fi
+            echo "File android/app/build.gradle.kts tidak ditemukan."
+            exit 1
           fi
           printf '%s\n' \
             'org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8' \
@@ -141,7 +136,7 @@ jobs:
             - **Rebrand Global & Migrasi `applicationId`:** Identitas aplikasi beralih menjadi **`com.wargakita.fsw`** dengan label launcher **`WargaKITA`**, sinkronisasi penuh `assets/wargakita.html` (tetap *offline-ready* dengan vendor lokal & jembatan `WKNative`), dan target repositori `itsmeferry/WargaKITA`.
             - **Panduan Install Perdana (`com.wargakita.fsw`):** Karena `applicationId` telah dimigrasi ke `com.wargakita.fsw`, Android memperlakukannya sebagai aplikasi baru. Pengguna lama RT 17 cukup menginstall APK ini 1×, login ulang, lalu menghapus (uninstall) aplikasi versi lama.
 
-            ### Fitur Utama Seri v1.17
+            ### Fitur Utama
             - **Desain Android 17 (Material 3 Expressive) & Dark Mode Dinamis:** 5 tab utama, *Desktop Navigation Rail*, dan 4 palet Material You adaptif perangkat.
             - **Iuran Tahunan (`010`) & Urutan KK Baku (`009`):** Cicilan lintas bulan, pelunasan FIFO, rollover tahunan (`2026 ↔ 2027`), dan koreksi tunggakan historis (`>= 2020`).
             - **Asisten Cerdas NawakAI, Laporan Multi-PNG/PDF & 14 Hak Akses:** OCR & pembaca dokumen lokal, siaran info warga *real-time*, serta unduh & pasang update APK langsung di dalam aplikasi.

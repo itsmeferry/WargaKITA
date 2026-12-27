@@ -3,7 +3,11 @@ name: Android Feature Branch Validation
 on:
   push:
     branches:
-      - security/webview-origin-bridge-002
+      - main
+    paths:
+      - "android/**"
+      - ".github/workflows/android-feature-validation.yml"
+  pull_request:
     paths:
       - "android/**"
       - ".github/workflows/android-feature-validation.yml"

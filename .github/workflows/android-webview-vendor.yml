@@ -3,8 +3,15 @@ name: Android WebView Vendor Assets
 on:
   push:
     branches:
-      - security/webview-origin-bridge-002
-    # Run on every feature-branch push so API-created commits cannot silently skip verification.
+      - main
+    paths:
+      - "android/**"
+      - ".github/workflows/android-webview-vendor.yml"
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/android-webview-vendor.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
