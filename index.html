@@ -3856,11 +3856,6 @@ function getNawakSvg(mood = state.nawakMood || "idle", sizeCls = "w-12 h-12") {
   return `<span class="nawakai-mascot-wrap ${sizeCls} inline-flex items-center justify-center"><img src="${NAWAK_MASCOT_BASE}${entry.file}" alt="NawakAi" class="nawakai-mascot-img ${entry.motion} w-full h-full object-contain select-none pointer-events-none" draggable="false" /></span>`;
 }
 
-function getNawakMiniFaceSvg(sizeCls = "w-4 h-4") {
-  const entry = NAWAK_MASCOT_MAP.mini;
-  return `<span class="nawakai-mascot-wrap ${sizeCls} inline-flex items-center justify-center"><img src="${NAWAK_MASCOT_BASE}${entry.file}" alt="NawakAi" class="nawakai-mascot-img ${entry.motion} w-full h-full object-contain select-none pointer-events-none" draggable="false" /></span>`;
-}
-
 let __nawakTapTimer = null;
 function triggerNawakTapReaction() {
   const file = NAWAK_TAP_REACTIONS[Math.floor(Math.random() * NAWAK_TAP_REACTIONS.length)];
@@ -6853,16 +6848,6 @@ if (!window.__wkCalTimer) {
 let __wkLoadInFlight = null;
 let __wkIsOffline = (typeof navigator !== "undefined" && navigator.onLine === false);
 let __wkNawakTtsOn = localStorage.getItem("wk_nawak_tts_on") !== "0";
-
-function stripForSpeech(txt) {
-  return String(txt || "")
-    .replace(/\*\*|\*|__|`|#/g, "")
-    .replace(/https?:\/\/\S+/g, "")
-    .replace(/[•▪▫✅⚠️⏹️📄⏰📍]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 320);
-}
 
 function formatNawakMarkdown(raw) {
   const codeBlocks = [];
@@ -9960,9 +9945,6 @@ function getInstalledVersionCode() {
   } catch (_) {}
   return APP_VERSION_CODE;
 }
-function formatVersionWithCode(ver = APP_VERSION) {
-  return String(ver || APP_VERSION);
-}
 function parseAssetVersionCode(name) {
   const m = String(name || "").match(/version[-_ ]?code[-_ :.]*?(\d+)|[-_.]vc(\d+)/i);
   return m ? Number(m[1] || m[2] || 0) : 0;
@@ -10679,26 +10661,11 @@ function getNawakOptInKey(uid) {
 function isNawakMemoryEnabled(uid) {
   try { return localStorage.getItem(tKey(`nawak_optin_consent_${uid || "anon"}`)) !== "0"; } catch (_) { return true; }
 }
-function setNawakMemoryConsent(uid, enabled) {
-  try { localStorage.setItem(tKey(`nawak_optin_consent_${uid || "anon"}`), enabled ? "1" : "0"); } catch (_) {}
-  return { enabled: !!enabled };
-}
 function tokenizeNawakMem(text) {
   const m = new Map();
   const words = String(text || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(w => w.length >= 2);
   for (const w of words) m.set(w, (m.get(w) || 0) + 1);
   return m;
-}
-function addNawakOptInMemory(uid, content, category = "preference") {
-  if (!isNawakMemoryEnabled(uid)) return { ok: false };
-  const clean = String(content || "").trim().slice(0, 240);
-  if (!clean || /\b\d{12,16}\b/.test(clean) || /(?:\+62|08)\d{7,13}/.test(clean)) return { ok: false };
-  let list = [];
-  try { list = JSON.parse(localStorage.getItem(getNawakOptInKey(uid)) || "[]"); } catch (_) { list = []; }
-  if (!Array.isArray(list)) list = [];
-  list = [{ id: `mem_${Date.now()}`, content: clean, category, updatedAt: new Date().toISOString() }, ...list.filter(x => x && x.content !== clean)].slice(0, 30);
-  try { localStorage.setItem(getNawakOptInKey(uid), JSON.stringify(list)); } catch (_) {}
-  return { ok: true };
 }
 function retrieveOptInMemories(uid, query, topK = 4) {
   if (!isNawakMemoryEnabled(uid)) return [];
