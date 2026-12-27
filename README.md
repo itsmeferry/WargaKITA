@@ -101,16 +101,16 @@
 
 ### Sub-Menu &amp; Kemampuan Operasional NawakAI
 
-| Sub-Fitur NawakAI | Contoh Perintah / Aksi Nyata | Fungsi &amp; Kegunaan Utama |
-| :--- | :--- | :--- |
-| **2.1 Beranda Cepat &amp; Tombol Aksi** (`nawak_1.jpg`) | Ketuk kartu *Ringkasan Kas*, *Cek Tunggakan*, *Data Janda*, *Export Warga*, atau chip *Briefing Hari Ini*, *Kartu Ultah*, *Pengumuman WA* | Jalan pintas 1 ketuk untuk memantau data RT terpenting tanpa mengetik dari awal, disertai tombol reset percakapan dan sakelar suara TTS. |
-| **2.2 Analitik Kas &amp; Tunggakan Real-Time** (`nawak_2.jpg`, `nawak_3.jpg`) | `"Ringkasan kas & pemasukan RT bulan ini"`, `"Siapa saja KK yang belum lunas bulan ini?"` | Menghitung otomatis Saldo Awal, Pemasukan/Pengeluaran Approved, Pending Approval, serta mengelompokkan KK status **Lunas**, **Sebagian**, dan **Belum Bayar**. |
-| **2.3 Direktori Khusus &amp; Jadwal Ronda** (`nawak_4.jpg`, `nawak_5.jpg`) | `"Ada berapa janda di RT 17?"`, `"Jadwal ronda malam regu 1"` | Menyaring daftar KK Janda (*Wajib Rukem* vs *Bayar Penuh*), menampilkan daftar personel regu ronda + personel Kost tambahan lengkap beserta jam wajib jaga. |
-| **2.4 Briefing Harian &amp; Audit Data** (`nawak_8.jpg`) | `"Briefing hari ini"`, `"Audit kebersihan NIK & data warga"` | Merangkum kondisi kas, transaksi menunggu ACC, tingkat kepatuhan iuran, jadwal ronda terdekat, daftar ulang tahun hari ini, hingga deteksi data warga tanpa NIK 16 digit. |
-| **2.5 Pembuat Draft Pengumuman WA &amp; Surat** (`nawak_9.jpg`) | `"Buatkan draft pengumuman WA kerja bakti Minggu pagi"`, `"Buat surat pengantar domisili"` | Menyusun teks pengumuman WhatsApp terstruktur (*Acara, Kerja Bakti, Tahlil, Berita Duka/Lelayu, Iuran*) maupun draf surat pengantar RT dengan memori revisi multi-turn. |
-| **2.6 Pembaca Lampiran `+` &amp; OCR Lokal** (`nawak_6.jpg`) | Lampirkan lewat *Foto, Kamera, File, Google Drive* | Membaca struk belanja/nota, gambar KTP/KK, PDF hingga 10 halaman (*Tesseract.js OCR*), Excel/CSV/ODS, dan Word `.docx` untuk diringkas, dicatat ke kas, atau diimpor anti-duplikat. |
-| **2.7 Export Data Warga 4 Format &amp; Filter** (`nawak_7.jpg`) | `"Export warga ke PDF/Excel"`, centang kolom &amp; status | Memilih kolom spesifik (*No, Alamat, No. KK, NIK, Hubungan, Tgl Lahir, No. HP, Status*) dan filter 6 status warga ke **PNG, Excel, Word `.docx`, dan PDF**. |
-| **2.8 NLU 5 Lapis, Voice Input &amp; Eksekusi Aksi** | Bahasa gaul/dialek Malangan (`"kas saiki"`, `"sopo drg byr"`), perintah suara | Koreksi typo *Damerau-Levenshtein (≤ 2)*, disambiguasi nama ganda, perekam suara *14-bar waveform* inline, TTS native Android (`WKNative`), serta 6 skill konteks/riwayat dari NawakAi. |
+<p align="center">
+  <img src="docs/branding/readme/sub-2-1.svg" alt="2.1 Beranda Cepat & Tombol Aksi" width="100%" /><br/>
+  <img src="docs/branding/readme/sub-2-2.svg" alt="2.2 Analitik Kas & Tunggakan Real-Time" width="100%" /><br/>
+  <img src="docs/branding/readme/sub-2-3.svg" alt="2.3 Direktori Khusus & Jadwal Ronda" width="100%" /><br/>
+  <img src="docs/branding/readme/sub-2-4.svg" alt="2.4 Briefing Harian & Audit Data" width="100%" /><br/>
+  <img src="docs/branding/readme/sub-2-5.svg" alt="2.5 Pembuat Draft Pengumuman WA & Surat" width="100%" /><br/>
+  <img src="docs/branding/readme/sub-2-6.svg" alt="2.6 Pembaca Lampiran + & OCR Lokal" width="100%" /><br/>
+  <img src="docs/branding/readme/sub-2-7.svg" alt="2.7 Export Data Warga 4 Format & Filter" width="100%" /><br/>
+  <img src="docs/branding/readme/sub-2-8.svg" alt="2.8 NLU 5 Lapis, Voice & Eksekusi Aksi" width="100%" />
+</p>
 
 ---
 

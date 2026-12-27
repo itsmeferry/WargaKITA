@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 66" width="960" height="66" role="img" aria-label="1.2 Kalender Kegiatan Warga &amp; Jadwal Ronda">
-  <rect x="0.75" y="0.75" width="958.5" height="64.5" rx="12" fill="#0c1626" stroke="#1b304f" stroke-width="1.2"/>
-  <rect x="16" y="18" width="44" height="30" rx="8" fill="#142a4f" stroke="#264878" stroke-width="1"/>
-  <text x="38" y="37" text-anchor="middle" fill="#86baff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="800">1.2</text>
-  <text x="74" y="29" fill="#f1f5f9" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Kalender Kegiatan Warga &amp; Jadwal Ronda</text>
-  <text x="74" y="48" fill="#9db4d0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.2">Memisahkan Agenda Resmi RT (termasuk jadwal ronda malam) dari Ulang Tahun Warga Permanen, lengkap tombol + Kegiatan &amp; sinkronisasi Kalender Android.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 92" width="640" height="92" role="img" aria-label="1.2 Kalender Kegiatan Warga &amp; Jadwal Ronda">
+  <rect x="1" y="1" width="638" height="90" rx="14" fill="#0c1626" stroke="#1e3557" stroke-width="1.3"/>
+  <rect x="18" y="28" width="52" height="36" rx="10" fill="#142a4f" stroke="#2c538c" stroke-width="1.2"/>
+  <text x="44" y="52" text-anchor="middle" fill="#86baff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="800">1.2</text>
+  <text x="86" y="34" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18.5" font-weight="800">Kalender Kegiatan Warga &amp; Jadwal Ronda</text>
+  <text x="86" y="59" fill="#b4c8e0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5">Pisahkan Agenda Resmi RT &amp; ronda dari Ulang Tahun Warga, plus</text>
+  <text x="86" y="79" fill="#b4c8e0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5">sinkron Kalender Android.</text>
 </svg>
