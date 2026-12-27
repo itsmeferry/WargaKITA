@@ -1,0 +1,300 @@
+// Adapter WargaKITA -> NawakAi Hub (/hub/v1), fase 1 langkah 1.
+//
+// Fungsi ini TIDAK menggantikan Edge Function lama `nawak-ai` (lampiran/nota
+// tetap jalur lama). Tugasnya hanya: verifikasi user Supabase tenant ini,
+// pegang secret hub di server, sanitasi konteks, tanda tangan HMAC, lalu
+// teruskan chat/stream ke NawakAi master.
+//
+// Secret (Deno.env, diisi Ferry per tenant, tidak pernah ke klien/log):
+//   NAWAK_HUB_URL        default https://nawakai.onrender.com/hub/v1
+//   NAWAK_HUB_APP_ID     default wargakita
+//   NAWAK_HUB_TENANT_ID  rt17 | rt15 (wajib, sesuai project Supabase ini)
+//   NAWAK_HUB_KEY_ID     mis. wk-rt17-2026a
+//   NAWAK_HUB_SECRET     secret tenant yang sama dengan env Render master
+// SUPABASE_URL dan SUPABASE_ANON_KEY disediakan otomatis Edge Function.
+
+const ALLOWED_SKILLS = new Set([
+  "chat-umum",
+  "draf-surat-dokumen",
+  "ringkasan",
+  "analisis-tabel",
+]);
+
+const KNOWN_ROLES = new Set([
+  "developer_admin",
+  "pak_rt",
+  "wakil_rt",
+  "bendahara_rt",
+  "sekretaris_rt",
+  "warga",
+]);
+
+// Kunci konteks yang tidak boleh diteruskan ke master dalam bentuk apa pun.
+const SENSITIVE_KEY =
+  /(nik|ktp|kk_number|no_kk|nomor_kk|tanggal_lahir|tgl_lahir|birth|dob|alamat|address|telepon|phone|hp|whatsapp|wa_number|nama|name|email)/i;
+
+const MAX_MESSAGES = 20;
+const MAX_MESSAGE_CHARS = 8000;
+const MAX_CONTEXT_BYTES = 8192;
+const HUB_TIMEOUT_MS = 90_000;
+
+function env(name: string): string | undefined {
+  const deno = (globalThis as { Deno?: { env: { get(n: string): string | undefined } } }).Deno;
+  return deno?.env.get(name);
+}
+
+function corsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get("origin");
+  return {
+    // Tanpa cookie: origin dipantulkan agar web + WebView APK sama-sama jalan,
+    // otorisasi tetap JWT user + secret hub di server.
+    "Access-Control-Allow-Origin": origin ?? "*",
+    "Vary": "Origin",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers":
+      "authorization, apikey, content-type, idempotency-key, x-client-info",
+    "Access-Control-Max-Age": "86400",
+  };
+}
+
+function jsonError(
+  req: Request,
+  status: number,
+  code: string,
+  message: string,
+): Response {
+  return new Response(
+    JSON.stringify({ error: { code, message } }),
+    {
+      status,
+      headers: { ...corsHeaders(req), "Content-Type": "application/json" },
+    },
+  );
+}
+
+export function sanitizeContext(input: unknown): { kind: string; data: Record<string, unknown> } {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return { kind: "none", data: {} };
+  }
+  const raw = input as Record<string, unknown>;
+  // Terima {kind:"aggregate",data:{...}} atau objek agregat langsung.
+  const source =
+    raw.kind === "aggregate" && raw.data && typeof raw.data === "object" && !Array.isArray(raw.data)
+      ? (raw.data as Record<string, unknown>)
+      : raw.kind === undefined
+        ? raw
+        : null;
+  if (!source) return { kind: "none", data: {} };
+
+  const clean: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(source)) {
+    if (SENSITIVE_KEY.test(key)) continue;
+    // Hanya skalar agregat: angka, boolean, label pendek. Objek/array
+    // (potensi daftar warga) dibuang seluruhnya.
+    if (typeof value === "number" && Number.isFinite(value)) clean[key] = value;
+    else if (typeof value === "boolean") clean[key] = value;
+    else if (typeof value === "string" && value.length <= 80) clean[key] = value;
+  }
+  if (Object.keys(clean).length === 0) return { kind: "none", data: {} };
+  if (new TextEncoder().encode(JSON.stringify(clean)).length > MAX_CONTEXT_BYTES) {
+    return { kind: "none", data: {} };
+  }
+  return { kind: "aggregate", data: clean };
+}
+
+export function sanitizeMessages(input: unknown): { role: string; content: string }[] | null {
+  if (!Array.isArray(input) || input.length === 0) return null;
+  const out: { role: string; content: string }[] = [];
+  for (const item of input.slice(-MAX_MESSAGES)) {
+    if (!item || typeof item !== "object") return null;
+    const { role, content } = item as { role?: unknown; content?: unknown };
+    if (role !== "user" && role !== "assistant") return null;
+    if (typeof content !== "string" || content.trim().length === 0) return null;
+    out.push({ role, content: content.slice(0, MAX_MESSAGE_CHARS) });
+  }
+  return out.length ? out : null;
+}
+
+function toHex(buf: ArrayBuffer): string {
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function signHubRequest(
+  secret: string,
+  timestamp: string,
+  nonce: string,
+  body: string,
+): Promise<string> {
+  const bodyHash = toHex(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)),
+  );
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(`${timestamp}.${nonce}.${bodyHash}`),
+  );
+  return toHex(sig);
+}
+
+interface Profile {
+  id: string;
+  role: string;
+  is_active: boolean;
+  display_name: string | null;
+}
+
+async function verifyUser(
+  req: Request,
+): Promise<{ profile: Profile } | { error: Response }> {
+  const auth = req.headers.get("authorization") ?? "";
+  const token = auth.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : "";
+  if (!token) {
+    return { error: jsonError(req, 401, "UNAUTHENTICATED", "Login WargaKITA diperlukan.") };
+  }
+  const supabaseUrl = env("SUPABASE_URL");
+  const anonKey = env("SUPABASE_ANON_KEY");
+  if (!supabaseUrl || !anonKey) {
+    return { error: jsonError(req, 502, "ADAPTER_NOT_CONFIGURED", "Adapter belum terkonfigurasi.") };
+  }
+  const headers = { apikey: anonKey, Authorization: `Bearer ${token}` };
+
+  const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, { headers });
+  if (!userRes.ok) {
+    return { error: jsonError(req, 401, "UNAUTHENTICATED", "Sesi tidak valid, silakan login lagi.") };
+  }
+  const user = (await userRes.json()) as { id?: string };
+  if (!user.id) {
+    return { error: jsonError(req, 401, "UNAUTHENTICATED", "Sesi tidak valid, silakan login lagi.") };
+  }
+
+  // Role diambil dari tabel profiles tenant ini (id, role, is_active,
+  // display_name), bukan dari klaim klien/metadata.
+  const profRes = await fetch(
+    `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=id,role,is_active,display_name`,
+    { headers },
+  );
+  if (!profRes.ok) {
+    return { error: jsonError(req, 502, "PROFILE_LOOKUP_FAILED", "Profil tidak bisa dibaca, coba lagi.") };
+  }
+  const rows = (await profRes.json()) as Profile[];
+  const profile = rows[0];
+  if (!profile || profile.is_active !== true || !KNOWN_ROLES.has(profile.role)) {
+    return { error: jsonError(req, 403, "FORBIDDEN", "Akun belum aktif di RT ini.") };
+  }
+  return { profile };
+}
+
+export async function handle(req: Request): Promise<Response> {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders(req) });
+  }
+  if (req.method !== "POST") {
+    return jsonError(req, 405, "METHOD_NOT_ALLOWED", "Hanya POST.");
+  }
+
+  const tenantId = env("NAWAK_HUB_TENANT_ID");
+  const keyId = env("NAWAK_HUB_KEY_ID");
+  const secret = env("NAWAK_HUB_SECRET");
+  if (!tenantId || !keyId || !secret) {
+    return jsonError(req, 502, "ADAPTER_NOT_CONFIGURED", "Adapter hub belum terkonfigurasi.");
+  }
+  const hubUrl = (env("NAWAK_HUB_URL") ?? "https://nawakai.onrender.com/hub/v1").replace(/\/$/, "");
+  const appId = env("NAWAK_HUB_APP_ID") ?? "wargakita";
+
+  const verified = await verifyUser(req);
+  if ("error" in verified) return verified.error;
+  const { profile } = verified;
+
+  let payload: Record<string, unknown>;
+  try {
+    payload = (await req.json()) as Record<string, unknown>;
+  } catch {
+    return jsonError(req, 422, "VALIDATION_ERROR", "Body harus JSON.");
+  }
+
+  const messages = sanitizeMessages(payload.messages);
+  if (!messages) {
+    return jsonError(req, 422, "VALIDATION_ERROR", "messages wajib berisi percakapan teks.");
+  }
+  const skill =
+    typeof payload.skill === "string" && ALLOWED_SKILLS.has(payload.skill)
+      ? payload.skill
+      : "chat-umum";
+  const sessionId =
+    typeof payload.session_id === "string" && payload.session_id.length <= 128
+      ? payload.session_id
+      : crypto.randomUUID();
+
+  const hubBody = JSON.stringify({
+    app_id: appId,
+    tenant_id: tenantId,
+    user: {
+      id: profile.id,
+      role: profile.role,
+      display_name: profile.display_name ?? "",
+    },
+    session_id: sessionId,
+    surface: "chat",
+    skill,
+    route: { tier: "auto" },
+    messages,
+    context: sanitizeContext(payload.context),
+    tools: [],
+    locale: "id-ID",
+  });
+
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const nonce = crypto.randomUUID();
+  const signature = await signHubRequest(secret, timestamp, nonce, hubBody);
+  const idempotencyKey =
+    req.headers.get("idempotency-key") ??
+    (typeof payload.idempotency_key === "string" ? payload.idempotency_key : null) ??
+    crypto.randomUUID();
+
+  let hubRes: Response;
+  try {
+    hubRes = await fetch(`${hubUrl}/chat/stream`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer nhk_${keyId}`,
+        "Content-Type": "application/json",
+        "X-Nawak-Timestamp": timestamp,
+        "X-Nawak-Nonce": nonce,
+        "X-Nawak-Signature": signature,
+        "Idempotency-Key": idempotencyKey,
+      },
+      body: hubBody,
+      signal: AbortSignal.timeout(HUB_TIMEOUT_MS),
+    });
+  } catch {
+    return jsonError(
+      req,
+      502,
+      "HUB_UNREACHABLE",
+      "NawakAi master sedang tidak terjangkau, coba lagi sebentar.",
+    );
+  }
+
+  // SSE diteruskan apa adanya; error hub (termasuk kuota 429) diteruskan
+  // jujur dengan status aslinya. Header internal hub tidak diteruskan.
+  const headers = {
+    ...corsHeaders(req),
+    "Content-Type": hubRes.headers.get("content-type") ?? "application/json",
+    "Cache-Control": "no-store",
+  };
+  return new Response(hubRes.body, { status: hubRes.status, headers });
+}
+
+const deno = (globalThis as {
+  Deno?: { serve: (h: (req: Request) => Promise<Response>) => void };
+}).Deno;
+if (deno && (import.meta as { main?: boolean }).main !== false) {
+  deno.serve(handle);
+}
