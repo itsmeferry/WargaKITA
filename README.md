@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.1.1%20%7C%20VC%2062-0D6B65?style=for-the-badge" alt="Version 2.1.1 (VC 62)" />
+  <img src="https://img.shields.io/badge/Version-2.1.2%20%7C%20VC%2063-0D6B65?style=for-the-badge" alt="Version 2.1.2 (VC 63)" />
   <img src="https://img.shields.io/badge/Android-17%20%7C%20Material%203%20Expressive-315C75?style=for-the-badge" alt="Android 17 Material 3 Expressive" />
   <img src="https://img.shields.io/badge/Platform-Android%20%2B%20Web%20PWA-3E806F?style=for-the-badge" alt="Android and Web PWA" />
   <img src="https://img.shields.io/badge/Languages-10%20Bahasa%20(ID%C2%B7EN%C2%B7MS%C2%B7Nusantara)-7565A8?style=for-the-badge" alt="10 Languages" />
@@ -24,6 +24,9 @@
 | Direktori KK dan warga | Asisten operasional RT | Pembayaran dan laporan | Agenda dan notifikasi |
 
 ---
+
+**Sorotan rilis v2.1.2 (Version Code: 63)**
+- **Palet Warna Baru — Burgundy Klasik:** Menambahkan palet `burgundy_klasik` lengkap dengan badge pill **`BARU`** (CSS murni) sehingga menu **Tema & Mode Tampilan** kini berisi **10 pilihan** dalam grid **5×2** simetris.
 
 **Sorotan rilis v2.1.1 (Version Code: 62)**
 - **Perbaikan Permanen CSS Murni NawakAI (Preview = APK):** Tombol scroll down (`↓`) memakai `.is-hidden { display: none !important; }` (100% tersembunyi di Home, hanya muncul di On-Chat saat jarak scroll `> 80px`), menu lampiran `+` memakai posisi CSS murni (`left: 12px; bottom: 70px; width: 210px; border-radius: 22px`) dengan rotasi `+` `45°`, serta pill preview Foto/PDF/Dokumen dipindahkan **ke dalam** kapsul input di atas baris ketik.
@@ -100,7 +103,7 @@
 ## Daftar Isi (Menu, Sub-Menu & Kegunaan)
 
 <details open>
-<summary><strong>Navigasi Lengkap Menu & Sub-Menu WargaKITA v2.1.1 (VC 62)</strong></summary>
+<summary><strong>Navigasi Lengkap Menu & Sub-Menu WargaKITA v2.1.2 (VC 63)</strong></summary>
 
 1. [**Tab 1 — Dashboard & Pusat Kendali**](#1-tab-1--dashboard--pusat-kendali)
    - **1.1 Ringkasan KPI & Grafik Tren 6 Bulan:** Pantau total KK aktif, warga aktif, saldo kas approved, piutang iuran, dan grafik batang pemasukan 6 bulan (Desktop Navigation Rail & Mobile).
@@ -364,7 +367,7 @@ Khusus akun dengan peran **Developer Admin (`SUPERUSER`)**, tersedia **Panel Khu
 2. **Backend Express & WebSocket (`server.ts` + Supabase Realtime):** Kanal WebSocket `/ws` dan endpoint `/api/notifications/*` + saluran `wk_realtime_dashboard_<tenantId>_v1` untuk siaran info lingkungan serta sinyal pembaruan APK ke perangkat aktif.
 3. **WebView Origin Bridge & Updater APK Native (`MainActivity.kt` & `UpdateCheckReceiver.kt`):** Penyajian aset terisolasi melalui `WebViewAssetLoader` (`https://appassets.androidplatform.net`) dengan jembatan pesan terketik `WKNative` (`WebMessageCompat`), pengunduhan APK `HttpURLConnection` + pelaporan progres *real-time* + instalasi via `FileProvider` & `REQUEST_INSTALL_PACKAGES`, serta bundel dependensi vendor lokal terverifikasi SHA-256.
 4. **Asisten AI Hibrida & Offline Assets:** Supabase Edge Function `nawak-ai` + *silent fallback* NLU 5 lapis lokal + OCR & pembaca dokumen lokal (`Tesseract.js`, `PDF.js`, `Mammoth.js`, `SheetJS`, `jsPDF`) + 7 audio ElevenLabs MP3 *offline*.
-5. **Build, Pengujian & Rilis APK Otomatis:** GitHub Actions (`.github/workflows/android-feature-validation.yml`, `android-webview-vendor.yml`, dan `build-apk.yml`) memvalidasi unit test, uji instrumentasi emulator Android, integritas aset vendor, serta membangun APK Android (`versionCode = 62`, `versionName = "2.1.1"`) untuk dipublikasikan ke **GitHub Releases**.
+5. **Build, Pengujian & Rilis APK Otomatis:** GitHub Actions (`.github/workflows/android-feature-validation.yml`, `android-webview-vendor.yml`, dan `build-apk.yml`) memvalidasi unit test, uji instrumentasi emulator Android, integritas aset vendor, serta membangun APK Android (`versionCode = 63`, `versionName = "2.1.2"`) untuk dipublikasikan ke **GitHub Releases**.
 
 ---
 

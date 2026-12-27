@@ -1,3 +1,11 @@
+## [2.1.2] - 2026-12-27 (`applicationId = com.wargakita.fsw`, `versionCode = 63`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.1.2` (`versionCode = 63`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+
+### Palet Warna Material You Baru: Burgundy Klasik (`versionCode = 63`)
+- **Palet Baru `burgundy_klasik` (`isNew: true`):** Menambahkan palet signature **Burgundy Klasik** (*Burgundy & rose elegan*, `#9E1B32` / `#FF8FAB`) lengkap dengan warna *light*, *dark*, `previewLight`, `previewDark`, dan `chartColors` sehingga menu **Tema & Mode Tampilan** kini memiliki **10 pilihan** dalam grid **5×2** simetris.
+- **Badge Pill `"BARU"` (CSS Murni):** Menambahkan `.palette-new-badge` dengan CSS murni tanpa class arbitrary Tailwind di sudut kanan atas kartu palet yang memiliki `isNew: true` (`position: relative; overflow: visible;` pada kartu & grid) tanpa mengganggu posisi ikon centang aktif.
+- **Integrasi Penuh:** Otomatis terhubung ke penyimpanan `localStorage`, mode Gelap/Terang, kapsul navigasi bawah (**Monokrom** / **Ikuti Tema**), warna grafik/chart, serta variabel CSS tema tanpa mengubah 9 palet yang sudah ada.
+
 ## [2.1.1] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 62`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 - **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.1.1` (`versionCode = 62`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 

@@ -988,9 +988,13 @@
     .wk-pal-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      gap: 14px 10px;
+      padding-top: 6px;
+      overflow: visible;
     }
     .wk-pal-card {
+      position: relative;
+      overflow: visible;
       display: flex;
       flex-direction: column;
       gap: 9px;
@@ -1002,6 +1006,23 @@
       cursor: pointer;
       min-width: 0;
       transition: border-color 180ms ease, background-color 180ms ease, transform 140ms ease;
+    }
+    .palette-new-badge {
+      position: absolute;
+      top: -8px;
+      right: 12px;
+      background: #9E1B32;
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #FF8FAB;
+      box-shadow: 0 2px 6px rgba(43, 6, 14, 0.45);
+      z-index: 2;
+      pointer-events: none;
     }
     .wk-pal-card:active { transform: scale(0.97); }
     .wk-pal-card.is-active {
@@ -3717,12 +3738,11 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.1.1";
-const APP_VERSION_CODE = 62;
+const APP_VERSION = "v2.1.2";
+const APP_VERSION_CODE = 63;
 const APP_RELEASE_NOTES = [
-  "Perbaikan CSS murni APK offline: tombol scroll ↓ terkunci tersembunyi di Beranda (.is-hidden), popover lampiran + menempel rapi di atas tombol (left: 12px; bottom: 70px; width: 210px), dan ikon + berputar 45° saat terbuka.",
-  "Preview lampiran Foto/PDF/dokumen kini tampil sebagai pill ringkas (thumbnail/badge 24px, nama max 155px, tombol × 18px) di dalam kapsul chatbox tepat di atas baris input.",
-  "Porting 6 skill konteks & riwayat dari NawakAi: sanitasi riwayat percakapan, kamus Jawa/Walikan Malang & aturan salin verbatim, planner dokumen vs impor KK, generator PDF/Excel/Word dari jawaban sebelumnya, memori opt-in aman, dan suggestion pill kontekstual."
+  "Palet warna Material You baru: Burgundy Klasik (burgundy & rose elegan) dengan badge pill BARU di menu Tema & Mode Tampilan.",
+  "Pilihan palet kini bertambah menjadi 10 pilihan dalam grid 5×2 simetris (mendukung mode Gelap/Terang, kapsul navbar Ikuti Tema, dan grafik)."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";
@@ -4212,6 +4232,32 @@ const MATERIAL_PALETTES = {
       onPrimary: "#0f172a", primaryContainer: "#334155", onPrimaryContainer: "#f1f5f9",
       secondary: "#94a3b8", secondaryContainer: "#1e293b", tertiary: "#38bdf8", tertiaryContainer: "#0c4a6e",
       barMuted: "#475569", barActive: "#38bdf8"
+    }
+  },
+  burgundy_klasik: {
+    id: "burgundy_klasik",
+    name: "Burgundy Klasik",
+    subtitle: "Burgundy & rose elegan",
+    swatch: "#9E1B32",
+    isNew: true,
+    previewDark: { bg: "#2B060E", capsule: "#6E0F22", pill: "#FF8FAB", dots: ["#FF8FAB", "#E5486B", "#FFD6E0"] },
+    previewLight: { bg: "#FDF2F4", capsule: "#F8D7DE", pill: "#9E1B32", dots: ["#9E1B32", "#E5486B", "#6E0F22"] },
+    chartColors: ["#9E1B32", "#E5486B", "#FF8FAB", "#6E0F22", "#E8C476", "#64748b"],
+    light: {
+      bg: "#FDF4F6", surface: "#FFFFFF", surfaceLowest: "#FFFFFF", surfaceLow: "#FBF1F3",
+      surfaceSubtle: "#F7E6EA", surfaceHigh: "#F2D8DF", surfaceHighest: "#ECC9D2",
+      border: "#EAC4CE", outline: "#9E6B77", text: "#2B060E", muted: "#7A4A55", accent: "#9E1B32",
+      onPrimary: "#FFFFFF", primaryContainer: "#F8D7DE", onPrimaryContainer: "#4A0E1C",
+      secondary: "#E5486B", secondaryContainer: "#FFE4EB", tertiary: "#6E0F22", tertiaryContainer: "#F5D0D8",
+      barMuted: "#E8A3B3", barActive: "#9E1B32"
+    },
+    dark: {
+      bg: "#180509", surface: "#260910", surfaceLowest: "#120306", surfaceLow: "#21070D",
+      surfaceSubtle: "#300C15", surfaceHigh: "#3E101B", surfaceHighest: "#4D1422",
+      border: "#591624", outline: "#8A4656", text: "#FFF5F7", muted: "#D4A5B0", accent: "#FF8FAB",
+      onPrimary: "#2B060E", primaryContainer: "#6E0F22", onPrimaryContainer: "#FFD6E0",
+      secondary: "#E5486B", secondaryContainer: "#4D1120", tertiary: "#FF8FAB", tertiaryContainer: "#5E1526",
+      barMuted: "#6E2335", barActive: "#FF8FAB"
     }
   }
 };
@@ -5365,7 +5411,7 @@ const I18N = {
     dynamic_color_title: "Material You Dynamic Color",
     dynamic_color_on_sub: "Aktif: mengikuti warna wallpaper perangkat Android.",
     dynamic_color_off_sub: "Nonaktif: memakai palet warna manual pilihan Anda di bawah.",
-    palette_grid_title: "Palet Warna Material You", palette_count_lbl: "9 pilihan",
+    palette_grid_title: "Palet Warna Material You", palette_count_lbl: "10 pilihan",
     card_style_lbl: "Gaya Kartu", card_style_sub: "Efek kaca tembus pandang atau bidang solid.", card_glass: "Kaca", card_solid: "Solid",
     nav_color_lbl: "Warna Bottom Navbar", nav_color_sub: "Tampilan kapsul navigasi bawah (tetap datar).", nav_mono: "Monokrom", nav_theme: "Ikuti Tema",
     lang_title: "Bahasa", lang_sub: "Pilih bahasa antarmuka aplikasi",
@@ -5426,7 +5472,7 @@ const I18N = {
     dynamic_color_title: "Material You Dynamic Color",
     dynamic_color_on_sub: "Active: follows your Android wallpaper colors.",
     dynamic_color_off_sub: "Off: uses your selected manual palette below.",
-    palette_grid_title: "Material You Color Palettes", palette_count_lbl: "9 choices",
+    palette_grid_title: "Material You Color Palettes", palette_count_lbl: "10 choices",
     card_style_lbl: "Card Style", card_style_sub: "Frosted glass or solid surface cards.", card_glass: "Glass", card_solid: "Solid",
     nav_color_lbl: "Bottom Navbar Color", nav_color_sub: "Bottom navigation capsule style (always flat).", nav_mono: "Monochrome", nav_theme: "Follow Theme",
     lang_title: "Language", lang_sub: "Choose app interface language",
@@ -5471,7 +5517,7 @@ const I18N = {
     dynamic_color_title: "Material You Dynamic Color",
     dynamic_color_on_sub: "Aktif: ikut warna latar belakang Android.",
     dynamic_color_off_sub: "Tidak aktif: guna palet manual pilihan di bawah.",
-    palette_grid_title: "Palet Warna Material You", palette_count_lbl: "9 pilihan",
+    palette_grid_title: "Palet Warna Material You", palette_count_lbl: "10 pilihan",
     card_style_lbl: "Gaya Kad", card_style_sub: "Kesan kaca atau permukaan padat.", card_glass: "Kaca", card_solid: "Padat",
     nav_color_lbl: "Warna Navbar Bawah", nav_color_sub: "Gaya kapsul navigasi bawah (tetap rata).", nav_mono: "Monokrom", nav_theme: "Ikut Tema",
     lang_title: "Bahasa", lang_sub: "Pilih bahasa antara muka",
@@ -5503,7 +5549,7 @@ const I18N = {
     dynamic_color_title: "Material You Dynamic Color",
     dynamic_color_on_sub: "Aktif: ngetutake warna wallpaper HP Android.",
     dynamic_color_off_sub: "Mati: nganggo palet manual pilihan sampeyan ing ngisor.",
-    palette_grid_title: "Palet Warna Material You", palette_count_lbl: "9 pilihan",
+    palette_grid_title: "Palet Warna Material You", palette_count_lbl: "10 pilihan",
     card_style_lbl: "Gaya Kartu", card_style_sub: "Efek kaca utawa bidang solid.", card_glass: "Kaca", card_solid: "Solid",
     nav_color_lbl: "Warna Navbar Ngisor", nav_color_sub: "Tampilan kapsul navigasi ngisor (tetep rata).", nav_mono: "Monokrom", nav_theme: "Melu Tema",
     lang_title: "Basa", lang_sub: "Pilih basa tampilan aplikasi",
@@ -9196,6 +9242,7 @@ function renderSettingsThemeView() {
             const pv = isDarkNow ? (pal.previewDark || pal.previewLight) : (pal.previewLight || pal.previewDark);
             return `
               <button type="button" data-theme-palette="${pal.id}" class="wk-pal-card ${isAct ? 'is-active' : ''}">
+                ${pal.isNew ? '<span class="palette-new-badge">BARU</span>' : ''}
                 <div class="flex items-center justify-between gap-1.5 min-w-0">
                   <span class="text-[13px] font-bold text-slate-800 truncate">${escHtml(pal.name)}</span>
                   ${isAct ? `<span class="wk-pal-check">${checkSvg}</span>` : ''}
