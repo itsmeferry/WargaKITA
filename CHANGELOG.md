@@ -1,74 +1,52 @@
-## [2.1.2] - 2026-12-27 (`applicationId = com.wargakita.fsw`, `versionCode = 63`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.1.2` (`versionCode = 63`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+<p align="center">
+  <img src="docs/assets/changelog/cl-header.svg" width="100%" alt="Changelog — WargaKITA (Samudra Blue, Rollover 0–10)" />
+</p>
 
-### Palet Warna Material You Baru: Burgundy Klasik (`versionCode = 63`)
-- **Palet Baru `burgundy_klasik` (`isNew: true`):** Menambahkan palet signature **Burgundy Klasik** (*Burgundy & rose elegan*, `#9E1B32` / `#FF8FAB`) lengkap dengan warna *light*, *dark*, `previewLight`, `previewDark`, dan `chartColors` sehingga menu **Tema & Mode Tampilan** kini memiliki **10 pilihan** dalam grid **5×2** simetris.
-- **Badge Pill `"BARU"` (CSS Murni):** Menambahkan `.palette-new-badge` dengan CSS murni tanpa class arbitrary Tailwind di sudut kanan atas kartu palet yang memiliki `isNew: true` (`position: relative; overflow: visible;` pada kartu & grid) tanpa mengganggu posisi ikon centang aktif.
-- **Integrasi Penuh:** Otomatis terhubung ke penyimpanan `localStorage`, mode Gelap/Terang, kapsul navigasi bawah (**Monokrom** / **Ikuti Tema**), warna grafik/chart, serta variabel CSS tema tanpa mengubah 9 palet yang sudah ada.
+<p align="center">
+  <img src="docs/assets/changelog/cl-filter-strip.svg" width="100%" alt="Kategori: Semua, Tema & UI, NawakAI, Docs, Native / APK" />
+</p>
 
-## [2.1.1] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 62`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.1.1` (`versionCode = 62`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+> Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
-### Perbaikan Permanen CSS Murni NawakAI & Port 6 Skill Konteks/Dokumen NawakAi (`versionCode = 62`)
-- **Anti-Beda Preview vs APK (CSS Murni):** Menghapus ketergantungan pada class Tailwind arbitrer di modal NawakAI dan memindahkan seluruh aturan ukuran, padding, posisi, serta visibility ke CSS murni di blok `<style>` `index.html`.
-- **Tombol Scroll Down (`↓`) Anti-Bocor:** Menambahkan `.nawak-scroll-bottom-btn.is-hidden, .nawak-scroll-bottom-btn.hidden { display: none !important; }` agar tombol `↓` 100% tersembunyi di Home NawakAI dan hanya muncul di On-Chat saat jarak scroll `> 80px` dengan animasi tekan `scale(0.9)` + `scrollTo({ behavior: "smooth" })`.
-- **Menu Lampiran (`+`) & Rotasi Ikon:** Menetapkan posisi CSS murni `#nawakAttachPopover` (`position: absolute; left: 12px; bottom: 70px; z-index: 50; width: 210px; border-radius: 22px; padding: 8px; transform-origin: bottom left;`) lengkap dengan rotasi `45°` halus pada ikon `+` (`.is-open`).
-- **Pill Preview Lampiran di Dalam Kapsul Input:** Mengubah `.nawak-composer-capsule` menjadi layout kolom fleksibel (`min-height: 46px; border-radius: 26px; padding: 6px 5px 6px 12px; gap: 5px;`) dan merender preview Foto/PDF/Dokumen sebagai pill ringkas (`.nawak-att-pill`: thumbnail/badge `24×24px`, nama terpotong `max-width: 155px`, tombol hapus `×` `18×18px`) tepat di dalam kapsul input di atas baris ketik.
-- **Port 6 Skill Konteks, Riwayat & Dokumen dari `itsmeferry/NawakAi` (`8edcb9d`):**
-  1. `sanitizeConversationHistory()` & `buildContextualStudioSteps()` — sanitasi riwayat percakapan (sensor NIK/KK 12–16 digit & nomor HP, mempertahankan pesan terakhir asisten lebih panjang) serta langkah proses kontekstual.
-  2. `normalizeRegionalAndTypoPrompt()`, `REGIONAL_AND_WALIKAN_LEXICON`, & `isReformatOrCopyRequest()` (+ `VERBATIM_REFORMAT_SYSTEM_RULE`) — normalisasi typo/bahasa daerah/walikan serta deteksi permintaan format ulang/salin markdown verbatim.
-  3. `heuristicPlan()` & `planUserRequest()` — memisahkan permintaan pembuatan PDF/Excel/Word dari data sebelumnya ke generator dokumen (tidak pernah salah diarahkan ke panduan impor `scan kk`).
-  4. `generateDocumentArtifact()` (+ kartu download `.nawak-doc-card` di chat) — ekspor langsung PDF/Excel/Word `.docx` dari balasan asisten sebelumnya dengan simpan/bagikan native via `WKNative.saveAndShareBase64` di APK atau unduhan Blob di browser.
-  5. `retrieveOptInMemories()` (opt-in lokal ringan dengan cosine similarity, blokir penuh NIK/KK/HP sensitif).
-  6. `getSuggestionsBySurface()` & `enrichSystemInstructionWithSuggestion()` — pill saran dinamis kontekstual di Beranda NawakAI.
-- **Kompatibilitas & Versi UI Bersih:** Mempertahankan `WKNative` (`speakText`/`stop_speak`/`saveAndShareBase64`), `NAWAK_AUDIO`, aset WebP/mata putih NawakAi (`27 + 8`), `wk_last_tenant_meta`, dan vendor offline Android; UI hanya menampilkan `v2.1.1` tanpa `VC 62`.
+<details open>
+  <summary><img src="docs/assets/changelog/cl-head-2-1-2.svg" width="100%" alt="v2.1.2 (VC 63) - Palet Burgundy Klasik & Redesign README Samudra Blue" /></summary>
+  <p><img src="docs/assets/changelog/cl-body-2-1-2.svg" width="100%" alt="Detail rilis v2.1.2 (VC 63)" /></p>
+</details>
 
-## [2.1.0] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 61`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.1.0` (`versionCode = 61`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+<details>
+  <summary><img src="docs/assets/changelog/cl-head-2-1-1.svg" width="100%" alt="v2.1.1 (VC 62) - CSS Murni NawakAI & Port 6 Skill Konteks/Dokumen" /></summary>
+  <p><img src="docs/assets/changelog/cl-body-2-1-1.svg" width="100%" alt="Detail rilis v2.1.1 (VC 62)" /></p>
+</details>
 
-### Audio/TTS Native, Compact Dynamic Toast, Timeline Event-Driven & Rollover Versi 0–10 (`versionCode = 61`)
-- **Bridge Audio/TTS Native Android (`MainActivity.kt` + `NativeMessageProtocol.kt`):** Menambahkan command allowlisted **`speak_text`** dan alias **`stop_speak`** dengan `TextToSpeech` `Locale("id", "ID")` dan `UtteranceProgressListener` (`window.onNawakTtsDone`), dipanggil via `WKNative.speakText()` di APK Android dengan fallback otomatis ke `window.speechSynthesis` di browser web.
-- **Global Toast Compact Pill Dinamis:** Mengubah `#toastBox` menjadi pill ringkas CSS murni (`.wk-toast-pill`: `padding: 7px 14px; font-size: 11px; max-width: 82vw; border-radius: 999px; white-space: nowrap;`), warna lebih terang mengikuti tema dinamis (`--md-primary-container` & `--md-on-primary-container`), posisi aman `bottom: calc(82px + max(12px, var(--wk-inset-bottom)))`, `z-index: 120`, serta pesan ringkas `"Suara belum tersedia"`.
-- **Timeline Berpikir Event-Driven Ala Gemini:** Menambahkan `isNawakLightGreeting()` agar sapaan/ucapan ringan (`hi`, `hai`, `halo`, `pagi`, `siang`, `sore`, `malam`, `oke`, `makasih`, `terima kasih`, dll.) dijawab instan dengan **0 step** tanpa `.nawak-process-box`; callback real `onStep(label, kind)` menerima event SSE `status`/`tool`/`step`/`done` secara realtime; langkah analisis polos bertitik tipis `.nawak-tl-dot`, ikon outline solid (`--ng-bg`) hanya untuk `data`/`route`/`format` dan akhir `done` (`Selesai`, `font-weight: 500`); serta auto-collapse `<details>` dengan ringkasan hasil akhir.
-- **Auto-Hide Panah Carousel `‹ ›` & Tombol Scroll Down `↓`:** Menyembunyikan `#nawakCarouselPrev` saat `scrollLeft <= 2` dan `#nawakCarouselNext` saat mencapai ujung kanan (tersinkron pada render, `scroll`, dan `resize`); menyembunyikan total `#nawakScrollBottomBtn` di Home dan hanya menampilkannya di On-Chat saat jarak scroll `> 80px` dengan feedback klik halus `scale(0.9)` + `scrollTo({ behavior: "smooth" })`.
-- **Kartu Informasi Aplikasi & `VERSIONING.md` Rollover `0–10`:** Menukar urutan baris Pengaturan menjadi **`Lingkungan Aktif` → `Application ID` → `Versi Aplikasi` → `Pemilik`**, serta merapikan `VERSIONING.md` dengan aturan rollover `0–10` (`v2.0.10` → `v2.1.0`, `v2.10.10` → `v3.0.0`), tabel contoh, dan fungsi referensi `nextVersion(current)`.
-- **Kompatibilitas & Versi UI Bersih:** Mempertahankan aset WebP/mata putih NawakAi, `NAWAK_AUDIO`, `wk_last_tenant_meta`, updater APK, dan vendor offline Android; UI hanya menampilkan `v2.1.0` tanpa `VC 61`.
+<details>
+  <summary><img src="docs/assets/changelog/cl-head-2-1-0.svg" width="100%" alt="v2.1.0 (VC 61) - Audio/TTS Native, Compact Toast, Timeline Gemini & Rollover 0–10" /></summary>
+  <p><img src="docs/assets/changelog/cl-body-2-1-0.svg" width="100%" alt="Detail rilis v2.1.0 (VC 61)" /></p>
+</details>
 
-## [2.0.10] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 60`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.10` (`versionCode = 60`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+<details>
+  <summary><img src="docs/assets/changelog/cl-head-2-0-10.svg" width="100%" alt="v2.0.10 (VC 60) - Hotfix CSS Murni APK, Chip Konsep C+ & Regex Gambar" /></summary>
+  <p><img src="docs/assets/changelog/cl-body-2-0-10.svg" width="100%" alt="Detail rilis v2.0.10 (VC 60)" /></p>
+</details>
 
-### Hotfix CSS Murni APK, Chip `Konsep C+`, Timeline Gemini & Regex Gambar (`versionCode = 60`)
-- **Ukuran CSS Murni untuk WebView Offline APK:** Mengganti seluruh class Tailwind arbitrer yang hilang di `tailwind.min.css` offline dengan CSS murni di `<style>` — `.nawak-eyes-wrap` & `.nawak-eyes-img` (`14×14px !important`), tinggi modal `.nawak-gemini-modal` (`clamp(560px, calc(100dvh - 120px), 740px)`), padding `#nawakChatScroll` (`68px` atas / `92px` bawah), serta memindahkan `.nawak-sheet-handle` keluar dari flex bar `.nawak-hdr` (`padding-top: max(10px, env(safe-area-inset-top, 0px))`) agar tombol `Sync`, pill `NawakAI`, dan `Close` rapi tanpa bertabrakan dengan *"Proses berpikir"*.
-- **Chip Sapaan `Konsep C+` Rapi & Presisi:** Membatasi `.nawak-bubble-card` (`max-width: 205px; padding: 9px 26px 9px 12px; border-radius: 18px; font-size: 11.4px; line-height: 1.38;`, latar solid `#182540` dark / `#ffffff` light), tombol `×` absolut (`top: 6px; right: 6px; width: 16px; height: 16px;`), jarak rapat ke maskot (`chipGap = 6`), dan panah `::before` `10×10px` miring `45°` mengarah langsung ke tubuh maskot.
-- **Timeline Berpikir Gemini Presisi:** Menjadikan `.nawak-tl-rail` garis vertikal tunggal `1px` tanpa border ganda, teks analisis biasa tanpa ikon, hanya aksi nyata (`data`, `shield`, `route`, `format`) dan langkah akhir `Selesai` yang memakai badge ikon outline `11–12px` (`left: -22.5px`) berlatar `--ng-bg` agar garis terputus rapi, bobot `font-weight: 500` seragam, serta setiap jalur balasan (lokal, lampiran, dan Jalur Pintar) selalu ditutup dengan **`Selesai`**.
-- **Perluasan Regex `smart_image`:** Menambahkan pola `buatin gambar`, `bikinin gambar`, `buatin poster`, `bikinin poster`, dan `buat poster` pada `classifyNawakRoute()` agar permintaan pembuatan gambar/poster berbahasa santai langsung diarahkan ke intent `smart_image`.
-- **Kompatibilitas & Versi UI Bersih:** Mempertahankan `WKNative`, `NAWAK_AUDIO`, aset WebP/mata putih NawakAi, `wk_last_tenant_meta`, `MainActivity.kt` updater, dan vendor offline Android; UI hanya menampilkan `v2.0.10` tanpa `VC 60`.
+<details>
+  <summary><img src="docs/assets/changelog/cl-head-2-0-9.svg" width="100%" alt="v2.0.9 (VC 59) - Overlay Transparan NawakAI, Auto-Dock 4.5s & Dynamic Splash" /></summary>
+  <p><img src="docs/assets/changelog/cl-body-2-0-9.svg" width="100%" alt="Detail rilis v2.0.9 (VC 59)" /></p>
+</details>
 
-## [2.0.9] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 59`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.9` (`versionCode = 59`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+<details>
+  <summary><img src="docs/assets/changelog/cl-head-2-0-8.svg" width="100%" alt="v2.0.8 (VC 58) - Hybrid Engine SSE, Skill Role-Gated & Auto-Updater APK" /></summary>
+  <p><img src="docs/assets/changelog/cl-body-2-0-8.svg" width="100%" alt="Detail rilis v2.0.8 (VC 58)" /></p>
+</details>
 
-### Overlay Transparan NawakAI, Timeline Realtime, Auto-Dock `4.5s` & Dynamic Splash (`versionCode = 59`)
-- **Floating Transparent Header & Composer + Soft Edge Fade:** Menghapus pita scrim gelap keras dan `border-top` pada modal NawakAI; header (`.nawak-hdr`) dan composer (`#nawakComposerArea`) kini floating transparan penuh dengan fade halus senada variabel `--ng-bg` (`--ng-bg-rgb`) — hanya 3 kontrol header (`Sync`, pill `NawakAI • RT xx`, `Close`), tombol bulat `+`, dan kapsul input yang solid (`#16223a` dark / surface tema light).
-- **Auto-Fit Full-Bleed Chat & Tombol Scroll Cerdas:** Ruang scroll penuh di belakang overlay (`padding-top: 62px; padding-bottom: 84px;`), tinggi modal responsif `clamp(560px, calc(100dvh - 150px), 740px)`, bubble user `border-radius: 22px` (`max-width: 82%`), seluruh aksi bot aktif (Like, Dislike, Share, Copy, More `⋯`, TTS), serta tombol `↓` (`bottom: 72px; z-index: 35`) hanya muncul di **On-Chat** saat scroll naik `> 60px`.
-- **Gemini-Style Realtime Thinking Timeline:** Mengganti tampilan proses berpikir dengan loader mata putih mini (`13.5px`, kedip halus saat `thinking`), chevron SVG `12×12px`, rail vertikal tipis `1px`, langkah redup `10.2px`, ikon outline kecil hanya pada langkah aksi nyata (`data`, `shield`, `route`, `format`), dan langkah akhir **`Selesai`** dengan ikon centang bulat.
-- **Beranda NawakAI M3 Expressive & Carousel Khusus Home:** Memperkaya kartu `2×2` dengan ikon + judul + subjudul 1 baris (`Ringkasan Kas`, `Cek Tunggakan`, `Data Janda`, `Office & Export`), memindahkan carousel pill saran ke **khusus Beranda NawakAI** (dihapus dari On-Chat) lengkap dengan tombol **`‹` / `›`** dan fade tepi membulat.
-- **Floating Dock Auto-Peek `4.5s` & Chip `Konsep C+`:** Menjamin `#openNawakAIBtn` kembali ke mode `peek` `4.5 detik` setelah sapaan/ketuk/drag/tutup modal selesai melalui `scheduleNawakDock(4500)`, serta menyederhanakan `#nawakWelcomeBubble` menjadi chip sapaan ringkas (`border-radius: 18px`) tanpa header besar.
-- **Dynamic Multi-Tenant Splash Screen (`wk_last_tenant_meta`):** Menyimpan `{ id, number, subtitle }` saat login sukses / sesi valid / ganti RT (tidak dihapus saat logout). Sebelum login pertama, `#wkSplashBadge` dan `#wkSplashSub` disembunyikan sehingga hanya tampil **`WargaKITA`**; setelah login, splash otomatis menyesuaikan lingkungan login terakhir tanpa mengubah animasi WebP/CSS bawaan.
-- **Kompatibilitas & Versi UI Bersih:** Mempertahankan `WKNative`, `NAWAK_AUDIO`, aset WebP/mata putih NawakAi, `MainActivity.kt` updater, serta vendor offline Android; UI hanya menampilkan `v2.0.9` tanpa `VC 59`.
+<details>
+  <summary><img src="docs/assets/changelog/cl-head-2-0-3-7.svg" width="100%" alt="v2.0.3 – 2.0.7 (VC 53–57) - Maskot WebP, Mata Putih NawakAi, 10 Bahasa & 9 Palet Awal" /></summary>
+  <p><img src="docs/assets/changelog/cl-body-2-0-3-7.svg" width="100%" alt="Detail rilis v2.0.3 – 2.0.7 (VC 53–57)" /></p>
+</details>
 
-## [2.0.8] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 58`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.8` (`versionCode = 58`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
-
-### NawakAI Hybrid Engine, Skill Role-Gated, Polish UI `NgobrolView` & Auto-Updater (`versionCode = 58`)
-- **Hybrid Engine & Privasi Multi-Tenant:** Menambahkan intent router `classifyNawakRoute()` (`fast_local`, `smart_draft`, `smart_open`, `smart_image`, `smart_search`, `smart_pdf`, `smart_excel`, `smart_word`), `NAWAK_RT_PROMPT_TEMPLATES`, serta `sanitizeContextForExternalBff()` yang menyensor angka 12–16 digit (NIK/KK) dan nomor HP sebelum dikirim ke BFF eksternal.
-- **Jalur Pintar Streaming SSE & Auto-Fallback:** Integrasi streaming SSE (`/api/gemini/stream`) via `wk_nawakai_bff_url` (konfigurasi khusus `developer_admin`, default kosong) dengan timeout `4500ms` dan auto-fallback mulus ke Supabase Edge Function (`getNawakAIEndpoint()`) tanpa menyimpan API key server di client/APK.
-- **Skill Lanjutan Role-Gated & Kuota Harian:** Membatasi skill gambar, pencarian ringan, dan office (PDF/Excel/Word) untuk `developer_admin` / pengurus (flag `wk_nawakai_public_skills = "0"` default) lengkap dengan kuota harian lokal (`wk_nawakai_skill_quota_YYYYMMDD`) dan pesan fallback ramah Bahasa Indonesia.
-- **Perbaikan Bug & UI Resmi `NgobrolView.tsx`:** Memindahkan popover lampiran tombol `+` ke atas composer dock (`z-index: 60`), menyelaraskan scrim kaca gelap tipis header atas & composer bawah secara simetris (isi header pill `[maskot] NawakAI • RT 17`, refresh, dan tutup tetap identik `v2.0.6`), menampilkan jawaban bot *unboxed* tanpa header ganda, blok kode `markdown` + `Salin`, baris aksi Like/Dislike/Share/Copy/Lainnya/TTS, tombol scroll-to-bottom (`↓`), serta blok `Proses berpikir` bergaya resmi (`16×16px` mata putih, chevron SVG `14×14px`, `border-l-2`, tanpa bullet `•` besar atau baris `Selesai`).
-- **Pengaturan Switcher RT & Auto-Updater APK:** Mengubah pill `RT 17` pojok kanan atas Pengaturan menjadi tombol rounded `h-10` sekaligus switcher `RT 17 ↔ RT 15` (khusus `developer_admin`, read-only untuk role lain), menghapus tombol terpisah `Ganti Lingkungan`, mengaktifkan auto-download APK update dengan notifikasi Android progress bar `0–100%` (`NotificationCompat.setProgress`, cek `POST_NOTIFICATIONS` Android 13+, `FileProvider` install intent, guard `isDownloadingApk`), serta menggabungkan tombol update menjadi 1 tombol dinamis auto-hide.
-- **Kompatibilitas & Versi UI Bersih:** Mempertahankan `WKNative`, `NAWAK_AUDIO`, aset WebP/mata putih NawakAi, dan vendor offline; UI hanya menampilkan `v2.0.8` tanpa `VC 58`.
+<details>
+  <summary><strong>📚 Arsip Lengkap Riwayat Rilis (v2.0.7 – v1.13.0)</strong></summary>
 
 ## [2.0.7] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 57`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.7` (`versionCode = 57`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 
 ### Mata Putih NawakAi, Chatbox Detached `+` & Floating Dock Ngintip (`versionCode = 57`)
 - **Aset Mata Putih Resmi (`NawakAi_Eyes_White_Pack.zip`):** Menyalin 8 file `*_eyes.webp` lossless transparan `128×128` (~8,5 KB) ke `assets/nawakai/eyes/` (Web / GitHub Pages) dan `android/app/src/main/assets/nawakai/eyes/` (Android WebView offline, 100% lokal tanpa CDN).
@@ -78,7 +56,6 @@
 - **Kompatibilitas & Versi UI Bersih:** Mempertahankan `WKNative`, `NAWAK_AUDIO`, dan vendor offline Android; UI hanya menampilkan `v2.0.7` (tanpa `VC 57`).
 
 ## [2.0.6] - 2026-12-23 (`applicationId = com.wargakita.fsw`, `versionCode = 56`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.6` (`versionCode = 56`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 
 ### Penggantian Maskot Resmi NawakAi (WebP Pack, Zero Inline SVG) (`versionCode = 56`)
 - **Aset Resmi NawakAi Offline (`256×256` WebP Transparan):** Menyalin seluruh 27 file WebP dan `mascot-animator.css` dari `NawakAi_Mascot_Complete_Pack.zip` (`app-ready-webp/`) ke `assets/nawakai/` (Web / GitHub Pages) dan `android/app/src/main/assets/nawakai/` (Android WebView offline, 100% lokal tanpa CDN).
@@ -86,8 +63,7 @@
 - **5 Reaksi Ketuk (`NAWAK_TAP_REACTIONS`):** Menambahkan 5 ekspresi reaksi ketuk berbeda (`05_goofy_cross_eyes`, `09_cozy_half_lidded`, `17_shy_bashful`, `25_sneaky_side_peek`, `26_laser_focused`) dengan animasi `.anim-pop` saat maskot launcher diketuk.
 - **Kompatibilitas Penuh & Versi UI Bersih:** Mempertahankan seluruh `WKNative`, `NAWAK_AUDIO`, drag position, `localStorage` (`wk_nawak_*`), vendor offline, serta tetap menyembunyikan `Version Code` (`VC 56`) di seluruh antarmuka (hanya menampilkan `v2.0.6`).
 
-## [2.0.5] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 55`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.5` (`versionCode = 55`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+## [2.0.5] - 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 55`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 
 ### Polish Tema, Gaya Kartu, Pill Lokasi & Bulan, Ikon Dompet, Warna Navbar & Audit Bahasa ID (`versionCode = 55`)
 - **Ikon & Spacing `Material You Dynamic Color`:** Mengganti ikon bintang dengan ikon *wand-sparkles* *thin-stroke* (`20×20` di dalam wadah `40×40`), menambahkan `gap: 14px`, `padding-top: 16px`, serta `flex: 1; min-width: 0` agar teks dan deskripsi lega dan tidak bertabrakan dengan ikon maupun garis pemisah.
@@ -98,8 +74,7 @@
 - **Audit i18n Menyeluruh (10 Bahasa):** Memastikan mode **ID** konsisten berbahasa Indonesia (`Kas RT`, `Menunggu Persetujuan`, `Disetujui`, `Ditolak`, `Templat & Ekspor`, `Atur Ulang`, dll. — tanpa sisa `Cash RT` pada label UI) serta seluruh tab, navbar, header, modal, dan Pengaturan ikut berubah *live* saat mengganti ke 10 bahasa.
 - **Tampilan Versi UI Bersih:** Tetap menyembunyikan `Version Code` (`VC 55`) dari seluruh UI aplikasi (hanya menampilkan `v2.0.5`).
 
-## [2.0.4] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 54`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.4` (`versionCode = 54`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+## [2.0.4] - 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 54`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 
 ### Polish Header, Profile Pill, Action Pill, Login CTA, Menu `Bahasa` (10 Bahasa) & Menu `Tema & Mode Tampilan` (`versionCode = 54`)
 - **Header `Data KK & Iuran` 2 Baris Bersih:** Memisahkan baris judul penuh **`Data KK & Iuran`** (`white-space: nowrap`, anti-terpotong) + pill jumlah KK di baris pertama, dengan subjudul progres dan pemilih bulan `< Desember 2026 >` yang seimbang tanpa overflow pada layar 360px–412px.
@@ -110,8 +85,7 @@
 - **Sub-halaman `Tema & Mode Tampilan` (9 Palet Material You + Dynamic Color):** Menambahkan menu khusus bertata letak 3 kartu preview wireframe (**Sistem**, **Terang**, **Gelap**), switch **Material You Dynamic Color** (`wk_dynamic_color`), dan grid 2 kolom **9 palet warna** (*Samudra Blue, WargaKITA Green, Mint & Lavender, Lavender Violet, Lime Citrus, Krem Hangat, Koral Senja, Teal Nusantara, Slate Minimal*).
 - **Kunci Bottom Navbar Monokrom & Versi UI Bersih:** Mempertahankan bottom navbar Monokrom Elegan flat (`#040404` / pill aktif `#1e1e20`, `box-shadow: none`, tanpa Dynamic Color) dari `v2.0.3` serta tetap menyembunyikan `Version Code` dari seluruh UI aplikasi.
 
-## [2.0.3] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 53`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.3` (`versionCode = 53`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+## [2.0.3] - 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 53`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 
 ### Bottom Navbar Monokrom Elegan & Exact 5 SVG Icon Pairs (`versionCode = 53`)
 - **Monokrom Elegan Flat (`#040404` / `#1e1e20`):** Memperbarui **bottom navbar** (`.wk-bottom-nav`) menjadi kapsul hitam flat (`background: #040404; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 9999px; height: 62px; padding: 6px 10px; box-shadow: none;`) tanpa bayangan 3D/bevel/emboss.
@@ -119,8 +93,7 @@
 - **State Aktif & Nonaktif Presisi:** Item tidak aktif tampil transparan tanpa label dengan ikon *outline* (`rgba(255, 255, 255, 0.88)`, `stroke-width: 1.8`), sedangkan item aktif tampil dalam kapsul `#1e1e20` (`height: 46px; padding: 0 16px 0 13px; border-radius: 9999px; gap: 8px;`) berisi ikon *filled* putih solid + label satu baris dengan transisi halus `cubic-bezier(.22,.8,.28,1)`.
 - **5 Pasangan Ikon SVG Exact (`24×24`, Outline ↔ Filled):** Memasang ikon *Rounded Home* (**Beranda**), *Rounded Profile* (**Warga**), *Rounded Bag* (**Iuran**), *Stacked Double Bookmark* (**Catat Kas**), dan *2×2 Rounded Category Grid* (**Lainnya**).
 
-## [2.0.2] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 52`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.2` (`versionCode = 52`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
+## [2.0.2] - 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 52`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 
 ### Flat Dynamic Navbar, Dev Panel Polish, Version-Only UI & Spacing Fixes (`versionCode = 52`)
 - **Tampilan Versi Bersih di Seluruh UI:** Menyembunyikan teks `Version Code` / `(VC xx)` di seluruh antarmuka aplikasi (badge versi, kartu **Lingkungan & Aplikasi**, modal **Pembaruan Aplikasi Tersedia**, catatan rilis dalam modal dengan pembersihan otomatis tag `(VC xx)`/`(Version Code: xx)`, notifikasi update, toast, dan footer Login) sehingga pengguna hanya melihat nomor versi (`v2.0.2`). Nilai `versionCode = 52` tetap dipertahankan secara internal di `build.gradle.kts`, mekanisme pengecekan update, `CHANGELOG.md`, `README.md`, dan nama berkas APK.
@@ -131,9 +104,8 @@
 - **Polish `Panel Khusus Developer`:** Mengganti blok header biru penuh dengan header datar yang menyatu dengan *surface* *bottom sheet*, ikon `40×40` tonal di kiri, tombol tutup bundar netral di kanan, tombol pill *full-rounded* sejajar untuk **Kelola User** & **Ubah Password User**, serta tombol *danger-tonal* untuk **Reset Data Bulan Ini ke 0**.
 - **Perapian Layar Login & Header Dashboard:** Menghapus tombol **Ajukan RT Baru** dari layar Login dan *sheet* pemilih lingkungan, mengganti `com.wargakita.fsw` di footer Login dengan pill versi **`v2.0.2`**, menyembunyikan badge `#wkRealtimeBadge` dari header Dashboard, serta mengubah identitas RT/RW menjadi pill tonal `.wk-rt-header-pill`.
 
-## [2.0.1] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 51`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+## [2.0.1] - 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 51`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.1` (`versionCode = 51`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 
 ### Login Konsep B, Dynamic Navbar, Bento Grid `Lainnya`, & Halaman `Pengaturan` (`versionCode = 51`)
 
@@ -146,9 +118,8 @@
 - **Bottom Sheet Fitur Berat & Perbaikan Bug `v2.0.0`:** Memindahkan **`Laporan Keuangan 1 Bulan`**, **`Rekap Kas Tahunan`**, **`Import & Export Database`**, **`Panel Developer`**, dan **`Riwayat Aktivitas`** lengkap ke *Bottom Sheet* yang dapat digulir, menambahkan deduplikasi defensif kategori pemasukan/pengeluaran/KK belum lunas agar tidak terjadi render ganda, serta memperbaiki pemotongan angka KPI dengan grid 2×2, `tabular-nums`, dan `line-height` lega.
 - **Sinkronisasi `assets/wargakita.html` & Bump Versi `v2.0.1` (`VC 51`):** Seluruh pembaruan disinkronkan ke WebView Android sambil mempertahankan jembatan keamanan `WKNative` dan aset vendor lokal *offline*, diikuti pembaruan `build.gradle.kts`, `README.md`, dan `CHANGELOG.md`.
 
-## [2.0.0] — 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 50`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+## [2.0.0] - 2026-12-22 (`applicationId = com.wargakita.fsw`, `versionCode = 50`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 
-- **Detail Aplikasi:** Application ID `com.wargakita.fsw` • `v2.0.0` (`versionCode = 50`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 
 ### Rebrand Global, Multi-Tenant `TENANT_REGISTRY`, & Migrasi `com.wargakita.fsw` (`versionCode = 50`)
 - **Penyatuan Multi-Tenant (`TENANT_REGISTRY`):** Menggabungkan operasional **RT 17** dan **RT 15** (serta siap dikembangkan untuk RT/komunitas lain) ke dalam satu aplikasi terpadu dengan pemilih lingkungan di layar Login & menu Lainnya, migrasi otomatis cache lokal 1× khusus `rt17`, serta isolasi penuh sesi auth Supabase, `localStorage`, IndexedDB, state in-memory, Realtime channel, dan WebSocket per tenant.
@@ -157,9 +128,8 @@
 - **Persiapan Repositori Publik Global (`itsmeferry/WargaKITA`):** Memperbarui URL updater GitHub, kebijakan `WebViewSecurityPolicy`, dokumentasi `README.md`, workflow rilis APK (`WargaKITA-v2.0.0-VersionCode-50.apk`), dan contoh CSV impor warga agar netral lintas lingkungan.
 - **Catatan Rollout Android (Pengguna Lama):** Karena `applicationId` berubah dari `id.kebonagung.rt17.wargakita` ke `com.wargakita.fsw`, Android memperlakukannya sebagai aplikasi baru. Pengguna lama RT 17 perlu menginstall APK `WargaKITA` v2.0.0 secara manual 1×, login ulang, lalu menghapus (uninstall) aplikasi lama.
 
-## [1.17.11] — 2026-12-17 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 41`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+## [1.17.11] - 2026-12-17 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 41`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 
-- **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • `v1.17.11` (`versionCode = 41`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 
 ### Penyempurnaan Proporsi Floating Bottom Navbar, Pill Header Dashboard, & Vendor CSS (`versionCode = 41`)
 - **Penyempurnaan Floating Pill Bottom Navbar:** Menyesuaikan tinggi pil bawah menjadi lebih ramping (`52px`, *inner pill* `42px`), menghilangkan ruang kosong berlebih pada tab aktif (*hug icon + label* `11.5px` rata tengah optik), menyeimbangkan distribusi 4 ikon nonaktif di ruang tersisa, serta menambahkan animasi transisi masuk halus saat berganti tab (`.scroll-area.fade-in ~ .wk-bottom-nav`).
@@ -167,9 +137,8 @@
 - **Perbaikan Kompatibilitas Tailwind Vendor & Tipografi Header:** Mengganti kelas utilitas arbitrer yang tidak terkompilasi di `vendor/tailwind/3.4.17/tailwind.min.css` (`w-[18px]`, `h-[18px]`, `h-[30px]`, `text-[17px]`, `text-[19px]`, `min-w-[18px]`), merapikan tanda baca sapaan Dashboard (`Selamat Sore • RT 17 / RW 03`), serta menyelaraskan *clearance* `.fab-btn`, NawakAI, `.wk-bottom-scrim` (`82px`), dan `#scrollArea`.
 - **Sinkronisasi Versi `v1.17.11` (`versionCode = 41`):** Memperbarui `APP_VERSION` / `APP_VERSION_CODE` di HTML web & Android, `android/app/build.gradle.kts`, `README.md`, `CHANGELOG.md`, dan workflow rilis APK.
 
-## [1.17.10] — 2026-12-17 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 40`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+## [1.17.10] - 2026-12-17 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 40`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 
-- **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • `v1.17.10` (`versionCode = 40`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 
 ### Sticky Header Terpadu, Floating Pill Navbar + Blur Scrim, & Perbaikan Responsivitas (`versionCode = 40`)
 - **Sticky Header Terpadu di Semua Menu (`.wk-sticky-header`):**
@@ -187,9 +156,8 @@
   - Menambahkan *debounce* `90ms` pada `#wargaSearchInput` dan `#kkSearchInput` (selaras dengan `#cashSearchInput`), serta tombol Reset filter instan saat mengetik.
 - **Sinkronisasi Versi `v1.17.10` (`versionCode = 40`):** Memperbarui `APP_VERSION` / `APP_VERSION_CODE` pada `index.html` dan `wargakita.html`, `android/app/build.gradle.kts`, `README.md`, `CHANGELOG.md`, serta catatan rilis otomatis APK pada `.github/workflows/build-apk.yml`.
 
-## [1.17.9] — 2026-12-06 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 39`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
+## [1.17.9] - 2026-12-06 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 39`, Owner: [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/))
 
-- **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • `v1.17.9` (`versionCode = 39`) • Owner [`itsmefsw`](https://itsmefsw-portfolio.ai.studio/)
 
 ### Hardening Keamanan WebView & Backend, Migrasi SQL `015`, Pembaruan `README.md`, & Sinkronisasi Versi (`versionCode = 39`)
 - **Sinkronisasi Versi `v1.17.9` (`versionCode = 39`):** Memperbarui `versionCode` dan `versionName`/`APP_VERSION` secara serentak di `build.gradle.kts`, `wargakita.html`, `index.html`, serta mengganti asersi statis pada `MainActivity.kt` dan `WebMessageListenerOriginIntegrationTest.kt` agar membaca `BuildConfig.VERSION_CODE` secara dinamis.
@@ -199,9 +167,8 @@
 - **Pembaruan Tata Letak `README.md` & CI Emulator Android:** Desain ulang bagian pembuka `README.md` dengan logo resmi terpusat, lencana *for-the-badge* bergaya Material You, serta verifikasi CI otomatis unit test & uji instrumentasi WebView pada emulator KVM Android API 33.
 - **Rilis APK Resmi `v1.17.9` (`versionCode = 39`) & Signing Gate:** Memperbarui workflow `.github/workflows/build-apk.yml` untuk mewajibkan keystore rilis resmi (*fail-closed* tanpa fallback Debug APK), menjalankan `:app:testDebugUnitTest` sebelum build rilis, serta mempublikasikan aset `WargaKITA-RT17-v1.17.9-VersionCode-39.apk` ke GitHub Releases (`make_latest: true`) agar pengguna versi sebelumnya (`v1.15.x`, `v1.16.x`, maupun `v1.17.0` VC 30–38) dapat langsung memperbarui aplikasi dari dalam APK.
 
-## [1.17.8] — 2026-12-03 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 38`, Owner: `itsmefsw`)
+## [1.17.8] - 2026-12-03 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 38`, Owner: `itsmefsw`)
 
-- **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • Owner `itsmefsw` (hyperlink ke portofolio `https://itsmefsw-portfolio.ai.studio/`)
 
 ### Pusat Notifikasi Android 17 (Swipe Hapus & Bersihkan) & Carry-Over Saldo Kas RT Otomatis
 - **Pusat Notifikasi Full Android 17 Material 3 Expressive (`showNotificationsModal`):**
@@ -210,17 +177,15 @@
   - Menambahkan gestur **swipe horizontal (kiri/kanan)** untuk menghapus notifikasi satu per satu (lengkap dengan latar aksi hapus dan tombol `✕` aksesibilitas) serta tombol **"Bersihkan"** untuk menghapus seluruh daftar notifikasi secara permanen di perangkat.
 - **Logika Saldo Awal Carry-Over Otomatis (`resolvePeriodOpeningBalance`):** Saldo Awal bulan aktif kini otomatis melanjutkan saldo akhir bulan sebelumnya (berbasis *anchor* `cash_opening_balances` terakhir ditambah akumulasi pemasukan dikurangi pengeluaran *approved* hingga awal bulan berjalan), serta menyelaraskan grafik donat **Pemasukan per Kategori** (`getGlobalSummary`) agar akurat menghitung pemasukan bulan terpilih.
 
-## [1.17.7] — 2026-12-03 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 37`, Owner: `itsmefsw`)
+## [1.17.7] - 2026-12-03 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 37`, Owner: `itsmefsw`)
 
-- **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • Owner `itsmefsw` (hyperlink ke portofolio `https://itsmefsw-portfolio.ai.studio/`)
 
 ### Perbaikan Input Pembayaran Iuran (`request_fingerprint` & Kolom NOT NULL Ekstra)
 - **Migrasi `supabase/013_fix_payments_request_fingerprint_and_notnulls.sql`:** Mengatasi error `null value in column "request_fingerprint" of relation "payments" violates not-null constraint` dengan melepaskan konstrain `NOT NULL` serta memberikan nilai bawaan unik (`gen_random_uuid()::TEXT`) pada kolom `request_fingerprint` dan kolom tambahan serupa di `payments`, `payment_allocations`, `cash_transactions`, serta `audit_logs`, sekaligus memastikan `payment_method` pada `cash_transactions` mengizinkan `QRIS` dan me-reload skema PostgREST.
 - **Pesan Error Informatif di Aplikasi:** Memperbarui `formatDbActionError` di `index.html` & `wargakita.html` agar menampilkan panduan menjalankan `013_fix_payments_request_fingerprint_and_notnulls.sql` apabila skema database lama terdeteksi.
 
-## [1.17.6] — 2026-12-03 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 36`, Owner: `itsmefsw`)
+## [1.17.6] - 2026-12-03 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 36`, Owner: `itsmefsw`)
 
-- **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • Owner `itsmefsw` (hyperlink ke portofolio `https://itsmefsw-portfolio.ai.studio/`)
 
 ### Perbaikan Touch Dropdown, UI Android 17 Expressive, & Stabilitas Database Kas/Iuran
 - **Menu Dropdown Mengambang Responsif Sentuhan (`openBlurSelectPicker`):** Menghapus `backdrop-filter` bersarang di `.wk-select-menu`, menambahkan penstabil `.is-settled` setelah animasi agar *hit-testing* sentuhan Android WebView akurat, serta memakai delegasi `touchstart`/`touchend` + *click* untuk respons instan di ponsel.
@@ -229,9 +194,8 @@
 - **Pusat Notifikasi RT 17 (Bottom Sheet M3 Expressive):** Mengubah dialog notifikasi menjadi *bottom sheet* ergonomis dengan header lengket, badge penghitung kontras tinggi, tombol siaran *rounded-full*, dan *safe-area padding* bawah yang lega.
 - **Migrasi Database & Resiliensi Kas/Pembayaran (`supabase/012_fix_status_check_and_uuid_casts.sql`):** Menormalkan tipe kolom `idempotency_key` ke `TEXT`, menyamakan constraint & kebijakan RLS `status` (`posted`/`valid`/`approved`/`pending`/`voided`) pada `cash_transactions` & `payments`, memperbarui RPC `record_payment_atomic` & `record_payments_batch_atomic`, serta menambahkan `generateUuidV4()`, `insertCashTransactionSafe`, dan pesan panduan perbaikan di sisi frontend.
 
-## [1.17.5] — 2026-12-02 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 35`, Owner: `itsmefsw`)
+## [1.17.5] - 2026-12-02 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 35`, Owner: `itsmefsw`)
 
-- **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • Owner `itsmefsw` (hyperlink ke portofolio `https://itsmefsw-portfolio.ai.studio/`)
 
 ### Adopsi Penuh Android 17 (API Level 37), Material 3 Expressive, & Perbaikan Kalender Ganda
 - **Perbaikan Kalender Samsung/Android Ganda (`cleanupExpiredEventsAndSyncCalendar`):** Menyesuaikan durasi sinkronisasi kalender HP untuk acara Ronda Malam menjadi `22:30 – 23:59 WIB` pada hari yang sama (`5.340.000 ms`) sehingga Samsung Calendar hanya menampilkan satu batang agenda per tanggal tanpa menyeberangi tengah malam (logika kedaluwarsa & status aktif Ronda hingga `04:00 WIB` tetap dipertahankan).
@@ -243,17 +207,15 @@
   - **Predictive Back & Expressive Bottom Sheets:** Dukungan `enableOnBackInvokedCallback="true"` yang tersinkronisasi dinamis dengan navigasi modal/tab (`wkSyncBackState`), serta lembaran bawah M3 Expressive untuk NawakAI dan progres ekspor OOXML.
 - **Konfigurasi Build Android 17 (API 37):** Upgrade `compileSdk = 37`, `targetSdk = 37`, `versionCode = 35`, Android Gradle Plugin `9.5.3` (*built-in Kotlin*), Gradle `9.6.1`, Java `21`, dan pembaruan library AndroidX terkini.
 
-## [1.17.4] — 2026-12-01 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 34`, Owner: `itsmefsw`)
+## [1.17.4] - 2026-12-01 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 34`, Owner: `itsmefsw`)
 
-- **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • Owner `itsmefsw` (hyperlink ke portofolio `https://itsmefsw-portfolio.ai.studio/`)
 
 ### Pembaruan Jadwal Ronda Desember 2026 (8 Regu) & Sinkronisasi Ulang Kalender HP
 - **Pembaruan Jadwal Ronda 1–31 Desember 2026 (`RONDA_DES_2026`):** Memperbarui susunan menjadi **8 Regu Warga** (6 warga per regu + 2 personel tambahan Warga Kost per malam) sesuai dokumen resmi *Jadwal & Absensi Ronda Malam RT 17 / RW 03 Kebonagung Periode 1–31 Desember 2026*, termasuk sinkronisasi zona waktu WIB di NawakAI dan template siaran lengkap 8 personel.
 - **Penggantian & Pembersihan Otomatis Kalender HP (`MainActivity.kt` & `RondaReminderReceiver.kt`):** Memperkuat `syncWargaKITAEvents` dan `addCalendarEvent` untuk mengabaikan baris terhapus sementara (`DELETED = 1`), membersihkan entri lama tanpa tag maupun jadwal Ronda lama lintas kalender perangkat, serta mengganti dan menjadwalkan ulang pengingat jam 19:00 WIB dengan kunci unik per tanggal agar tidak pernah terjadi entri ganda atau jadwal lama yang tertinggal.
 
-## [1.17.3] — 2026-12-01 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 33`, Owner: `itsmefsw`)
+## [1.17.3] - 2026-12-01 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 33`, Owner: `itsmefsw`)
 
-- **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • Owner `itsmefsw` (hyperlink ke portofolio `https://itsmefsw-portfolio.ai.studio/`)
 
 ### Perbaikan Kontras Mode Gelap, Kalender Hari Ini, & NawakAI Android 17
 - **Kontras Mode Gelap Rincian Tunggakan & Piutang (`index.html` & `wargakita.html`):** Menambahkan dukungan CSS gelap `.wk-arrears-box`, `.wk-arrears-year-card`, serta aturan `.bg-white/90` & `.bg-rose-50/90` agar kotak **Rincian Piutang Lintas Tahun** dan detail iuran tetap kontras dan terbaca jelas pada tema Gelap di seluruh palet warna.
@@ -261,9 +223,8 @@
 - **NawakAI Bubble Expressive, Animasi Muncul & Pelacakan Posisi (`syncNawakLayout`):** Memperbarui bubble sapaan dan balon chat NawakAI menggunakan gaya **Material 3 Expressive / Android 17** yang selaras dengan 4 palet warna Material You, menambahkan animasi muncul langsung dari ikon NawakAI, serta menyatukan sistem koordinat tombol + bubble (`offsetParent`) agar bubble selalu mengikuti pergeseran secara akurat dan posisi terakhir (`wk_nawak_pos`) dipulihkan tepat saat aplikasi dibuka kembali.
 - **Ringkasan Teks Tombol Unduh APK:** Menyederhanakan label tombol `#directDownloadApkBtn` menjadi `"Unduh APK Terbaru"` tanpa tambahan teks versi dan *version code*.
 
-## [1.17.2] — 2026-12-01 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 32`, Owner: `itsmefsw`)
+## [1.17.2] - 2026-12-01 (`applicationId = id.kebonagung.rt17.wargakita`, `versionCode = 32`, Owner: `itsmefsw`)
 
-- **Detail Aplikasi:** Application ID `id.kebonagung.rt17.wargakita` • Owner `itsmefsw` (hyperlink ke portofolio `https://itsmefsw-portfolio.ai.studio/`)
 
 ### Perbaikan Paket Tunggal, Ikon Asli & Anti Duplikat Kalender
 - **Mengembalikan Application ID Resmi (`id.kebonagung.rt17.wargakita`) & Ikon Asli WargaKITA 17 (`versionCode = 32`):** Memperbaiki bug di VC 31 di mana penggantian `applicationId` ke `com.wargakita17.fsw` dan ikon adaptif membuat Android memasang 2 aplikasi WargaKITA 17 terpisah. Dengan `id.kebonagung.rt17.wargakita` dan PNG ikon asli semua densitas (`mdpi`–`xxxhdpi`), pembaruan menimpa aplikasi lama secara langsung dalam satu aplikasi.
@@ -272,7 +233,7 @@
   - Menghapus otomatis entri ganda di kalender sekunder, entri lama tanpa tag dengan judul ternormalisasi (menyamakan tanda pisah `—`/`–`/`-`) dalam rentang ±15 menit atau tanggal Ronda WIB yang sama, entri dengan tanda tangan ganda berbeda `key`, maupun pengingat ganda pada satu acara.
   - Memperketat deduplikasi `syncList` & daftar ulang tahun di `index.html`, serta merapikan tampilan *inline code* (`` ` ``) dan *italic* (`*`) pada modal pembaruan **"Apa yang Baru"**.
 
-## [1.17.1] — 2026-12-01 (`versionCode = 31`, Owner: `itsmefsw`)
+## [1.17.1] - 2026-12-01 (`versionCode = 31`, Owner: `itsmefsw`)
 
 ### Pembaruan Antarmuka & Build CI
 - **Menu Dropdown Mengambang Adaptif Tema & Responsif Sentuhan (`openBlurSelectPicker`):** Memadukan latar pop-up sedikit transparan (*frosted blur*) dan panel mengambang yang warnanya mengikuti palet Material You aktif (*Samudra, Zamrud Asri, Violet Senja, Koral Hangat*) di mode Terang maupun Gelap, dengan animasi halus, umpan balik sentuhan instan, dan penutupan otomatis saat klik di luar, gulir, Escape, atau Back Android.
@@ -287,7 +248,7 @@ Integrasi kalender sudah ditinjau dan diperbaiki agar setiap jadwal kegiatan han
 - **Migrasi Database & RPC (`supabase/005_developer_user_management.sql` & `011_audit_fixes_and_missing_rpcs.sql`):** Menambahkan verifikasi akun aktif & allowlist role pada manajemen user, tabel `community_events`, kolom opsional yang sebelumnya hilang (`residents.notes`, `cash_transactions.{payment_method, approval_status, approved_by, approved_at, idempotency_key}`, `audit_logs.{timestamp, created_at}`), `households.household_number` nullable dengan validasi 16 digit opsional, RPC `complete_first_password_change`, `developer_reset_user_password`, `developer_reset_monthly_data`, `record_payments_batch_atomic` (1 kuitansi per transaksi batch termasuk metode `QRIS`, dengan penentuan `approval_status` otomatis di server), serta kebijakan RLS lengkap.
 - **Frontend & Sinkronisasi Asset (`index.html` & `android/app/src/main/assets/wargakita.html`):** Menyeragamkan seluruh tanggal/periode ke WIB (`UTC+7`), menerapkan paginasi `fetchAllRows` tanpa batas keras 150/1000 baris, memuat transaksi `pending` lintas bulan secara konsisten, menerapkan pelolosan HTML (`escHtml`) & validasi URL media aman (`isSafeMediaUrl`, dukungan PDF nota) di seluruh modal dan daftar, memperbarui NawakAI dengan izin granular & RPC batch, menghilangkan kedipan saat pencarian Cash RT, serta menyinkronkan penuh `wargakita.html` dengan `index.html`.
 
-## [1.17.0] — 2026-11-27 (`versionCode = 30`)
+## [1.17.0] - 2026-11-27 (`versionCode = 30`)
 
 ### Desain Android 17 (Material 3 Expressive), Dark Mode & Navigasi Responsif
 - **Redesign Konsisten 5 Tab (*Dashboard, Data Warga, Data KK & Iuran, Cash RT, Lainnya*):** Mengusung bahasa visual **Material 3 Expressive** dengan sudut membulat modern (`rounded-2xl`/`rounded-3xl`), kartu tonal (`.m3-tonal-surface`, `.m3-hero-tonal`), tombol pill responsif di layar mobile (`<= 390px`), **Bottom Navigation Bar** mobile, dan **Desktop Navigation Rail** (`renderDesktopNavRail`) otomatis di layar lebar.
@@ -333,7 +294,7 @@ Integrasi kalender sudah ditinjau dan diperbaiki agar setiap jadwal kegiatan han
   - **Warna Ikon Reload / Pull-to-Refresh Menyesuaikan Tema:** Menyelaraskan `.ptr-bar` dengan `var(--color-accent)` & `var(--md-on-primary)` di `applyMaterialPaletteCSS` untuk seluruh 4 palet Material You maupun Dark Mode.
 - **Build Android (`v1.17.0` / `versionCode = 30`):** Mempertahankan `versionName = "1.17.0"`, menaikkan `versionCode = 30` di `android/app/build.gradle.kts`, dan memperbarui `.github/workflows/build-apk.yml` untuk menghasilkan aset `WargaKITA-RT17-v1.17.0-VersionCode-30.apk`.
 
-## [1.16.1] — 2026-11-24 (`versionCode = 28`)
+## [1.16.1] - 2026-11-24 (`versionCode = 28`)
 
 ### Splash Screen Pembuka Final — Fondasi Kebersamaan (Isometric Lift & Grow Bloom)
 - **Konsep & Tema Fresh Light (`#F8FBFF`):** Dibangun langsung di atas checkpoint stabil `v1.16.0` (`versionCode = 26`) tanpa mengubah atau mengurangi fitur yang sudah ada.
@@ -342,7 +303,7 @@ Integrasi kalender sudah ditinjau dan diperbaiki agar setiap jadwal kegiatan han
 - **Wordmark, Loader & Pembersihan Memori:** Menampilkan `WargaKITA 17`, subjudul `RT 17 / RW 03 · Kebonagung`, serta progress bar `#0A58ED` dengan label *"Guyup rukun melayani warga..."*. Tampil tepat **3,4 detik (`3400ms`)**, diikuti *fade-out* halus (`0.48s`), pengembalian `overflow` dokumen, dan penghapusan elemen `#wk-splash-screen` dari DOM (`window.wkHideSplash()`).
 - **Isolasi Penuh & Aksesibilitas:** 100% pure CSS 3D + vanilla JS dengan prefix `.wk-sp-*`, pengaman spesifisitas terhadap tema Material You (`html.wk-dyn`) & mode gelap (`html.wk-dark`), serta dukungan `prefers-reduced-motion`.
 
-## [1.16.0] — 2026-11-24
+## [1.16.0] - 2026-11-24
 
 ### NawakAI Agent AI Penuh (P1, P2 & P3 Seutuhnya)
 - **P1 — Otak Konteks & Memori Multi-Turn:** Resolusi kata ganti otomatis (*"alamatnya"*, *"no hpnya"*, *"tagihannya"*), pengiriman 12 riwayat pesan + `agentContext` ke Gemini Edge Function, serta *slot-filling* revisi draft otomatis tanpa perlu mengulang perintah.
@@ -368,7 +329,7 @@ Integrasi kalender sudah ditinjau dan diperbaiki agar setiap jadwal kegiatan han
   - **Debounced Search Cash RT (Anti Loncat Scroll):** Pencarian transaksi di tab Cash RT kini mempertahankan posisi guliran dan fokus ketik tanpa berkedip.
 - **Build Android (`v1.16.0`):** Menaikkan `versionCode = 26`, `versionName = "1.16.0"` di `android/app/build.gradle.kts`, `APP_VERSION` di HTML, dan `.github/workflows/build-apk.yml`.
 
-## [1.15.3] — 2026-11-24
+## [1.15.3] - 2026-11-24
 
 ### Tema Perangkat Menyeluruh (Full Material You Dynamic Palette)
 - **Palet Warna Perangkat Menyeluruh (`MainActivity.kt` & `index.html`):** Mengambil token warna dinamis Material You Android 12+ secara lengkap (`bgApp`, `bgCard`, `bgSurface`, `border`, `accent`, `accentText`, `accentSoft`, `accentSoftText`, `muted`) dan menerapkannya ke seluruh elemen aplikasi (latar belakang, kartu, `.flat-card-sm`, navigasi bawah, kolom input, *filter pills*, badge, NawakAI popup, tombol FAB, hingga seluruh ikon SVG) dengan spesifisitas CSS penuh (`html.wk-dyn` & `html.wk-dark.wk-dyn`).
@@ -378,7 +339,7 @@ Integrasi kalender sudah ditinjau dan diperbaiki agar setiap jadwal kegiatan han
 - **Filter Status Warga & Pemisahan Warga Kontrak:** Menambahkan centang filter status warga (*Permanen, Kontrak, Kost, Janda, Pindah Domisili, Meninggal Dunia*) di menu Export NawakAI, memisahkan **Warga Kontrak** ke bagian paling bawah tabel di semua format export, serta menyelaraskan footer **PDF** dengan tata letak 7 kartu KPI milik **PNG**.
 - **Perbaikan Bug Versi Kembali ke `v1.15.1`:** Memperbaiki seleksi ZIP pada `.github/workflows/build-apk.yml` dari `ls -t` (yang terpengaruh waktu checkout git) ke pencocokan versi eksplisit + `sort -V | tail -n1`, dan menaikkan versi ke **`v1.15.3` (`versionCode = 25`)**.
 
-## [1.15.2] — 2026-11-23
+## [1.15.2] - 2026-11-23
 
 ### Perbaikan Login, Crash Startup & Peningkatan Export
 - **Perbaikan Login (`ev is not defined`):** Memperbaiki kondisi render tombol `+ Kegiatan` pada header Kalender Kegiatan yang sebelumnya ikut memakai variabel loop `ev._isRonda`, sehingga login dan render Dashboard berjalan lancar tanpa error.
@@ -389,7 +350,7 @@ Integrasi kalender sudah ditinjau dan diperbaiki agar setiap jadwal kegiatan han
 - **Kerapian Agenda Resmi RT:** Menambahkan `whitespace-pre-line` pada daftar nama ronda dan menyembunyikan tombol `Edit`/`Hapus` untuk jadwal ronda bawaan Desember 2026.
 - **Build Android (`v1.15.2`):** Menaikkan `versionCode = 24`, `versionName = "1.15.2"` di `android/app/build.gradle.kts`, `APP_VERSION` di HTML, dan `.github/workflows/build-apk.yml`.
 
-## [1.15.1] — 2026-11-23
+## [1.15.1] - 2026-11-23
 
 ### NawakAI Voice Inline ala Gemini & Tombol Henti Paksa (`□`)
 - **Inline `SpeechRecognizer` + Live Waveform 14 Bar (`MainActivity.kt` & `index.html`):** Mengganti popup sistem Google dengan pengenalan suara *in-app* senyap yang mengalirkan level audio (*RMS*) secara langsung ke 14 bar *waveform* ala Gemini di dalam kapsul *chatbox*, lengkap dengan transkrip *real-time* dan eksekusi perintah otomatis.
@@ -401,7 +362,7 @@ Integrasi kalender sudah ditinjau dan diperbaiki agar setiap jadwal kegiatan han
 - **Sinkronisasi Otomatis & Auto-Hapus Selesai Event (`04:00 WIB`):** Menghapus tombol manual `Simpan ke HP`, menyinkronkan kalender HP otomatis saat install, update APK, dan refresh data, serta menghapus otomatis jadwal yang sudah selesai (`DTEND <= nowMs`).
 - **Build Android (`v1.15.1`):** Menaikkan `versionCode = 23`, `versionName = "1.15.1"` di `android/app/build.gradle.kts`, `APP_VERSION` di HTML, dan `.github/workflows/build-apk.yml`.
 
-## [1.15.0] — 2026-11-23
+## [1.15.0] - 2026-11-23
 
 ### NawakAI Agent AI (UI Baru, Voice Command & 24 Skill)
 - **Antarmuka Popup Messenger + Chatbox Gemini (Flat UI):**
@@ -416,7 +377,7 @@ Integrasi kalender sudah ditinjau dan diperbaiki agar setiap jadwal kegiatan han
 - **Deduplikasi Tagihan Tahunan:** Memastikan 1 tahun kalender hanya menghitung maksimal 1 tagihan per kategori dan badge **Tunggakan** hanya tampil untuk piutang lintas tahun (`>= 2` tahun berbeda seperti `2025 & 2026`).
 - **Build Android (`v1.15.0`):** Menaikkan `versionCode = 22`, `versionName = "1.15.0"` di `android/app/build.gradle.kts`, `APP_VERSION` di HTML, dan `.github/workflows/build-apk.yml`.
 
-## [1.14.4] — 2026-11-22
+## [1.14.4] - 2026-11-22
 
 ### ✨ Ditambahkan (New Features)
 - **Checkbox Kolom & Export PNG Multi-Halaman (NawakAI):** Pengguna dapat mencentang kolom tertentu (`No / Anggota`, `Alamat`, `Nomor KK`, `NIK`, `Hubungan`, `No. HP`, `Status`) sebelum export ke PNG, Excel, Word, atau PDF. Format PNG otomatis dipecah menjadi beberapa gambar (maks. 28 baris/halaman) agar tetap tajam dan mudah dibaca.
@@ -531,3 +492,5 @@ Seluruh riwayat penambahan fitur, pembaruan antarmuka, dan perbaikan *bug* pada 
 
 ## [v1.13.0 – v1.13.3] - 2026-11-18 s.d. 2026-11-19
 - Fondasi **WargaKITA Flat UI + Supabase**, ikon vektor penuh, *full-bleed launcher icon*, kalender ulang tahun warga permanen, tombol telepon & WhatsApp di Detail KK, perbaikan *status bar padding*, dan perbaikan tampilan pop-up Detail Transaksi.
+
+</details>

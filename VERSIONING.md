@@ -1,32 +1,20 @@
-# WargaKITA — Aturan Versioning (`VERSIONING.md`)
+<p align="center">
+  <img src="docs/assets/docs/ver-header.svg" width="100%" alt="Versioning — WargaKITA (Rollover 0–10)" />
+</p>
 
-> **Status Rilis Aktif:**
-> - Repository: `https://github.com/itsmeferry/WargaKITA` (`main`)
-> - Application ID: `com.wargakita.fsw`
-> - Versi Aktif: **`v2.1.2`** (`versionCode = 63`, *VC disembunyikan dari UI aplikasi*)
-
----
+> Tautan terkait: [README.md](README.md) • [CHANGELOG.md](CHANGELOG.md) • [SECURITY.md](SECURITY.md) • [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## 1. Aturan Resmi Rollover `0–10`
 
 Format versi aplikasi adalah **`vMAJOR.MINOR.PATCH`** dengan batas maksimal **`10`** pada segmen `MINOR` dan `PATCH`:
 
-- Jika **`patch < 10`** → naikkan `patch + 1`.
-  - Contoh: `v2.0.9` → `v2.0.10`
-- Jika **`patch === 10`** dan **`minor < 10`** → reset `patch = 0`, naikkan `minor + 1`.
-  - Contoh: `v2.0.10` → `v2.1.0`, `v2.1.10` → `v2.2.0`
-- Jika **`patch === 10`** dan **`minor === 10`** → reset `patch = 0`, reset `minor = 0`, naikkan `major + 1`.
-  - Contoh: `v2.10.10` → `v3.0.0`
+- Jika **`patch < 10`** → naikkan `patch + 1` (contoh: `v2.0.9` → `v2.0.10`).
+- Jika **`patch === 10`** dan **`minor < 10`** → reset `patch = 0`, naikkan `minor + 1` (contoh: `v2.0.10` → `v2.1.0`, `v2.1.10` → `v2.2.0`).
+- Jika **`patch === 10`** dan **`minor === 10`** → reset `patch = 0`, reset `minor = 0`, naikkan `major + 1` (contoh: `v2.10.10` → `v3.0.0`).
 
-### Contoh Rollover
-
-| Versi Saat Ini | Versi Berikutnya | Keterangan |
-| :--- | :--- | :--- |
-| `v2.0.9` | `v2.0.10` | `patch < 10` → `patch + 1` |
-| `v2.0.10` | `v2.1.0` | `patch === 10 && minor < 10` → reset `patch`, `minor + 1` |
-| `v2.1.10` | `v2.2.0` | `patch === 10 && minor < 10` → reset `patch`, `minor + 1` |
-| `v2.9.10` | `v2.10.0` | `patch === 10 && minor < 10` → reset `patch`, `minor + 1` |
-| `v2.10.10` | `v3.0.0` | `patch === 10 && minor === 10` → reset `minor` & `patch`, `major + 1` |
+<p align="center">
+  <img src="docs/assets/docs/ver-rollover-table.svg" width="100%" alt="Tabel Contoh Rollover Versi 0–10" />
+</p>
 
 ### Fungsi Referensi `nextVersion(current)`
 
@@ -50,26 +38,17 @@ function nextVersion(current) {
 }
 ```
 
----
-
 ## 2. Aturan `versionCode`
 
 - **`versionCode` selalu naik linear `+1`** di setiap build APK rilis baru tanpa pernah di-reset atau diturunkan.
-- Contoh: `v2.0.9` (`VC 59`) → `v2.0.10` (`VC 60`) → **`v2.1.0` (`VC 61`)**.
+- Contoh: `v2.0.9` (`VC 59`) → `v2.0.10` (`VC 60`) → `v2.1.0` (`VC 61`) → `v2.1.1` (`VC 62`) → **`v2.1.2` (`VC 63`)**.
 - **`versionCode` tetap disembunyikan dari UI aplikasi** — hanya dicantumkan di `android/app/build.gradle.kts`, dokumentasi (`README.md`, `CHANGELOG.md`, `VERSIONING.md`), dan **GitHub Releases**.
-
----
 
 ## 3. File yang Wajib Sinkron Saat Bump Versi
 
-1. **`CHANGELOG.md`** — catat ringkasan rilis terbaru di paling atas.
-2. **`README.md`** — perbarui badge, sorotan rilis, ringkasan daftar isi, dan baris arsitektur.
-3. **`VERSIONING.md`** — perbarui status versi aktif saat diperlukan.
-4. **`index.html`** — `APP_VERSION` dan `APP_VERSION_CODE`.
-5. **`android/app/src/main/assets/wargakita.html`** — hasil sinkronisasi dari `index.html` (pertahankan `WKNative` & aset offline).
-6. **`android/app/build.gradle.kts`** — `versionName` dan `versionCode`.
-
----
+<p align="center">
+  <img src="docs/assets/docs/ver-sync-checklist.svg" width="100%" alt="6 File Wajib Sinkron Saat Bump Versi" />
+</p>
 
 ## 4. Gate Sebelum Commit & Release
 
