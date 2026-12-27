@@ -1,5 +1,7 @@
 # WargaKITA-17 — Project Takeover Baseline
 
+> **Dokumen historis** — catatan takeover 2026-12-05/06, bukan status terkini. Status dan versi terbaru lihat README dan CHANGELOG root.
+
 **Date:** 2026-12-05  
 **Repository:** `https://github.com/itsmeferry/WargaKITA-17`  
 **Owner:** `itsmefsw`  
@@ -25,7 +27,7 @@
 | 8. WebView Vendor Assets | `android/webview-vendor/` + 36 vendored files in `android/app/src/main/assets/vendor/` (`verify.mjs` passes 36/36 files & 21 paths, `npm audit` 0 vulns) | `audit-html.mjs --strict` flags `https://appassets.androidplatform.net/assets/vendor/...` in `WK_DYNAMIC_SCRIPT_ALLOWLIST` as remote script URLs; Google Fonts remains remote; CSP meta/header not enforced yet. |
 | 9. Supabase SQL & Functions | `supabase/migrations/001..004` + `supabase/005..013` | `supabase/functions/` directory is **absent** from repo (`nawak-ai` Edge Function lives outside git). `012` `record_payments_batch_atomic` allows duplicate `due_id` items in `p_items` to bypass cumulative overpayment guard; `record_payment_atomic` lacks `FOR UPDATE`; several `SECURITY DEFINER` RPCs lack explicit `REVOKE ALL ... FROM PUBLIC, anon`. |
 | 10. Frontend & Server | `index.html` (14,630 lines), `android/app/src/main/assets/wargakita.html` (14,799 lines), `server.ts` (539 lines), `src/` minimal Vite wrapper | `wargakita.html` `connectNeighborhoodWS()` sends Supabase JWT in query string `?token=...` and attempts WS connection to `wss://appassets.androidplatform.net/ws` on Android! `index.html` lags behind `wargakita.html` (still uses `AndroidBridge` and older CDN scripts). `server.ts` lacks security headers & WS `maxPayload`. |
-| 11. Documentation | `README.md`, `CHANGELOG.md`, `docs/security/WEBVIEW-SECURITY-*` | Historical reports preserved intact; structured `docs/project/` master status, takeover baseline, release checklist, known issues, and `docs/reports/gemini/phase-XX/` did not yet exist. |
+| 11. Documentation | `README.md`, `CHANGELOG.md`, `docs/security/WEBVIEW-SECURITY-*` | Historical reports preserved intact; structured `docs/project/` master status, takeover baseline, release checklist, and known issues did not yet exist. |
 | 12. Local Tooling Constraint | Node `v22+`, npm, Python 3, git available locally; **Java/Android SDK/Gradle/ADB not installed** in this container | All JS/HTML/vendor/static/SQL reviews run locally; Kotlin/Gradle compilation, unit tests, emulator instrumentation tests, and Debug APK builds execute via GitHub Actions on `security/webview-origin-bridge-002`. |
 
 ---

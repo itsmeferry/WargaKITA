@@ -1,5 +1,7 @@
 # Final Technical Audit — WargaKITA-17
 
+> **Dokumen historis** — catatan takeover 2026-12-05/06, bukan status terkini. Status dan versi terbaru lihat README dan CHANGELOG root.
+
 **Audit Scope:** Full-stack repository audit & remediation on branch `security/webview-origin-bridge-002` (PR #2 -> `main`)  
 **Verified Android Code & CI HEAD:** `5c09df03c2117999dfa2fec228c37aca29be63b9`  
 **Audit Date:** 2026-12-06  
