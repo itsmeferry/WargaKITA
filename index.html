@@ -10904,6 +10904,36 @@ function classifyNawakRoute(query) {
   return "fast_local";
 }
 
+// Permintaan draf/pengumuman/undangan/surat eksplisit harus ke smart_draft
+// hub, bukan ketelan parser impor data mentah hanya karena ada koma/jam.
+function isNawakDraftRequest(query) {
+  const q = String(query || "").toLowerCase();
+  return /\b(buatkan|buat|bikinkan|bikin|tuliskan|tulis|susunkan|susun|draf|draft)\b[^\n]*\b(pengumuman|undangan|surat|imbauan|berita\s+duka|notulen|sambutan|whatsapp|wa|pesan|teks)\b/i.test(q)
+    || /\b(pengumuman|undangan|imbauan|berita\s+duka|notulen|sambutan|surat\s+pengantar)\b/i.test(q);
+}
+
+// Impor data mentah hanya bila teks benar-benar data warga terstruktur:
+// perintah impor eksplisit, header CSV, nomor KK/NIK, kata status/hubungan,
+// atau beberapa baris CSV/pipe/tab yang konsisten. Prosa berkoma bukan impor.
+function isLikelyRawWargaImportText(text) {
+  const raw = String(text || "");
+  if (isNawakDraftRequest(raw)) return false;
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const dataLines = lines.filter(l => l.includes("|") || l.includes(";") || l.includes("\t") || l.split(",").length >= 3);
+  if (dataLines.length === 0) return false;
+  if (/\b(impor|import|masukkan|input|lebokno|tambahkan)\b[^\n]*\b(data|warga|kk|database)\b/i.test(raw)) return true;
+  if (/nomor\s*kk|nama\s*lengkap|\bnik\b|alamat|hubungan\s*keluarga|status\s*tinggal/i.test(lines[0] || "")) return true;
+  if (/\b\d{12,16}\b/.test(raw)) return true;
+  if (/\b(permanen|kontrak|kost|kepala\s+keluarga|istri|suami|anak|orang\s+tua)\b/i.test(raw) && dataLines.length >= 1 && !/\b(buatkan|buat|tolong|jelaskan|berapa|siapa)\b/i.test(lines[0])) return true;
+  if (dataLines.length >= 2) {
+    const seps = dataLines.map(l => l.includes("|") ? "|" : (l.includes("\t") ? "\t" : (l.includes(";") ? ";" : ",")));
+    const sameSep = seps.every(s => s === seps[0]);
+    const enoughCols = dataLines.every(l => l.split(seps[0]).map(c => c.trim()).filter(Boolean).length >= 3);
+    if (sameSep && enoughCols) return true;
+  }
+  return false;
+}
+
 // Konteks hub hanya agregat skalar aman: tanpa nama/DOB/alamat/HP/NIK warga.
 function buildNawakHubAggregateContext() {
   const t = getActiveTenant();
@@ -14214,9 +14244,9 @@ function showNawakAIModal(originX = 0, originY = 120) {
         }
       }
 
-      if (canNawakImport) {
+      if (canNawakImport && !/^smart_/.test(classifyNawakRoute(clean))) {
         const rawRows = parseRawImportText(clean);
-        if (rawRows.length > 0) {
+        if (rawRows.length > 0 && isLikelyRawWargaImportText(clean)) {
           pendingImportRows = rawRows;
           state.nawakMessages.push({ role: "user", text: clean });
           state.nawakMessages.push({
