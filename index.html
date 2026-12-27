@@ -10483,24 +10483,47 @@ const NAWAK_RT_PROMPT_TEMPLATES = {
   surat_pengantar: "Susun draf surat pengantar resmi RT/RW siap salin ke dokumen dengan kop singkat, placeholder identitas (kosongkan NIK/KK asli), keperluan, dan blok tanda tangan."
 };
 
-function matchNawakRtTemplate(query) {
+// Template lokal hanya untuk topik yang benar-benar cocok. Kata generik
+// draf/pengumuman/WhatsApp saja tidak cukup: draf topik lain (lomba, HUT,
+// acara bebas) harus ke smart_draft hub, bukan template kerja bakti/iuran.
+function matchNawakLocalTemplateTopic(query) {
   const q = String(query || "").toLowerCase();
-  if (/kerja\s*bakti|gotong\s*royong|bersih\s*(desa|rt|lingkungan)/.test(q)) {
-    return { id: "undangan_kerja_bakti", prompt: NAWAK_RT_PROMPT_TEMPLATES.undangan_kerja_bakti };
-  }
-  if (/imbauan|pengingat|tagih|iuran/.test(q) && /(buat|draf|wa|pengumuman|pesan|kirim)/.test(q)) {
-    return { id: "imbauan_iuran", prompt: NAWAK_RT_PROMPT_TEMPLATES.imbauan_iuran };
-  }
-  if (/duka|lelayu|meninggal|wafat|takziah|tahlil/.test(q)) {
-    return { id: "berita_duka", prompt: NAWAK_RT_PROMPT_TEMPLATES.berita_duka };
-  }
-  if (/rekap.*(kas|wa)|kas.*wa|ringkasan.*wa/.test(q)) {
-    return { id: "rekap_kas_wa", prompt: NAWAK_RT_PROMPT_TEMPLATES.rekap_kas_wa };
-  }
-  if (/surat\s*pengantar|domisili|keterangan\s*rt/.test(q)) {
-    return { id: "surat_pengantar", prompt: NAWAK_RT_PROMPT_TEMPLATES.surat_pengantar };
-  }
+  if (/surat\s*pengantar|surat\s*domisili|surat\s*keterangan|sktm|buatkan\s+surat/.test(q)) return "surat_pengantar";
+  if (/\b(duka|lelayu|meninggal|wafat|takziah)\b/.test(q)) return "berita_duka";
+  if (/\b(tahlil|yasin|rutinan|pengajian|istighotsah)\b/.test(q)) return "tahlil_rutinan";
+  if (/kerja\s*bakti|gotong\s*royong|bersih\s*(desa|rt|lingkungan)/.test(q)) return "undangan_kerja_bakti";
+  if (/\b(kas|keuangan)\b/.test(q) && /\b(rekap|laporan|ringkasan|rincian|wa|whatsapp|pengumuman|draf|draft)\b/.test(q)) return "rekap_kas_wa";
+  if (/\b(iuran|tunggakan|belum\s+lunas|menunggak)\b/.test(q) && /\b(imbauan|pengingat|ingatkan|tagih|pengumuman|draf|draft|wa|whatsapp|pesan|broadcast|japri)\b/.test(q)) return "imbauan_iuran";
+  if (/\b(rapat|musyawarah|halal\s*bihalal)\b/.test(q) && /\b(undangan|pengumuman|draf|draft|buatkan|buat|bikin)\b/.test(q)) return "undangan_rapat";
   return null;
+}
+
+function matchNawakRtTemplate(query) {
+  const id = matchNawakLocalTemplateTopic(query);
+  if (id && NAWAK_RT_PROMPT_TEMPLATES[id]) return { id, prompt: NAWAK_RT_PROMPT_TEMPLATES[id] };
+  return null;
+}
+
+// Revisi draf terakhir hanya bila user eksplisit minta mengubah draf
+// sebelumnya. Prompt draf baru bertopik beda bukan revisi, walau menyebut
+// hari/jam/tempat yang kebetulan ada di draf lama.
+function isNawakExplicitDraftRevision(query) {
+  const q = String(query || "").toLowerCase().trim();
+  if (/^tambah(?:kan)?\s+(agenda|acara|rapat|kegiatan)\b/.test(q)) return false;
+  if (/^jadikan\s+(pdf|excel|xlsx|word|docx)\b/.test(q)) return false;
+  if (/^(?:tolong\s+)?(ganti|ubah|revisi|tambahi|tambah|tambahkan|koreksi|jadikan|pindahkan)\b/.test(q)) return true;
+  if (/\b(ganti|ubah|revisi|koreksi|perbaiki|tambahkan)\b[^\n]*\b(draf|draft|teks|pengumuman|undangan|surat)\b[^\n]*\b(tadi|sebelumnya|terakhir|di\s+atas|itu)\b/.test(q)) return true;
+  if (/\b(draf|draft)\s+(tadi|sebelumnya|terakhir)\b[^\n]*\b(ganti|ubah|revisi|koreksi|perbaiki|jawa|bahasa)\b/.test(q)) return true;
+  return false;
+}
+
+function shouldUseNawakLocalDraft(query) {
+  if (isNawakExplicitDraftRevision(query)) return true;
+  const topic = matchNawakLocalTemplateTopic(query);
+  if (!topic) return false;
+  if (topic === "surat_pengantar" || topic === "berita_duka") return true;
+  const q = String(query || "").toLowerCase();
+  return /\b(buatkan|buat|bikin|bikinkan|draf|draft|pengumuman|undangan|imbauan|broadcast|whatsapp|wa|pesan|teks|susun|tulis|info|berita|kabar|rekap|laporan|ingatkan|pengingat|japri)\b/.test(q);
 }
 
 // ============================================================================
@@ -11005,7 +11028,7 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
   // Jalur Cepat (instant local + Supabase tenant state)
   if (onStep) onStep(`Membaca ${state.households.length} KK, ${state.residents.length} warga & kas ${getActiveTenant().shortName}`, true, "data");
   const directLocal = await generateNawakAIReply(query);
-  if (directLocal && (directLocal.confirmAction || directLocal.isAnnouncementSkill || (directLocal.exactMatch && !isSmartText))) {
+  if (directLocal && (directLocal.confirmAction || (directLocal.isAnnouncementSkill && shouldUseNawakLocalDraft(query)) || (directLocal.exactMatch && !isSmartText))) {
     if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
     return { ...directLocal, isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
   }
@@ -11389,7 +11412,11 @@ async function generateNawakAIReply(query) {
         confirmAction: { type: "record_payment", householdId: slot.householdId, headName: slot.headName, amount: slot.amount, method, label: `Simpan Bayar ${formatRp(slot.amount)} (${method})` }
       };
     }
-    if (slot.kind === "refine_draft" && nawakAgentCtx.lastDraft && /(?:jam|pukul|rumah|balai|pos|hari|senin|selasa|rabu|kamis|jumat|sabtu|minggu|almarhum|nama|alamat|tanggal|tgl)/i.test(q) && !/\b(cek|berapa|siapa|audit|export|buka|saldo|kas)\b/i.test(q)) {
+    if (slot.kind === "refine_draft" && isNawakDraftRequest(q) && !isNawakExplicitDraftRevision(q)) {
+      // Draf baru bertopik beda: slot revisi draf lama gugur, lanjut routing normal.
+      nawakAgentCtx.pendingSlot = null;
+    }
+    if (slot.kind === "refine_draft" && nawakAgentCtx.lastDraft && (isNawakExplicitDraftRevision(q) || !isNawakDraftRequest(q)) && /(?:jam|pukul|rumah|balai|pos|hari|senin|selasa|rabu|kamis|jumat|sabtu|minggu|almarhum|nama|alamat|tanggal|tgl)/i.test(q) && !/\b(cek|berapa|siapa|audit|export|buka|saldo|kas)\b/i.test(q)) {
       let updated = nawakAgentCtx.lastDraft;
       const newJam = rawOrigQ.match(/(?:jam|pukul)\s+([0-9]{1,2}[.:][0-9]{2}(?:\s*WIB)?)/i);
       const newTmp = rawOrigQ.match(/(?:di\s+rumah|rumah|kediaman|tempat|lokasi|di)\s+([A-Za-z0-9\s.,\/\-]+?)(?=\s+(?:hari|tanggal|tgl|jam|pukul|dan|$))/i);
@@ -11583,7 +11610,7 @@ async function generateNawakAIReply(query) {
   }
 
   // [Skill 21] Multi-turn working memory: revisi draft terakhir (ganti jam/tempat/tanggal/bahasa/catatan)
-  if (nawakAgentCtx.lastDraft && /^(ganti|ubah|revisi|tambahi?|tambah|koreksi|jadikan|pindahkan)\b/i.test(q) && !/\b(no\.?\s*kk|klasifikasi|tier|status\s+warga)\b/i.test(q)) {
+  if (nawakAgentCtx.lastDraft && isNawakExplicitDraftRevision(q) && !/\b(no\.?\s*kk|klasifikasi|tier|status\s+warga)\b/i.test(q)) {
     let updated = nawakAgentCtx.lastDraft;
     const newJam = rawOrigQ.match(/(?:jam|pukul)\s+([0-9]{1,2}[.:][0-9]{2}(?:\s*WIB)?)/i);
     const newTmp = rawOrigQ.match(/(?:di\s+rumah|rumah|tempat|lokasi|di)\s+([A-Za-z0-9\s.,\/\-]+?)(?=\s+(?:hari|tanggal|tgl|jam|pukul|dan|$))/i);
@@ -12302,7 +12329,7 @@ async function generateNawakAIReply(query) {
   }
 
   // 11. Skill Pembuat Draft Pengumuman Interaktif RT (Laporan Kas Detail, Acara, Tahlil, Meninggal, Kerja Bakti, Iuran)
-  if (/\b(pengumuman|draf|draft|broadcast|wa|whatsapp|rapat|pesan|kerja bakti|tahlil|yasin|pengajian|lelayu|duka|takziah|acara|kegiatan|undangan)\b/i.test(q) || (/\b(meninggal|wafat|almarhum)\b/i.test(q) && /\b(info|berita|kabar|buatkan|bikin)\b/i.test(q)) || (/\b(laporan|rekap|rincian)\b/i.test(q) && /\b(kas|keuangan|pemasukan|pengeluaran)\b/i.test(q))) {
+  if (shouldUseNawakLocalDraft(q) && (/\b(pengumuman|draf|draft|broadcast|wa|whatsapp|rapat|pesan|kerja bakti|tahlil|yasin|pengajian|lelayu|duka|takziah|acara|kegiatan|undangan)\b/i.test(q) || (/\b(meninggal|wafat|almarhum)\b/i.test(q) && /\b(info|berita|kabar|buatkan|bikin)\b/i.test(q)) || (/\b(laporan|rekap|rincian)\b/i.test(q) && /\b(kas|keuangan|pemasukan|pengeluaran)\b/i.test(q)))) {
     const rawOrig = String(query || "").trim();
     const extractField = (regex) => { const m = rawOrig.match(regex); return m && m[1] ? m[1].trim() : ""; };
     const jamVal = extractField(/(?:jam|pukul)\s+([0-9]{1,2}[.:][0-9]{2}(?:\s*WIB)?)/i) || "";
