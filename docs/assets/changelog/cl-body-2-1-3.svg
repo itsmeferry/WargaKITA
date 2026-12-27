@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 399" width="100%">
+  <rect x="1" y="1" width="638" height="397" rx="13" fill="#0c1626" stroke="#1e3557" stroke-width="1.5"/>
+  <text x="20" y="26" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#86baff" letter-spacing="0.9">DITAMBAHKAN</text>
+<circle cx="28" cy="44" r="2.6" fill="#60a5fa"/>
+<text x="40" y="48" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">NawakAI Hub fase 1 (RT 17): chat pintar dan draf bebas dijawab</text>
+<text x="40" y="67" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">mesin NawakAi master lewat adapter nawak-hub per tenant,</text>
+<text x="40" y="86" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">Jalur Pintar dengan streaming di UI Nawak yang sama.</text>
+<circle cx="28" cy="105" r="2.6" fill="#60a5fa"/>
+<text x="40" y="109" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">Konteks ke master hanya agregat aman; nama, tanggal lahir,</text>
+<text x="40" y="128" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">alamat, nomor HP, dan NIK warga tidak diteruskan.</text>
+  <text x="20" y="161" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#86baff" letter-spacing="0.9">DIPERBAIKI</text>
+<circle cx="28" cy="179" r="2.6" fill="#60a5fa"/>
+<text x="40" y="183" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">Draf pengumuman topik bebas tidak lagi ketelan parser impor</text>
+<text x="40" y="202" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">data mentah, template lokal salah topik, atau revisi draf lama.</text>
+<circle cx="28" cy="221" r="2.6" fill="#60a5fa"/>
+<text x="40" y="225" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">Kerangka hub lama yang mati diganti jalur adapter; pesan jujur</text>
+<text x="40" y="244" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">saat master lambat, offline, atau kuota habis.</text>
+<circle cx="28" cy="263" r="2.6" fill="#60a5fa"/>
+<text x="40" y="267" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">Cleanup repo bertahap dan pengerasan RPC developer Supabase</text>
+<text x="40" y="286" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">(migration 016); skill lokal eksak tetap instan/fallback.</text>
+  <text x="20" y="319" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#86baff" letter-spacing="0.9">CATATAN</text>
+<circle cx="28" cy="337" r="2.6" fill="#60a5fa"/>
+<text x="40" y="341" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">Terbukti live di web RT 17. Adapter RT 15 belum di-deploy,</text>
+<text x="40" y="360" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">menyusul dengan kredensial tenantnya sendiri.</text>
+</svg>
