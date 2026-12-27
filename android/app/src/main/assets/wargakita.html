@@ -3856,11 +3856,12 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.1.2";
-const APP_VERSION_CODE = 63;
+const APP_VERSION = "v2.1.3";
+const APP_VERSION_CODE = 64;
 const APP_RELEASE_NOTES = [
-  "Palet warna Material You baru: Burgundy Klasik (burgundy & rose elegan) dengan badge pill BARU di menu Tema & Mode Tampilan.",
-  "Pilihan palet kini bertambah menjadi 10 pilihan dalam grid 5×2 simetris (mendukung mode Gelap/Terang, kapsul navbar Ikuti Tema, dan grafik)."
+  "NawakAI kini tersambung ke hub NawakAi master untuk RT 17: pertanyaan dan draf bebas dijawab Jalur Pintar dengan streaming, konteks hanya agregat aman.",
+  "Routing draf diperbaiki: pengumuman topik bebas tidak lagi ketelan impor data mentah atau template lokal yang salah topik.",
+  "Skill lokal eksak (kas, tunggakan, agenda, aksi berpersetujuan) tetap instan dan menjadi fallback saat master lambat/offline. Adapter RT 15 menyusul."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";

@@ -9,6 +9,11 @@
 > Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
 <details open>
+  <summary><img src="docs/assets/changelog/cl-head-2-1-3.svg" width="100%" alt="v2.1.3 (VC 64) - NawakAI Hub RT 17 &amp; Routing Draf Pintar" /></summary>
+  <p><img src="docs/assets/changelog/cl-body-2-1-3.svg" width="100%" alt="Detail rilis v2.1.3 (VC 64)" /></p>
+</details>
+
+<details>
   <summary><img src="docs/assets/changelog/cl-head-2-1-2.svg" width="100%" alt="v2.1.2 (VC 63) - Palet Burgundy Klasik & Redesign README Samudra Blue" /></summary>
   <p><img src="docs/assets/changelog/cl-body-2-1-2.svg" width="100%" alt="Detail rilis v2.1.2 (VC 63)" /></p>
 </details>

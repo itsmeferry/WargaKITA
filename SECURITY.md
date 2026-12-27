@@ -8,7 +8,7 @@
 
 | Versi | Status Dukungan Keamanan |
 | :--- | :--- |
-| **`v2.1.x`** (`VC 61+`) | Didukung penuh (rilis aktif **`v2.1.2`**) |
+| **`v2.1.x`** (`VC 61+`) | Didukung penuh (rilis aktif **`v2.1.3`**) |
 | `v2.0.x` | Diarahkan untuk memperbarui ke `v2.1.x` |
 | `v1.17.x` dan lebih lama | Arsip — tidak lagi menerima patch keamanan |
 
