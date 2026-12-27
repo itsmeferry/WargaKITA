@@ -101,16 +101,7 @@
 
 ### Sub-Menu &amp; Kemampuan Operasional NawakAI
 
-<p align="center">
-  <img src="docs/branding/readme/sub-2-1.svg" alt="2.1 Beranda Cepat & Tombol Aksi" width="100%" /><br/>
-  <img src="docs/branding/readme/sub-2-2.svg" alt="2.2 Analitik Kas & Tunggakan Real-Time" width="100%" /><br/>
-  <img src="docs/branding/readme/sub-2-3.svg" alt="2.3 Direktori Khusus & Jadwal Ronda" width="100%" /><br/>
-  <img src="docs/branding/readme/sub-2-4.svg" alt="2.4 Briefing Harian & Audit Data" width="100%" /><br/>
-  <img src="docs/branding/readme/sub-2-5.svg" alt="2.5 Pembuat Draft Pengumuman WA & Surat" width="100%" /><br/>
-  <img src="docs/branding/readme/sub-2-6.svg" alt="2.6 Pembaca Lampiran + & OCR Lokal" width="100%" /><br/>
-  <img src="docs/branding/readme/sub-2-7.svg" alt="2.7 Export Data Warga 4 Format & Filter" width="100%" /><br/>
-  <img src="docs/branding/readme/sub-2-8.svg" alt="2.8 NLU 5 Lapis, Voice & Eksekusi Aksi" width="100%" />
-</p>
+<p align="center"><img src="docs/branding/readme/table-nawakai-submenus.svg" alt="Sub-Menu & Kemampuan Operasional NawakAI" width="100%" /></p>
 
 ---
 
@@ -233,15 +224,7 @@
   <img src="docs/branding/readme/sub-7-1.svg" alt="7.1 Kelola User Login &amp; 14 Centang Izin Granular" width="100%" />
 </p>
 
-| No | Hak Akses (`custom_permissions`) | No | Hak Akses (`custom_permissions`) |
-| :---: | :--- | :---: | :--- |
-| 1 | Lihat Data Warga &amp; KK (`canViewWarga`) | 8 | Edit Saldo Awal Kas (`canEditOpening`) |
-| 2 | Tambah Warga Baru (`canAddWarga`) | 9 | Kelola Agenda Resmi RT (`canEditCalendar`) |
-| 3 | Edit Data Warga &amp; Alamat (`canEditWarga`) | 10 | Siarkan Info Warga Real-Time (`canBroadcastInfo`) |
-| 4 | Hapus Data Warga (`canDeleteWarga`) | 11 | Edit Kartu Ucapan Ulang Tahun (`canEditBirthdayCard`) |
-| 5 | Catat Pembayaran Iuran (`canPay`) | 12 | Tunggakan Manual Beda Tahun (`canManageManualArrears`) |
-| 6 | Catat Transaksi Kas RT (`canCash`) | 13 | Unduh Laporan PDF / PNG / Excel (`canExportReports`) |
-| 7 | Approval Kas / ACC &amp; Tolak (`canApprove`) | 14 | Lihat NIK Penuh Tanpa Sensor (`canUnmaskNik`) |
+<p align="center"><img src="docs/branding/readme/table-permissions-14.svg" alt="14 Hak Akses Granular custom_permissions" width="100%" /></p>
 
 <p align="center">
   <img src="docs/branding/readme/sub-7-2.svg" alt="7.2 Ubah Password User &amp; Reset Periode" width="100%" />
@@ -253,13 +236,7 @@
 
 <p align="center"><img src="docs/branding/readme/section-08-arsitektur.svg" alt="08 — Matriks Hak Akses &amp; Arsitektur" width="100%" /></p>
 
-| Role Database | Cakupan Akun | Warga (Lihat/Tambah/Edit/Hapus) | Bayar Iuran &amp; Kas RT | Approval Kas | Tunggakan Manual | Siaran Info &amp; Edit Ultah | Agenda &amp; Saldo Awal | Unduh Laporan | Lihat NIK Penuh | Panel Developer |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Developer Admin** | Akun developer berwenang | Penuh | Auto-Approved | Ya | Ya | Ya | Penuh | Ya | Ya | Ya |
-| **Pak RT** | Akun Ketua RT | Penuh | Auto-Approved | Ya | Ya | Ya | Penuh | Ya | Ya | Tidak |
-| **Wakil RT** | Akun Wakil RT | Lihat, Tambah, Hapus | Tidak | Ya | Ya | Ya | Agenda saja | Ya | Tidak | Tidak |
-| **Bendahara RT** | Akun petugas bendahara | Lihat saja | Pending Approval | Tidak | Ya | Tidak | Tidak | Ya | Tidak | Tidak |
-| **Sekretaris RT** | Akun sekretaris | Lihat &amp; Tambah | Tidak | Tidak | Tidak | Tidak | Tidak | Ya | Ya | Tidak |
+<p align="center"><img src="docs/branding/readme/table-role-matrix.svg" alt="Matriks Hak Akses Role Database" width="100%" /></p>
 
 ### Arsitektur Teknis
 1. **Autentikasi, RLS &amp; Migrasi Terstruktur (`supabase/005`–`015`):** Login Supabase Auth + proteksi *Row Level Security (RLS)* melalui `user_has_permission()`, view berkeamanan `security_invoker = true` (`v_residents_kk_ordered`), konsolidasi tagihan tahunan FIFO, serta hardening RPC (`015`).
