@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="190" viewBox="0 0 1200 190" role="img" aria-labelledby="title desc"><title id="title">06 — Pengaturan &amp; Pengalaman</title><desc id="desc">Tema Material You, bahasa, profil, ekspor, dan pembaruan aplikasi.</desc><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1B7185"/><stop offset="1" stop-color="#102D35"/></linearGradient><linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#76D6E8"/><stop offset="1" stop-color="#DDF7FA"/></linearGradient></defs><rect width="1200" height="190" rx="28" fill="url(#bg)"/><circle cx="1080" cy="20" r="160" fill="#76D6E8" opacity=".12"/><circle cx="1125" cy="168" r="100" fill="#DDF7FA" opacity=".10"/><path d="M880 190 Q1030 25 1200 68" fill="none" stroke="#76D6E8" stroke-width="2" opacity=".4"/><rect x="52" y="43" width="76" height="76" rx="25" fill="url(#shine)"/><text x="90" y="93" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="800" fill="#1B7185">06</text><text x="160" y="78" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="3" fill="#76D6E8">WARGAKITA • FEATURE GUIDE</text><text x="160" y="123" font-family="Inter,Arial,sans-serif" font-size="38" font-weight="750" fill="#FFFFFF">Pengaturan &amp; Pengalaman</text><text x="162" y="155" font-family="Inter,Arial,sans-serif" font-size="18" fill="#D8E8E5">Tema Material You, bahasa, profil, ekspor, dan pembaruan aplikasi.</text><g transform="translate(1010 55)"><rect width="116" height="82" rx="18" fill="#FFFFFF" opacity=".10" stroke="#FFFFFF" stroke-opacity=".35"/><rect x="14" y="15" width="88" height="10" rx="5" fill="#76D6E8"/><rect x="14" y="36" width="52" height="7" rx="3.5" fill="#FFFFFF" opacity=".75"/><rect x="14" y="52" width="72" height="7" rx="3.5" fill="#FFFFFF" opacity=".38"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 88" width="960" height="88" role="img" aria-label="Lainnya, 10 Palet Tema &amp; Update">
+  <defs>
+    <linearGradient id="sb" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0d1829"/>
+      <stop offset="100%" stop-color="#0f1f38"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="958.5" height="86.5" rx="14" fill="url(#sb)" stroke="#1e3557" stroke-width="1.5"/>
+  <rect x="20" y="22" width="44" height="44" rx="12" fill="#1d4ed8"/>
+  <g transform="translate(30, 32)" fill="none" stroke="#f0f9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="13.5" cy="6.5" r=".7" fill="#f0f9ff"/><circle cx="17.5" cy="10.5" r=".7" fill="#f0f9ff"/><circle cx="8.5" cy="7.5" r=".7" fill="#f0f9ff"/><circle cx="6.5" cy="12.5" r=".7" fill="#f0f9ff"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/>
+  </g>
+  <text x="80" y="31" fill="#86baff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.2">06 • TAB LAINNYA</text>
+  <text x="80" y="53" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="19" font-weight="800">Lainnya, 10 Palet Tema &amp; Update</text>
+  <text x="80" y="72" fill="#9db4d0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12.5">Material You 5×2 (incl. Burgundy Klasik), 10 bahasa &amp; OTA APK</text>
+</svg>

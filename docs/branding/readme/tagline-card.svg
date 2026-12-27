@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 112" width="960" height="112" role="img" aria-label="4 Pilar WargaKITA">
+  <rect x="0.75" y="0.75" width="958.5" height="110.5" rx="16" fill="#0d1829" stroke="#1e3557" stroke-width="1.5"/>
+  <g transform="translate(20, 18)">
+    <rect x="0" y="0" width="218" height="76" rx="12" fill="#10213d" stroke="#213c63" stroke-width="1"/>
+    <text x="109" y="34" text-anchor="middle" fill="#86baff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Administrasi Warga</text>
+    <text x="109" y="55" text-anchor="middle" fill="#9db4d0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Direktori KK &amp; warga baku</text>
+  </g>
+  <g transform="translate(254, 18)">
+    <rect x="0" y="0" width="218" height="76" rx="12" fill="#10213d" stroke="#213c63" stroke-width="1"/>
+    <text x="109" y="34" text-anchor="middle" fill="#86baff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">NawakAI</text>
+    <text x="109" y="55" text-anchor="middle" fill="#9db4d0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Asisten operasional RT</text>
+  </g>
+  <g transform="translate(488, 18)">
+    <rect x="0" y="0" width="218" height="76" rx="12" fill="#10213d" stroke="#213c63" stroke-width="1"/>
+    <text x="109" y="34" text-anchor="middle" fill="#86baff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Iuran &amp; Kas RT</text>
+    <text x="109" y="55" text-anchor="middle" fill="#9db4d0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">FIFO lintas tahun &amp; PDF</text>
+  </g>
+  <g transform="translate(722, 18)">
+    <rect x="0" y="0" width="218" height="76" rx="12" fill="#10213d" stroke="#213c63" stroke-width="1"/>
+    <text x="109" y="34" text-anchor="middle" fill="#86baff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Info Real-Time</text>
+    <text x="109" y="55" text-anchor="middle" fill="#9db4d0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Agenda &amp; siaran WebSocket</text>
+  </g>
+</svg>
