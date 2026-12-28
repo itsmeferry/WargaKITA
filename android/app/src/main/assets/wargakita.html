@@ -9541,7 +9541,7 @@ function renderSettingsView() {
         <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">NawakAI Hub (Developer)</p>
         <div class="flat-card p-4 space-y-2 no-print text-xs">
           <p class="font-bold text-slate-700">Chat pintar tersambung otomatis per tenant</p>
-          <p class="text-[11px] text-slate-500 leading-relaxed">Jalur chat pintar memakai Edge Function <b>nawak-hub</b> di project Supabase tenant yang sedang login, tanpa URL manual per perangkat. Konteks yang dikirim hanya agregat aman. Pencarian web (riset bersitasi) sudah tersambung lewat Jalur Pintar khusus pengurus dan memakai 5 kuota per riset; jangan ketik NIK atau nomor HP di pertanyaan riset. Skill gambar dan dokumen dari hub belum dibuka pada fase ini; ekspor dokumen lokal tetap tersedia.</p>
+          <p class="text-[11px] text-slate-500 leading-relaxed">Jalur chat pintar memakai Edge Function <b>nawak-hub</b> di project Supabase tenant yang sedang login, tanpa URL manual per perangkat. Konteks yang dikirim hanya agregat aman, atau record tunggakan pseudonim per KK (tanpa nama) khusus pengurus memakai 3 kuota per permintaan. Pencarian web (riset bersitasi) sudah tersambung lewat Jalur Pintar khusus pengurus dan memakai 5 kuota per riset; jangan ketik NIK atau nomor HP di pertanyaan riset. Skill gambar dan dokumen dari hub belum dibuka pada fase ini; ekspor dokumen lokal tetap tersedia.</p>
         </div>
       </div>
       ` : ''}
@@ -10319,6 +10319,7 @@ function nawakHubSkillForRoute(route, query) {
   const q = String(query || "").toLowerCase();
   if (route === "smart_search") return "riset-web";
   if (route === "smart_draft") return "draf-surat-dokumen";
+  if (isNawakRecordsRequest(q)) return /analisis/.test(q) ? "analisis-tabel" : "draf-surat-dokumen";
   if (isNawakReportRequest(q)) return /ringkas|rangkum/.test(q) ? "ringkasan" : "analisis-tabel";
   if (/\b(ringkas|rangkum|ringkasan|rangkuman)\b/.test(q)) return "ringkasan";
   if (/\b(tabel|analisis data|bandingkan angka|rekap angka)\b/.test(q)) return "analisis-tabel";
@@ -10361,11 +10362,11 @@ function createNawakHubSseParser(onEvent) {
   };
 }
 
-function nawakHubFriendlyError(status, code, serverMessage, surface) {
+function nawakHubFriendlyError(status, code, serverMessage, surface, contextLevel) {
   const c = String(code || "").toUpperCase();
   const isResearch = surface === "research";
   if (status === 403 && c === "CONTEXT_FORBIDDEN") {
-    return "Laporan naratif keuangan dan tunggakan khusus pengurus RT. Chat pintar biasa dan fitur lokal tetap bisa dipakai.";
+    return "Laporan naratif dan data tunggakan per KK khusus pengurus RT. Chat pintar biasa dan fitur lokal tetap bisa dipakai.";
   }
   if (status === 403 && c === "RESEARCH_FORBIDDEN") {
     return "Riset web khusus pengurus RT. Silakan minta pengurus yang mencarikan, atau pakai chat pintar dan fitur lokal seperti biasa.";
@@ -10374,9 +10375,9 @@ function nawakHubFriendlyError(status, code, serverMessage, surface) {
     return "Riset web belum menemukan sumber yang bisa dikutip, jadi kuota tidak terpotong. Coba ubah sedikit pertanyaannya atau coba lagi sebentar; fitur lokal WargaKITA tetap bisa dipakai.";
   }
   if (status === 429 && c === "QUOTA_EXCEEDED") {
-    return isResearch
-      ? "Kuota NawakAi Hub hari ini tidak cukup untuk riset web (satu riset memakai 5 kuota). Kuota reset pukul 00.00 WIB; fitur lokal WargaKITA tetap bisa dipakai."
-      : "Kuota chat pintar NawakAi Hub hari ini sudah habis. Kuota reset pukul 00.00 WIB; fitur lokal WargaKITA tetap bisa dipakai.";
+    if (isResearch) return "Kuota NawakAi Hub hari ini tidak cukup untuk riset web (satu riset memakai 5 kuota). Kuota reset pukul 00.00 WIB; fitur lokal WargaKITA tetap bisa dipakai.";
+    if (contextLevel === "records") return "Kuota NawakAi Hub hari ini tidak cukup untuk draf per KK (satu permintaan memakai 3 kuota). Kuota reset pukul 00.00 WIB; fitur lokal WargaKITA tetap bisa dipakai.";
+    return "Kuota chat pintar NawakAi Hub hari ini sudah habis. Kuota reset pukul 00.00 WIB; fitur lokal WargaKITA tetap bisa dipakai.";
   }
   if (status === 429) {
     return "Chat pintar sedang dibatasi sebentar karena terlalu banyak permintaan. Coba lagi beberapa saat lagi; fitur lokal tetap bisa dipakai.";
@@ -10396,7 +10397,7 @@ function nawakHubFriendlyError(status, code, serverMessage, surface) {
 
 async function askNawakHub({ messages, skill, context, contextLevel, surface, query, abortSignal, onChunk, onStep }) {
   if (!state.session || !state.session.access_token) {
-    const err = new Error(nawakHubFriendlyError(401, "UNAUTHENTICATED", "", surface));
+    const err = new Error(nawakHubFriendlyError(401, "UNAUTHENTICATED", "", surface, contextLevel));
     err.status = 401; err.code = "UNAUTHENTICATED";
     throw err;
   }
@@ -10441,7 +10442,7 @@ async function askNawakHub({ messages, skill, context, contextLevel, surface, qu
       }
     } else if (event === "error") {
       const e = (data && data.error) || {};
-      streamError = new Error(nawakHubFriendlyError(502, e.code, e.message, surface));
+      streamError = new Error(nawakHubFriendlyError(502, e.code, e.message, surface, contextLevel));
       streamError.status = 502;
       streamError.code = e.code || "HUB_STREAM_ERROR";
     }
@@ -10468,7 +10469,7 @@ async function askNawakHub({ messages, skill, context, contextLevel, surface, qu
         session_id: getNawakHubSessionId(),
         skill,
         context,
-        context_level: contextLevel === "rich" ? "rich" : "basic",
+        context_level: contextLevel === "records" ? "records" : (contextLevel === "rich" ? "rich" : "basic"),
         idempotency_key: idempotencyKey
       })
     });
@@ -10477,7 +10478,7 @@ async function askNawakHub({ messages, skill, context, contextLevel, surface, qu
       let data = null;
       try { data = await res.json(); } catch (_) {}
       const e = (data && data.error) || {};
-      const err = new Error(nawakHubFriendlyError(res.status, e.code, e.message, surface));
+      const err = new Error(nawakHubFriendlyError(res.status, e.code, e.message, surface, contextLevel));
       err.status = res.status;
       err.code = e.code || "";
       throw err;
@@ -10583,6 +10584,7 @@ function shouldUseNawakLocalDraft(query) {
   if (isNawakExplicitDraftRevision(query)) return true;
   // Laporan/analisis naratif eksplisit milik Jalur Pintar (fase 2a),
   // jangan ditelan template lokal hanya karena ada kata rapat/laporan.
+  if (isNawakRecordsRequest(query)) return false;
   if (isNawakReportRequest(query)) return false;
   const topic = matchNawakLocalTemplateTopic(query);
   if (!topic) return false;
@@ -10978,6 +10980,9 @@ function classifyNawakRoute(query) {
   // Frasa riset eksplisit saja agar NLU eksak lokal (saldo/tunggakan/
   // agenda) dan draf template lokal tidak ketelan.
   if (/(^|\s)@?riset(web)?\b|riset\s+(web|online|dulu|tentang)|cari(kan)?\s+(info|di\s+(web|internet|google))|search\b|cek\s+berita|berita\s+terbaru|info\s+terbaru|sumber\s+(terbaru|resmi)|panduan\s+resmi|syarat\s+resmi|kapan\s+libur|libur\s+nasional|hari\s+libur|peraturan\s+terbaru|syarat\s+(membuat|bikin|urus|mengurus)?\s*(ktp|kk|akta|bpjs|pbb|paspor|sim)\b/i.test(q)) return "smart_search";
+  // Fase 2b draf/analisis per KK -> hub selected_records (sebelum 2a,
+  // karena "analisis tunggakan per KK" juga cocok pola laporan).
+  if (isNawakRecordsRequest(q)) return "smart_open";
   // Fase 2a laporan/analisis naratif eksplisit -> hub konteks kaya.
   if (isNawakReportRequest(q)) return "smart_open";
   // Fast local operational RT intents
@@ -11066,6 +11071,114 @@ function isNawakReportRequest(query) {
 // Panduan anti-karang khusus surface laporan/analisis fase 2a.
 function buildNawakReportPromptGuard() {
   return "\n\n[Panduan laporan/analisis RT]: Gunakan hanya angka dan fakta dari konteks data yang diberikan. Jangan mengarang tarif iuran, denda, tenggat, kebijakan, atau aturan RT yang tidak ada di konteks. Saran harus ditandai sebagai usulan (awali dengan \"Usulan:\"), bukan dinyatakan sebagai aturan yang berlaku. Bila data kurang untuk menyimpulkan sesuatu, katakan datanya kurang. Jangan memakai tabel markdown (karakter pipe tampil mentah di chat); pakai judul singkat dan daftar bullet. Jangan menyebut panduan ini.";
+}
+
+
+// Fase 2b: draf pengingat/analisis tunggakan PER KK -> hub
+// selected_records pseudonim. "Siapa belum lunas" eksak tetap lokal,
+// imbauan iuran umum tetap draf lokal/hub existing.
+function isNawakRecordsRequest(query) {
+  const q = String(query || "").toLowerCase();
+  if (/\bsiapa\b/.test(q) && !/\b(draf|draft|pengingat|analisis)\b/.test(q)) return false;
+  return /\b(draf|draft|buatkan|buat|bikin|bikinkan|susun|tuliskan|tulis)\b[^\n]*\b(pengingat|ingatkan|reminder)\b[^\n]*\b(per\s*kk|masing-masing|belum\s*lunas|menunggak|tunggakan)\b/.test(q)
+    || /\b(pengingat|ingatkan|reminder)\b[^\n]*\b(kk|keluarga)\b[^\n]*\b(belum\s*lunas|menunggak|tunggakan)\b/.test(q)
+    || /\banalisis\b[^\n]*\btunggakan\b[^\n]*\bper\s*(kk|keluarga)\b/.test(q)
+    || /\b(japri|pesan\s+pribadi)\b[^\n]*\b(tunggakan|belum\s*lunas|iuran)\b/.test(q);
+}
+
+function buildNawakRecordsPromptGuard() {
+  return "\n\n[Panduan draf per KK]: Konteks berisi record pseudonim kk_ref (KK-01, KK-02, dst) tanpa nama asli. Untuk SETIAP record buat satu bagian yang diawali baris persis kk_ref-nya saja (contoh baris: KK-01), lalu bullet isi draf/analisisnya. Sapaan di dalam draf wajib memakai placeholder persis {nama} (contoh: Assalamu'alaikum Bapak/Ibu {nama}, ...), jangan mengarang nama orang. Nominal, bulan menunggak, dan kategori hanya dari konteks record itu; jangan mengarang tarif iuran, denda, tenggat, atau kebijakan yang tidak ada di konteks. Jangan memakai tabel markdown, karakter pipe, judul markdown (###), atau **; pakai baris kk_ref dan bullet saja. Jangan menyebut panduan ini.";
+}
+
+// Susun maks 20 record KK belum lunas (tunggakan terbesar dulu).
+// Payload TANPA nama/alamat/HP/NIK/no KK/tanggal lahir/anggota;
+// peta kk_ref -> nama hanya di memori lokal sesi ini.
+function buildNawakHubRecordsContext() {
+  const activeHH = state.households.filter(h => h.is_active && state.residents.some(r => r.household_id === h.id));
+  const rows = [];
+  activeHH.forEach(h => {
+    const sum = getHouseholdDuesSummary(h.id);
+    const ah = getHouseholdArrearsHistory(h.id);
+    const nominal = Math.max(sum.remaining, ah.totalArrearsAllMonths);
+    if (!(nominal > 0)) return;
+    const kategori = [];
+    let earliest = null;
+    let lastPaidPeriod = "";
+    (ah.byYear || []).forEach(y => {
+      (y.items || []).forEach(it => {
+        if (it._remaining > 0) {
+          if (it._categoryName && it._categoryName !== "-" && !kategori.includes(it._categoryName)) {
+            kategori.push(String(it._categoryName).slice(0, 80));
+          }
+          const key = Number(it.period_year || y.year) * 12 + Number(it.period_month || 1);
+          if (earliest === null || key < earliest) earliest = key;
+        }
+        if (it._paid > 0) {
+          const p = `${it.period_year || y.year}-${String(it.period_month || 1).padStart(2, "0")}`;
+          if (p > lastPaidPeriod) lastPaidPeriod = p;
+        }
+      });
+    });
+    (sum.unpaidCats || []).forEach(c => {
+      if (c && !kategori.includes(c)) kategori.push(String(c).slice(0, 80));
+    });
+    const nowKey = Number(state.periodYear) * 12 + Number(state.periodMonth || 1);
+    const bulanMenunggak = earliest === null ? 1 : Math.max(1, nowKey - earliest + 1);
+    rows.push({
+      householdId: h.id,
+      nominal,
+      bulanMenunggak,
+      kategori: kategori.slice(0, 12),
+      klasifikasi: String(getKKClassification(h).code || "REGULER").slice(0, 80),
+      bulanBayarTerakhir: lastPaidPeriod || "belum pernah tercatat"
+    });
+  });
+  rows.sort((a, b) => b.nominal - a.nominal);
+  const nameByRef = new Map();
+  const records = rows.slice(0, 20).map((r, i) => {
+    const ref = `KK-${String(i + 1).padStart(2, "0")}`;
+    nameByRef.set(ref, getHeadNameForHousehold(r.householdId));
+    return {
+      kk_ref: ref,
+      nominal_tunggakan: r.nominal,
+      bulan_menunggak: r.bulanMenunggak,
+      kategori_belum_lunas: r.kategori,
+      klasifikasi: r.klasifikasi,
+      bulan_bayar_terakhir: r.bulanBayarTerakhir
+    };
+  });
+  return { context: { kind: "selected_records", data: records }, nameByRef, totalBelumLunas: rows.length };
+}
+
+// Isi {nama} lokal per bagian kk_ref. Hanya bila format jawaban
+// memetakan aman (baris heading kk_ref dikenal); selain itu teks
+// dikembalikan apa adanya agar nama tidak salah tempel.
+function applyNawakRecordNames(text, nameByRef) {
+  const raw = String(text || "");
+  if (!nameByRef || nameByRef.size === 0) return { text: raw, mapped: false };
+  const headingRe = /(^|\n)[ \t]*(?:[-*•][ \t]*)?(KK-\d{2})\b/g;
+  const heads = [];
+  let m;
+  while ((m = headingRe.exec(raw)) !== null) {
+    heads.push({ ref: m[2], index: m.index + m[1].length, headEnd: headingRe.lastIndex });
+  }
+  const known = heads.filter(h => nameByRef.has(h.ref));
+  if (known.length === 0) return { text: raw, mapped: false };
+  // Placeholder di luar bagian pertama yang dikenal = tidak aman.
+  const firstIdx = known[0].index;
+  if (raw.slice(0, firstIdx).includes("{nama}")) return { text: raw, mapped: false };
+  let out = raw.slice(0, firstIdx);
+  known.forEach((h, i) => {
+    const end = i + 1 < known.length ? known[i + 1].index : raw.length;
+    let segment = raw.slice(h.index, end);
+    const name = nameByRef.get(h.ref);
+    segment = segment.split("{nama}").join(name);
+    // Heading kk_ref dilengkapi nama lokal agar siap kirim manual.
+    segment = segment.replace(new RegExp(`^([ \\t]*(?:[-*•][ \\t]*)?${h.ref})\\b`), `$1 — ${name}`);
+    out += segment;
+  });
+  if (out.includes("{nama}")) return { text: raw, mapped: false };
+  return { text: out, mapped: true };
 }
 
 // Konteks agregat kaya fase 2a: hanya hitungan/nominal/kategori/agenda
@@ -11207,7 +11320,8 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
   // Gerbang fase 2a paling awal: laporan/analisis naratif eksplisit milik
   // Jalur Pintar konteks kaya. Skill lokal (Paket Laporan Eksekutif, LPJ,
   // rekap, draf) tidak boleh menelan intent ini, termasuk lewat fallback.
-  const isReportRequest = route !== "smart_search" && !isExternalSkill && isNawakReportRequest(query);
+  const isRecordsRequest = route !== "smart_search" && !isExternalSkill && isNawakRecordsRequest(query);
+  const isReportRequest = !isRecordsRequest && route !== "smart_search" && !isExternalSkill && isNawakReportRequest(query);
 
   if (state.households.length === 0 && db && state.session) {
     if (onStep) onStep(`Membaca data ${getActiveTenant().shortName}`, false, "data");
@@ -11247,36 +11361,51 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
 
   // Jalur Cepat (instant local + Supabase tenant state)
   if (onStep) onStep(`Membaca ${state.households.length} KK, ${state.residents.length} warga & kas ${getActiveTenant().shortName}`, true, "data");
-  const directLocal = isReportRequest ? null : await generateNawakAIReply(query);
+  const directLocal = (isReportRequest || isRecordsRequest) ? null : await generateNawakAIReply(query);
   if (directLocal && (directLocal.confirmAction || (directLocal.isAnnouncementSkill && shouldUseNawakLocalDraft(query)) || (directLocal.exactMatch && !isSmartText))) {
     if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
     return { ...directLocal, isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
   }
   if (!state.session) {
     if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
+    if (isRecordsRequest) {
+      return { text: "Draf pengingat tunggakan per KK lewat Jalur Pintar butuh login pengurus dulu. Silakan login, lalu coba lagi.", copyText: "", isGemini: false, routeKind: "smart_open", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
+    }
     if (isReportRequest) {
       return { text: "Laporan/analisis naratif lewat Jalur Pintar butuh login pengurus dulu. Silakan login, lalu coba lagi.", copyText: "", isGemini: false, routeKind: "smart_open", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
     }
     return { ...(await generateNawakAIReply(query)), isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
   }
 
+  // Fase 2b: record pseudonim + peta nama lokal. Tidak ada tunggakan =
+  // jawab lokal jujur tanpa membakar kuota hub.
+  const recordsPack = isRecordsRequest ? buildNawakHubRecordsContext() : null;
+  if (isRecordsRequest && recordsPack.context.data.length === 0) {
+    if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
+    return { text: "Tidak ada KK yang belum lunas saat ini, jadi draf pengingat tunggakan tidak perlu dibuat dan kuota hub tidak terpakai.", copyText: "", isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
+  }
+
   // Jalur Pintar: match template + sanitize history + verbatim rule + opt-in memory
-  const matchedTpl = route === "smart_draft" ? matchNawakRtTemplate(query) : null;
+  const matchedTpl = route === "smart_draft" && !isRecordsRequest ? matchNawakRtTemplate(query) : null;
   const planMeta = planUserRequest({ prompt: query, history: state.nawakMessages });
   const optInMems = retrieveOptInMemories(state.profile?.id, query, 4);
   const memBlock = optInMems.length ? `\n\n[Preferensi Pengguna Opt-In]: ${optInMems.map(x => x.content).join(" | ")}` : "";
   const verbatimBlock = planMeta.intent === "reformat" ? `\n\n${VERBATIM_REFORMAT_SYSTEM_RULE}` : "";
-  const enrichedObj = matchedTpl
-    ? { systemInstruction: `${query}\n\n[Panduan Template RT — ${matchedTpl.id}]: ${matchedTpl.prompt}${memBlock}${verbatimBlock}` }
-    : enrichSystemInstructionWithSuggestion(`${query}${memBlock}${verbatimBlock}`, "");
-  const enrichedQuery = enrichedObj.systemInstruction + (isReportRequest ? buildNawakReportPromptGuard() : "");
+  // Per KK: tanpa riwayat/memori (bisa memuat nama dari jawaban lokal
+  // sebelumnya); hanya prompt saat ini + panduan placeholder.
+  const enrichedObj = isRecordsRequest
+    ? { systemInstruction: String(query || "") }
+    : matchedTpl
+      ? { systemInstruction: `${query}\n\n[Panduan Template RT — ${matchedTpl.id}]: ${matchedTpl.prompt}${memBlock}${verbatimBlock}` }
+      : enrichSystemInstructionWithSuggestion(`${query}${memBlock}${verbatimBlock}`, "");
+  const enrichedQuery = enrichedObj.systemInstruction + (isRecordsRequest ? buildNawakRecordsPromptGuard() : (isReportRequest ? buildNawakReportPromptGuard() : ""));
   const safeHistory = sanitizeConversationHistory(state.nawakMessages, 10);
   if (onStep) onStep("Sanitasi privasi NIK/KK/HP...", true, "shield");
   if (onStep) onStep("Mengirim ke Jalur Pintar (stream)...", false, "route");
 
   // Jalur pintar teks: adapter nawak-hub tenant aktif -> NawakAi master.
   // Lampiran/nota tidak lewat sini (tetap Edge Function lama nawak-ai).
-  const hubMessages = safeHistory.map(h => ({ role: h.role, content: h.content }));
+  const hubMessages = isRecordsRequest ? [] : safeHistory.map(h => ({ role: h.role, content: h.content }));
   let lastUserIdx = -1;
   for (let i = hubMessages.length - 1; i >= 0; i -= 1) {
     if (hubMessages[i].role === "user") { lastUserIdx = i; break; }
@@ -11289,18 +11418,29 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
     const hub = await askNawakHub({
       messages: hubMessages.slice(-20),
       skill: nawakHubSkillForRoute(route, query),
-      context: isReport ? buildNawakHubRichContext() : buildNawakHubAggregateContext(),
-      contextLevel: isReport ? "rich" : "basic",
+      context: isRecordsRequest ? recordsPack.context : (isReport ? buildNawakHubRichContext() : buildNawakHubAggregateContext()),
+      contextLevel: isRecordsRequest ? "records" : (isReport ? "rich" : "basic"),
       surface: isResearch ? "research" : "chat",
       query: isResearch ? String(query || "").trim() : "",
       abortSignal,
-      onChunk,
+      // Streaming ditahan untuk per KK: {nama} diisi lokal pada teks
+      // final agar placeholder/nama tidak tampil setengah atau salah.
+      onChunk: isRecordsRequest ? null : onChunk,
       onStep
     });
     state.nawakEngineStatus = "Jalur Pintar (NawakAi Hub)";
     if (onStep) onStep("Mengirim ke Jalur Pintar (stream)...", true, "route");
     if (onStep) onStep("Merapikan format jawaban...", true, "format");
     let replyText = hub.text;
+    if (isRecordsRequest) {
+      const filled = applyNawakRecordNames(replyText, recordsPack.nameByRef);
+      replyText = filled.mapped
+        ? filled.text
+        : `${filled.text}\n\nCatatan: format jawaban tidak memetakan nama per KK secara aman, jadi nama belum diisi otomatis. Isi {nama} manual sebelum dikirim.`;
+      if (recordsPack.totalBelumLunas > recordsPack.context.data.length) {
+        replyText += `\n\nMenampilkan ${recordsPack.context.data.length} KK tunggakan terbesar dari ${recordsPack.totalBelumLunas} KK belum lunas.`;
+      }
+    }
     if (Array.isArray(hub.citations) && hub.citations.length) {
       const links = hub.citations
         .map(c => {
@@ -11315,12 +11455,13 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
     if (hubErr && hubErr.code === "ABORTED" && abortSignal && abortSignal.aborted) throw hubErr;
     state.nawakEngineStatus = `Asisten Pintar ${getActiveTenant().shortName}`;
     if (onStep) onStep("Mengirim ke Jalur Pintar (stream)...", true, "route");
-    if (isReportRequest) {
-      // Jangan menyamarkan kegagalan hub sebagai template lokal: laporan
-      // naratif yang diminta tidak jadi, katakan jujur dan minta coba lagi.
+    if (isRecordsRequest || isReportRequest) {
+      // Jangan menyamarkan kegagalan hub sebagai template lokal: yang
+      // diminta tidak jadi, katakan jujur dan minta coba lagi.
       const note = hubErr && hubErr.message ? String(hubErr.message) : "Chat pintar belum bisa menjawab.";
+      const what = isRecordsRequest ? "Draf/analisis tunggakan per KK-nya" : "Laporan/analisis naratifnya";
       if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
-      return { text: `${note}\n\nLaporan/analisis naratifnya belum jadi dan tidak diganti template lokal. Coba lagi sebentar lagi.`, copyText: "", isGemini: false, routeKind: "smart_open", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
+      return { text: `${note}\n\n${what} belum jadi dan tidak diganti template lokal. Coba lagi sebentar lagi.`, copyText: "", isGemini: false, routeKind: "smart_open", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
     }
     const local = await generateNawakAIReply(query);
     const note = hubErr && hubErr.message ? String(hubErr.message) : "Chat pintar belum bisa menjawab.";

@@ -1,4 +1,5 @@
-// Adapter WargaKITA -> NawakAi Hub (/hub/v1), fase 1 chat + fase 1b research.
+// Adapter WargaKITA -> NawakAi Hub (/hub/v1), fase 1 chat + 1b research
+// + 2a laporan naratif + 2b record tunggakan per KK pseudonim.
 //
 // Fungsi ini TIDAK menggantikan Edge Function lama `nawak-ai` (lampiran/nota
 // tetap jalur lama). Tugasnya hanya: verifikasi user Supabase tenant ini,
@@ -42,8 +43,18 @@ export const RICH_CONTEXT_ROLES = RESEARCH_ROLES;
 export function canUseRichContext(role: string): boolean {
   return RICH_CONTEXT_ROLES.has(role);
 }
-export function parseContextLevel(input: unknown): "basic" | "rich" {
+export function parseContextLevel(input: unknown): "basic" | "rich" | "records" {
+  if (input === "records" || input === "selected" || input === "selected_records") {
+    return "records";
+  }
   return input === "rich" || input === "report" ? "rich" : "basic";
+}
+
+// Fase 2b: record tunggakan per KK pseudonim khusus pengurus +
+// developer, gerbang sama dengan research/rich. Master charge 3.
+export const RECORDS_CONTEXT_ROLES = RESEARCH_ROLES;
+export function canUseRecordsContext(role: string): boolean {
+  return RECORDS_CONTEXT_ROLES.has(role);
 }
 
 const KNOWN_ROLES = new Set([
@@ -143,10 +154,66 @@ function sanitizeRichValue(value: unknown, depth: number): unknown {
   return undefined;
 }
 
+// Fase 2b allowlist record per KK: hanya field pseudonim ini yang
+// diteruskan. Nama/alamat/HP/NIK/no KK/tanggal lahir/anggota tidak
+// ada di daftar, jadi selalu dibuang. Maks 20 record, string maks 80,
+// konteks maks 8 KB (record ekor dipangkas sampai muat).
+const RECORD_FIELDS = new Set([
+  "kk_ref", "nominal_tunggakan", "bulan_menunggak",
+  "kategori_belum_lunas", "klasifikasi", "bulan_bayar_terakhir",
+]);
+
+export function sanitizeRecordsContext(
+  input: unknown,
+): { kind: string; data: Record<string, unknown>[] } {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return { kind: "none", data: [] };
+  }
+  const raw = input as Record<string, unknown>;
+  if (raw.kind !== "selected_records" || !Array.isArray(raw.data)) {
+    return { kind: "none", data: [] };
+  }
+  const records: Record<string, unknown>[] = [];
+  for (const item of raw.data.slice(0, 20)) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const src = item as Record<string, unknown>;
+    const ref = typeof src.kk_ref === "string" ? src.kk_ref.trim() : "";
+    if (!/^KK-\d{1,3}$/.test(ref)) continue;
+    const out: Record<string, unknown> = { kk_ref: ref };
+    for (const [key, value] of Object.entries(src)) {
+      if (key === "kk_ref" || SENSITIVE_KEY.test(key) || !RECORD_FIELDS.has(key)) continue;
+      if (key === "nominal_tunggakan" || key === "bulan_menunggak") {
+        if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+          out[key] = Math.round(value);
+        }
+      } else if (key === "kategori_belum_lunas") {
+        if (Array.isArray(value)) {
+          out[key] = value
+            .filter((v): v is string => typeof v === "string")
+            .slice(0, 12)
+            .map((v) => v.slice(0, 80));
+        }
+      } else if (typeof value === "string") {
+        out[key] = value.slice(0, 80);
+      }
+    }
+    records.push(out);
+  }
+  while (
+    records.length > 0 &&
+    new TextEncoder().encode(JSON.stringify(records)).length > MAX_CONTEXT_BYTES
+  ) {
+    records.pop();
+  }
+  if (records.length === 0) return { kind: "none", data: [] };
+  return { kind: "selected_records", data: records };
+}
+
 export function sanitizeContext(
   input: unknown,
-  level: "basic" | "rich" = "basic",
-): { kind: string; data: Record<string, unknown> } {
+  level: "basic" | "rich" | "records" = "basic",
+): { kind: string; data: unknown } {
+  if (level === "records") return sanitizeRecordsContext(input);
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     return { kind: "none", data: {} };
   }
@@ -303,7 +370,7 @@ interface HubBodyInput {
   messages: { role: string; content: string }[];
   query: string | null;
   context: unknown;
-  contextLevel?: "basic" | "rich";
+  contextLevel?: "basic" | "rich" | "records";
 }
 
 // Body hub persis kontrak docs/hub-contract.md master. Research TANPA
@@ -389,6 +456,29 @@ export async function handle(req: Request): Promise<Response> {
       403,
       "CONTEXT_FORBIDDEN",
       "Laporan naratif keuangan dan tunggakan khusus pengurus RT. Chat pintar biasa dan fitur lokal tetap bisa dipakai.",
+    );
+  }
+  // Gerbang role record per KK sebelum hub: warga ditolak di sini,
+  // kuota (charge 3) tidak tersentuh.
+  if (surface === "chat" && contextLevel === "records" && !canUseRecordsContext(profile.role)) {
+    return jsonError(
+      req,
+      403,
+      "CONTEXT_FORBIDDEN",
+      "Data tunggakan per KK khusus pengurus RT. Chat pintar biasa dan fitur lokal tetap bisa dipakai.",
+    );
+  }
+  // Record kosong/tidak valid ditolak jujur sebelum hub agar tidak
+  // ter-charge sebagai chat biasa dengan konteks none.
+  if (
+    surface === "chat" && contextLevel === "records" &&
+    sanitizeRecordsContext(payload.context).kind === "none"
+  ) {
+    return jsonError(
+      req,
+      422,
+      "VALIDATION_ERROR",
+      "Konteks record per KK kosong atau tidak valid.",
     );
   }
   const query = surface === "research" ? researchQueryFromPayload(payload) : null;

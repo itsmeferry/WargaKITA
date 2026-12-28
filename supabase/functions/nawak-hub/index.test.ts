@@ -1,7 +1,7 @@
 // Test logika murni adapter. Jalankan: bun run index.test.ts
 // (Di Deno: deno run --allow-env index.test.ts)
 import assert from "node:assert";
-import { buildHubBody, canUseResearch, canUseRichContext, handle, parseAdapterSurface, parseContextLevel, researchQueryFromPayload, sanitizeContext, sanitizeMessages, signHubRequest } from "./index.ts";
+import { buildHubBody, canUseRecordsContext, canUseResearch, canUseRichContext, handle, parseAdapterSurface, parseContextLevel, researchQueryFromPayload, sanitizeContext, sanitizeMessages, sanitizeRecordsContext, signHubRequest } from "./index.ts";
 
 // Konteks: field sensitif dan daftar warga dibuang, agregat skalar lolos.
 const ctx = sanitizeContext({
@@ -159,11 +159,56 @@ try {
   assert.equal(JSON.stringify(richSent.context).includes("Budi"), false);
   assert.equal(JSON.stringify(richSent.context).includes("Mawar"), false);
 
+  // Fase 2b: warga record per KK ditolak 403 tanpa hub; pengurus lolos
+  // sebagai selected_records dan nama/sensitif tidak sampai payload.
+  profileRole = "warga";
+  const recWarga = await handle(mkReq({
+    messages: [{ role: "user", content: "buatkan draf pengingat tunggakan per KK" }],
+    context_level: "records",
+    context: { kind: "selected_records", data: [{ kk_ref: "KK-01", nominal_tunggakan: 50000 }] },
+  }));
+  assert.equal(recWarga.status, 403);
+  assert.equal((await recWarga.json()).error.code, "CONTEXT_FORBIDDEN");
+  assert.equal(hubCalls.length, 2);
+
+  profileRole = "bendahara_rt";
+  const recPengurus = await handle(mkReq({
+    messages: [{ role: "user", content: "buatkan draf pengingat tunggakan per KK" }],
+    context_level: "records",
+    skill: "draf-surat-dokumen",
+    context: { kind: "selected_records", data: [
+      { kk_ref: "KK-01", nominal_tunggakan: 50000, bulan_menunggak: 3,
+        kategori_belum_lunas: ["Rukem"], klasifikasi: "REGULER",
+        bulan_bayar_terakhir: "2026-09", nama: "Budi", alamat: "Jl. Mawar",
+        no_hp: "081234567890", nik: "3201234567890001" },
+      { kk_ref: "BUKAN-REF", nominal_tunggakan: 1 },
+    ] },
+  }));
+  assert.equal(recPengurus.status, 200);
+  assert.equal(hubCalls.length, 3);
+  const recSent = JSON.parse(hubCalls[2].body);
+  assert.equal(recSent.context.kind, "selected_records");
+  assert.equal(recSent.context.data.length, 1);
+  assert.equal(recSent.context.data[0].kk_ref, "KK-01");
+  assert.equal(recSent.context.data[0].nominal_tunggakan, 50000);
+  assert.equal(JSON.stringify(recSent.context).includes("Budi"), false);
+  assert.equal(JSON.stringify(recSent.context).includes("Mawar"), false);
+  assert.equal(JSON.stringify(recSent.context).includes("081234567890"), false);
+
+  // Record kosong ditolak 422 sebelum hub (tidak ter-charge chat biasa).
+  const recKosong = await handle(mkReq({
+    messages: [{ role: "user", content: "buatkan draf pengingat tunggakan per KK" }],
+    context_level: "records",
+    context: { kind: "selected_records", data: [] },
+  }));
+  assert.equal(recKosong.status, 422);
+  assert.equal(hubCalls.length, 3);
+
   profileRole = "warga";
   const chatRes = await handle(mkReq({ messages: [{ role: "user", content: "halo" }] }));
   assert.equal(chatRes.status, 200);
-  assert.equal(hubCalls.length, 3);
-  assert.equal(hubCalls[2].url, "https://master.contoh/hub/v1/chat/stream");
+  assert.equal(hubCalls.length, 4);
+  assert.equal(hubCalls[3].url, "https://master.contoh/hub/v1/chat/stream");
 } finally {
   globalThis.fetch = realFetch;
 }
@@ -191,5 +236,34 @@ const huge = sanitizeContext({ kind: "aggregate", data: {
 // >8KB boleh none (ditolak jujur) atau tetap di bawah batas.
 assert.ok(richCtx.kind === "aggregate");
 assert.ok(huge.kind === "none" || JSON.stringify(huge.data).length <= 8192);
+
+// Fase 2b sanitasi record: allowlist, maks 20, string 80, konteks 8KB.
+assert.equal(canUseRecordsContext("bendahara_rt"), true);
+assert.equal(canUseRecordsContext("warga"), false);
+assert.equal(parseContextLevel("records"), "records");
+assert.equal(parseContextLevel("selected_records"), "records");
+const many = sanitizeRecordsContext({ kind: "selected_records", data:
+  Array.from({ length: 30 }, (_, i) => ({
+    kk_ref: "KK-" + String(i + 1).padStart(2, "0"),
+    nominal_tunggakan: 1000 * (i + 1), bulan_menunggak: 2,
+    kategori_belum_lunas: ["x".repeat(200)], klasifikasi: "REGULER",
+    bulan_bayar_terakhir: "2026-10", nama: "Budi", anggota: ["Ani"],
+  })) });
+assert.equal(many.kind, "selected_records");
+assert.equal(many.data.length, 20);
+assert.equal(many.data[0].kategori_belum_lunas[0].length, 80);
+assert.equal(JSON.stringify(many.data).includes("Budi"), false);
+assert.equal(JSON.stringify(many.data).includes("Ani"), false);
+assert.deepEqual(sanitizeRecordsContext({ kind: "aggregate", data: [] }), { kind: "none", data: [] });
+assert.deepEqual(sanitizeContext({ kind: "selected_records", data: [{ kk_ref: "KK-01", nominal_tunggakan: 5 }] }, "records"),
+  { kind: "selected_records", data: [{ kk_ref: "KK-01", nominal_tunggakan: 5 }] });
+const fat = sanitizeRecordsContext({ kind: "selected_records", data:
+  Array.from({ length: 20 }, (_, i) => ({
+    kk_ref: "KK-" + String(i + 1).padStart(2, "0"), nominal_tunggakan: 1,
+    kategori_belum_lunas: Array.from({ length: 12 }, () => "y".repeat(80)),
+    klasifikasi: "z".repeat(80), bulan_bayar_terakhir: "2026-10",
+  })) });
+assert.ok(JSON.stringify(fat.data).length <= 8192);
+assert.ok(fat.data.length < 20);
 
 console.log("nawak-hub: semua test logika lolos");
