@@ -36,6 +36,16 @@ export function canUseResearch(role: string): boolean {
   return RESEARCH_ROLES.has(role);
 }
 
+// Fase 2a: konteks agregat kaya (laporan naratif keuangan/tunggakan)
+// khusus pengurus + developer, gerbang sama dengan research.
+export const RICH_CONTEXT_ROLES = RESEARCH_ROLES;
+export function canUseRichContext(role: string): boolean {
+  return RICH_CONTEXT_ROLES.has(role);
+}
+export function parseContextLevel(input: unknown): "basic" | "rich" {
+  return input === "rich" || input === "report" ? "rich" : "basic";
+}
+
 const KNOWN_ROLES = new Set([
   "developer_admin",
   "pak_rt",
@@ -91,12 +101,56 @@ function jsonError(
   );
 }
 
-export function sanitizeContext(input: unknown): { kind: string; data: Record<string, unknown> } {
+// Allowlist kunci konteks agregat kaya fase 2a. Di luar daftar ini
+// dibuang; kunci sensitif selalu dibuang di kedalaman mana pun.
+const RICH_CONTEXT_KEYS = new Set([
+  "tenantLabel", "totalKK", "totalWarga", "saldoKas", "totalTunggakan",
+  "pemasukanBulanIni", "pengeluaranBulanIni", "pendingApproval",
+  "agendaMendatang", "activeMonth", "kas", "iuran", "warga", "agenda",
+  "saldo", "masukBulanIni", "keluarBulanIni", "masukTahunIni",
+  "keluarTahunIni", "tren12Bulan", "bulan", "masuk", "keluar",
+  "pemasukanPerKategori", "pengeluaranPerKategori", "kategori", "nominal",
+  "transaksiTerbesarBulanIni", "judul", "jenis", "pendingJumlah",
+  "pendingTotal", "kkLunas", "kkSebagian", "kkBelumBayar",
+  "tunggakanPerKategori", "tunggakanKelompokUmur", "kelompok",
+  "jumlahKK", "persenTertagih", "perStatusTinggal", "status",
+  "perKlasifikasi", "klasifikasi", "jumlahJanda", "jumlahLansia",
+  "agendaTerdekat", "tanggal", "jam", "lokasi", "rondaBulanIni",
+]);
+
+function sanitizeRichValue(value: unknown, depth: number): unknown {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "boolean") return value;
+  if (typeof value === "string") return value.slice(0, 80);
+  if (depth >= 3) return undefined;
+  if (Array.isArray(value)) {
+    const out: unknown[] = [];
+    for (const item of value.slice(0, 12)) {
+      const clean = sanitizeRichValue(item, depth + 1);
+      if (clean !== undefined) out.push(clean);
+    }
+    return out;
+  }
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [key, v] of Object.entries(value as Record<string, unknown>)) {
+      if (SENSITIVE_KEY.test(key) || !RICH_CONTEXT_KEYS.has(key)) continue;
+      const clean = sanitizeRichValue(v, depth + 1);
+      if (clean !== undefined) out[key] = clean;
+    }
+    return out;
+  }
+  return undefined;
+}
+
+export function sanitizeContext(
+  input: unknown,
+  level: "basic" | "rich" = "basic",
+): { kind: string; data: Record<string, unknown> } {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     return { kind: "none", data: {} };
   }
   const raw = input as Record<string, unknown>;
-  // Terima {kind:"aggregate",data:{...}} atau objek agregat langsung.
   const source =
     raw.kind === "aggregate" && raw.data && typeof raw.data === "object" && !Array.isArray(raw.data)
       ? (raw.data as Record<string, unknown>)
@@ -108,13 +162,19 @@ export function sanitizeContext(input: unknown): { kind: string; data: Record<st
   const clean: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(source)) {
     if (SENSITIVE_KEY.test(key)) continue;
-    // Hanya skalar agregat: angka, boolean, label pendek. Objek/array
-    // (potensi daftar warga) dibuang seluruhnya.
-    if (typeof value === "number" && Number.isFinite(value)) clean[key] = value;
-    else if (typeof value === "boolean") clean[key] = value;
-    else if (typeof value === "string" && value.length <= 80) clean[key] = value;
+    if (level === "rich") {
+      if (!RICH_CONTEXT_KEYS.has(key)) continue;
+      const v = sanitizeRichValue(value, 0);
+      if (v !== undefined) clean[key] = v;
+    } else {
+      if (typeof value === "number" && Number.isFinite(value)) clean[key] = value;
+      else if (typeof value === "boolean") clean[key] = value;
+      else if (typeof value === "string" && value.length <= 80) clean[key] = value;
+    }
   }
   if (Object.keys(clean).length === 0) return { kind: "none", data: {} };
+  // Konteks >8KB ditolak jujur jadi none, bukan dipotong diam-diam
+  // di tengah struktur.
   if (new TextEncoder().encode(JSON.stringify(clean)).length > MAX_CONTEXT_BYTES) {
     return { kind: "none", data: {} };
   }
@@ -243,6 +303,7 @@ interface HubBodyInput {
   messages: { role: string; content: string }[];
   query: string | null;
   context: unknown;
+  contextLevel?: "basic" | "rich";
 }
 
 // Body hub persis kontrak docs/hub-contract.md master. Research TANPA
@@ -274,7 +335,7 @@ export function buildHubBody(input: HubBodyInput): Record<string, unknown> {
     skill: input.skill,
     route: { tier: "auto" },
     messages: input.messages,
-    context: sanitizeContext(input.context),
+    context: sanitizeContext(input.context, input.contextLevel ?? "basic"),
     tools: [],
   };
 }
@@ -321,6 +382,15 @@ export async function handle(req: Request): Promise<Response> {
       "Riset web khusus pengurus RT. Silakan minta pengurus yang mencarikan, atau pakai chat pintar dan fitur lokal seperti biasa.",
     );
   }
+  const contextLevel = parseContextLevel(payload.context_level);
+  if (surface === "chat" && contextLevel === "rich" && !canUseRichContext(profile.role)) {
+    return jsonError(
+      req,
+      403,
+      "CONTEXT_FORBIDDEN",
+      "Laporan naratif keuangan dan tunggakan khusus pengurus RT. Chat pintar biasa dan fitur lokal tetap bisa dipakai.",
+    );
+  }
   const query = surface === "research" ? researchQueryFromPayload(payload) : null;
   if (surface === "research" && !query) {
     return jsonError(req, 422, "VALIDATION_ERROR", "query riset wajib berisi teks pertanyaan.");
@@ -348,6 +418,7 @@ export async function handle(req: Request): Promise<Response> {
     messages: messages ?? [],
     query,
     context: payload.context,
+    contextLevel,
   }));
 
   const timestamp = String(Math.floor(Date.now() / 1000));

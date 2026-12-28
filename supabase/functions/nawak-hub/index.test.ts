@@ -1,7 +1,7 @@
 // Test logika murni adapter. Jalankan: bun run index.test.ts
 // (Di Deno: deno run --allow-env index.test.ts)
 import assert from "node:assert";
-import { buildHubBody, canUseResearch, handle, parseAdapterSurface, researchQueryFromPayload, sanitizeContext, sanitizeMessages, signHubRequest } from "./index.ts";
+import { buildHubBody, canUseResearch, canUseRichContext, handle, parseAdapterSurface, parseContextLevel, researchQueryFromPayload, sanitizeContext, sanitizeMessages, signHubRequest } from "./index.ts";
 
 // Konteks: field sensitif dan daftar warga dibuang, agregat skalar lolos.
 const ctx = sanitizeContext({
@@ -130,13 +130,66 @@ try {
   assert.equal(sent.query, "syarat KTP baru?");
   assert.equal("context" in sent, false);
 
+  // Fase 2a: warga konteks kaya ditolak 403 tanpa hub; pengurus lolos
+  // dan field sensitif tidak sampai payload hub.
+  profileRole = "warga";
+  const richWarga = await handle(mkReq({
+    messages: [{ role: "user", content: "buatkan laporan keuangan naratif" }],
+    context_level: "rich",
+    context: { kind: "aggregate", data: { kas: { saldo: 1000 } } },
+  }));
+  assert.equal(richWarga.status, 403);
+  assert.equal((await richWarga.json()).error.code, "CONTEXT_FORBIDDEN");
+  assert.equal(hubCalls.length, 1);
+
+  profileRole = "bendahara_rt";
+  const richPengurus = await handle(mkReq({
+    messages: [{ role: "user", content: "buatkan laporan keuangan naratif" }],
+    context_level: "rich",
+    skill: "analisis-tabel",
+    context: { kind: "aggregate", data: {
+      kas: { saldo: 1000, tren12Bulan: [{ bulan: "2026-12", masuk: 5, keluar: 2, nama: "Budi" }] },
+      nama_warga: "Budi", alamat: "Jl. Mawar", daftar: [{ nama: "Budi" }],
+    } },
+  }));
+  assert.equal(richPengurus.status, 200);
+  assert.equal(hubCalls.length, 2);
+  const richSent = JSON.parse(hubCalls[1].body);
+  assert.equal(richSent.context.data.kas.saldo, 1000);
+  assert.equal(JSON.stringify(richSent.context).includes("Budi"), false);
+  assert.equal(JSON.stringify(richSent.context).includes("Mawar"), false);
+
   profileRole = "warga";
   const chatRes = await handle(mkReq({ messages: [{ role: "user", content: "halo" }] }));
   assert.equal(chatRes.status, 200);
-  assert.equal(hubCalls.length, 2);
-  assert.equal(hubCalls[1].url, "https://master.contoh/hub/v1/chat/stream");
+  assert.equal(hubCalls.length, 3);
+  assert.equal(hubCalls[2].url, "https://master.contoh/hub/v1/chat/stream");
 } finally {
   globalThis.fetch = realFetch;
 }
+
+// Fase 2a sanitasi kaya: allowlist bersarang, batas array/string/ukuran.
+assert.equal(canUseRichContext("pak_rt"), true);
+assert.equal(canUseRichContext("warga"), false);
+assert.equal(parseContextLevel("rich"), "rich");
+assert.equal(parseContextLevel("report"), "rich");
+assert.equal(parseContextLevel(undefined), "basic");
+const richCtx = sanitizeContext({ kind: "aggregate", data: {
+  kas: { saldo: 10, tren12Bulan: Array.from({ length: 20 }, (_, i) => ({ bulan: "2026-" + i, masuk: i, keluar: 0 })) },
+  agenda: { agendaTerdekat: [{ judul: "x".repeat(200), tanggal: "2027-01-01", jam: "07:00", lokasi: "Balai", nama: "Budi" }] },
+  rahasia: { saldo: 1 },
+} }, "rich");
+assert.equal(richCtx.data.kas.tren12Bulan.length, 12);
+assert.equal(richCtx.data.agenda.agendaTerdekat[0].judul.length, 80);
+assert.equal("nama" in richCtx.data.agenda.agendaTerdekat[0], false);
+assert.equal("rahasia" in richCtx.data, false);
+const huge = sanitizeContext({ kind: "aggregate", data: {
+  kas: { tren12Bulan: Array.from({ length: 12 }, () => ({ bulan: "x".repeat(80), masuk: 1, keluar: 1 })) },
+  iuran: { tunggakanPerKategori: Array.from({ length: 12 }, () => ({ kategori: "y".repeat(80), nominal: 1 })) },
+  agenda: { agendaTerdekat: Array.from({ length: 12 }, () => ({ judul: "z".repeat(80), tanggal: "2027-01-01", jam: "07:00", lokasi: "w".repeat(80) })) },
+} }, "rich");
+// >8KB boleh none (ditolak jujur) atau tetap di bawah batas.
+assert.ok(richCtx.kind === "aggregate");
+assert.ok(huge.kind === "none" || JSON.stringify(huge.data).length <= 8192);
 
 console.log("nawak-hub: semua test logika lolos");

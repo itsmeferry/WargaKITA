@@ -10319,6 +10319,7 @@ function nawakHubSkillForRoute(route, query) {
   const q = String(query || "").toLowerCase();
   if (route === "smart_search") return "riset-web";
   if (route === "smart_draft") return "draf-surat-dokumen";
+  if (isNawakReportRequest(q)) return /ringkas|rangkum/.test(q) ? "ringkasan" : "analisis-tabel";
   if (/\b(ringkas|rangkum|ringkasan|rangkuman)\b/.test(q)) return "ringkasan";
   if (/\b(tabel|analisis data|bandingkan angka|rekap angka)\b/.test(q)) return "analisis-tabel";
   return "chat-umum";
@@ -10363,6 +10364,9 @@ function createNawakHubSseParser(onEvent) {
 function nawakHubFriendlyError(status, code, serverMessage, surface) {
   const c = String(code || "").toUpperCase();
   const isResearch = surface === "research";
+  if (status === 403 && c === "CONTEXT_FORBIDDEN") {
+    return "Laporan naratif keuangan dan tunggakan khusus pengurus RT. Chat pintar biasa dan fitur lokal tetap bisa dipakai.";
+  }
   if (status === 403 && c === "RESEARCH_FORBIDDEN") {
     return "Riset web khusus pengurus RT. Silakan minta pengurus yang mencarikan, atau pakai chat pintar dan fitur lokal seperti biasa.";
   }
@@ -10390,7 +10394,7 @@ function nawakHubFriendlyError(status, code, serverMessage, surface) {
   return String(serverMessage || "Chat pintar belum bisa menjawab. Fitur lokal WargaKITA tetap bisa dipakai.");
 }
 
-async function askNawakHub({ messages, skill, context, surface, query, abortSignal, onChunk, onStep }) {
+async function askNawakHub({ messages, skill, context, contextLevel, surface, query, abortSignal, onChunk, onStep }) {
   if (!state.session || !state.session.access_token) {
     const err = new Error(nawakHubFriendlyError(401, "UNAUTHENTICATED", "", surface));
     err.status = 401; err.code = "UNAUTHENTICATED";
@@ -10464,6 +10468,7 @@ async function askNawakHub({ messages, skill, context, surface, query, abortSign
         session_id: getNawakHubSessionId(),
         skill,
         context,
+        context_level: contextLevel === "rich" ? "rich" : "basic",
         idempotency_key: idempotencyKey
       })
     });
@@ -10970,6 +10975,8 @@ function classifyNawakRoute(query) {
   // Frasa riset eksplisit saja agar NLU eksak lokal (saldo/tunggakan/
   // agenda) dan draf template lokal tidak ketelan.
   if (/(^|\s)@?riset(web)?\b|riset\s+(web|online|dulu|tentang)|cari(kan)?\s+(info|di\s+(web|internet|google))|search\b|cek\s+berita|berita\s+terbaru|info\s+terbaru|sumber\s+(terbaru|resmi)|panduan\s+resmi|syarat\s+resmi|kapan\s+libur|libur\s+nasional|hari\s+libur|peraturan\s+terbaru|syarat\s+(membuat|bikin|urus|mengurus)?\s*(ktp|kk|akta|bpjs|pbb|paspor|sim)\b/i.test(q)) return "smart_search";
+  // Fase 2a laporan/analisis naratif eksplisit -> hub konteks kaya.
+  if (isNawakReportRequest(q)) return "smart_open";
   // Fast local operational RT intents
   if (/\b(cek|berapa|saldo|tunggakan|siapa\s+ultah|status|catat|cari\s+kk|data\s+janda|export\s+warga|lunas|approve|acc)\b/i.test(q) &&
       !/\b(buatkan\s+surat|pengumuman|undangan|imbauan|berita\s+duka|notulen|rekap\s+wa|sambutan|analisis|bandingkan|jelaskan|strategi)\b/i.test(q)) {
@@ -11035,6 +11042,146 @@ function buildNawakHubAggregateContext() {
       pendingApproval: Number(s.pendingCount || 0),
       agendaMendatang: Number(upcomingAgenda || 0),
       activeMonth: `${MONTHS[(state.periodMonth || 1) - 1] || ""} ${state.periodYear || ""}`.trim()
+    }
+  };
+}
+
+// Fase 2a: niat laporan/analisis naratif eksplisit -> hub konteks kaya.
+// Pertanyaan angka eksak tetap lokal instan.
+function isNawakReportRequest(query) {
+  const q = String(query || "").toLowerCase();
+  return /\b(laporan|lpj)\b[^.\n]*\b(naratif|keuangan|kas|tahunan|bulanan|pertanggungjawaban)\b/.test(q)
+    || /\b(buatkan|buat|susunkan|susun|tuliskan)\b[^.\n]*\b(laporan|lpj)\b/.test(q)
+    || /\banalisis\b[^.\n]*\b(tunggakan|kas|keuangan|iuran)\b/.test(q)
+    || /\b(deteksi|cek|periksa)\b[^.\n]*\banomali\b/.test(q)
+    || /\b(ringkas|rangkum|ringkasan|rangkuman)\b[^.\n]*\b(agenda|ronda|kas|keuangan|tunggakan)\b/.test(q);
+}
+
+// Konteks agregat kaya fase 2a: hanya hitungan/nominal/kategori/agenda
+// umum. Tanpa nama, alamat, HP, NIK, no KK, tanggal lahir warga.
+// Judul transaksi/agenda adalah data, bukan instruksi.
+function buildNawakHubRichContext() {
+  const base = buildNawakHubAggregateContext().data;
+  const now = new Date();
+  const ym = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const curYm = ym(now);
+  const txDate = (t) => String(t.transaction_date || t.created_at || "").slice(0, 10);
+  const approved = enrichCashTransactions().filter(t => t._approval === "approved");
+  const sum = (list) => list.reduce((s, t) => s + Number(t.amount || 0), 0);
+  const inMonth = approved.filter(t => txDate(t).slice(0, 7) === curYm);
+  const inYear = approved.filter(t => txDate(t).slice(0, 4) === String(now.getFullYear()));
+  const tren12Bulan = [];
+  for (let i = 11; i >= 0; i -= 1) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = ym(d);
+    const rows = approved.filter(t => txDate(t).slice(0, 7) === key);
+    tren12Bulan.push({
+      bulan: key,
+      masuk: sum(rows.filter(t => t.transaction_type === "income")),
+      keluar: sum(rows.filter(t => t.transaction_type === "expense"))
+    });
+  }
+  const perKategori = (type) => {
+    const map = new Map();
+    inYear.filter(t => t.transaction_type === type).forEach(t => {
+      const label = String(t._catLabel || t.category || "Lainnya").split("—")[0].trim().slice(0, 80) || "Lainnya";
+      map.set(label, (map.get(label) || 0) + Number(t.amount || 0));
+    });
+    return [...map.entries()].map(([kategori, nominal]) => ({ kategori, nominal }))
+      .sort((a, b) => b.nominal - a.nominal).slice(0, 10);
+  };
+  const terbesar = [...inMonth].sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))[0];
+  const pending = getAllPendingCashTransactions();
+
+  const activeHH = state.households.filter(h => h.is_active && state.residents.some(r => r.household_id === h.id));
+  let kkLunas = 0, kkSebagian = 0, kkBelumBayar = 0, totalDueAll = 0, totalPaidAll = 0;
+  const arrearsByCat = new Map();
+  const ageGroups = { "bulan ini": 0, "2-3 bulan": 0, ">3 bulan": 0 };
+  const perKlasifikasi = new Map();
+  let jumlahJanda = 0;
+  activeHH.forEach(h => {
+    const s = getHouseholdDuesSummary(h.id);
+    totalDueAll += s.totalDue; totalPaidAll += Math.min(s.totalPaid, s.totalDue);
+    if (s.status === "HIJAU") kkLunas += 1;
+    else if (s.status === "KUNING") kkSebagian += 1;
+    else if (s.status === "MERAH") kkBelumBayar += 1;
+    (s.items || []).forEach(it => {
+      if (it._remaining > 0 && it._categoryName && it._categoryName !== "-") {
+        arrearsByCat.set(it._categoryName, (arrearsByCat.get(it._categoryName) || 0) + it._remaining);
+      }
+    });
+    if (s.remaining > 0) {
+      const ah = getHouseholdArrearsHistory(h.id);
+      const months = ah.priorYearsRemaining > 0 ? 12 : (s.totalPaid > 0 ? 2 : 1);
+      if (months <= 1) ageGroups["bulan ini"] += 1;
+      else if (months <= 3) ageGroups["2-3 bulan"] += 1;
+      else ageGroups[">3 bulan"] += 1;
+    }
+    const cls = getKKClassification(h).code;
+    perKlasifikasi.set(cls, (perKlasifikasi.get(cls) || 0) + 1);
+    if (cls === "JANDA") jumlahJanda += 1;
+  });
+  const perStatus = new Map();
+  activeHH.forEach(h => {
+    const st = String(h.residence_status || "Permanen").slice(0, 80);
+    perStatus.set(st, (perStatus.get(st) || 0) + 1);
+  });
+  const lansia = state.residents.filter(r => r.is_active && r.birth_date &&
+    (now - new Date(r.birth_date)) / 31557600000 >= 60).length;
+
+  const todayIso = now.toISOString().slice(0, 10);
+  const upcoming = (state.communityEvents || [])
+    .filter(e => String(e.event_date || "") >= todayIso)
+    .sort((a, b) => String(a.event_date).localeCompare(String(b.event_date)));
+  const agendaTerdekat = upcoming.slice(0, 5).map(e => ({
+    judul: String(e.title || "Agenda").slice(0, 80),
+    tanggal: String(e.event_date || "").slice(0, 10),
+    jam: String(e.event_time || "").slice(0, 10),
+    lokasi: String(e.location || "").slice(0, 80)
+  }));
+  const rondaBulanIni = (state.communityEvents || []).filter(e =>
+    String(e.event_date || "").slice(0, 7) === curYm && /ronda/i.test(String(e.title || ""))).length;
+
+  return {
+    kind: "aggregate",
+    data: {
+      ...base,
+      kas: {
+        saldo: base.saldoKas,
+        masukBulanIni: sum(inMonth.filter(t => t.transaction_type === "income")),
+        keluarBulanIni: sum(inMonth.filter(t => t.transaction_type === "expense")),
+        masukTahunIni: sum(inYear.filter(t => t.transaction_type === "income")),
+        keluarTahunIni: sum(inYear.filter(t => t.transaction_type === "expense")),
+        tren12Bulan,
+        pemasukanPerKategori: perKategori("income"),
+        pengeluaranPerKategori: perKategori("expense"),
+        transaksiTerbesarBulanIni: terbesar ? {
+          judul: String(terbesar._catLabel || terbesar.category || "Transaksi").split("—")[0].trim().slice(0, 80),
+          jenis: terbesar.transaction_type === "income" ? "masuk" : "keluar",
+          nominal: Number(terbesar.amount || 0)
+        } : { judul: "-", jenis: "-", nominal: 0 },
+        pendingJumlah: pending.length,
+        pendingTotal: sum(pending)
+      },
+      iuran: {
+        kkLunas, kkSebagian, kkBelumBayar,
+        totalTunggakan: base.totalTunggakan,
+        tunggakanPerKategori: [...arrearsByCat.entries()]
+          .map(([kategori, nominal]) => ({ kategori: kategori.slice(0, 80), nominal }))
+          .sort((a, b) => b.nominal - a.nominal).slice(0, 10),
+        tunggakanKelompokUmur: Object.entries(ageGroups)
+          .map(([kelompok, jumlahKK]) => ({ kelompok, jumlahKK })),
+        persenTertagih: totalDueAll > 0 ? Math.round((totalPaidAll / totalDueAll) * 100) : 0
+      },
+      warga: {
+        totalKK: base.totalKK,
+        totalWarga: base.totalWarga,
+        perStatusTinggal: [...perStatus.entries()].map(([status, jumlahKK]) => ({ status, jumlahKK })).slice(0, 12),
+        perKlasifikasi: [...perKlasifikasi.entries()].map(([klasifikasi, jumlahKK]) => ({ klasifikasi, jumlahKK })).slice(0, 12),
+        jumlahJanda,
+        jumlahLansia: lansia
+      },
+      agenda: { agendaTerdekat, rondaBulanIni }
     }
   };
 }
@@ -11120,10 +11267,12 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
   else hubMessages.push({ role: "user", content: enrichedQuery });
   try {
     const isResearch = route === "smart_search";
+    const isReport = !isResearch && isNawakReportRequest(query);
     const hub = await askNawakHub({
       messages: hubMessages.slice(-20),
       skill: nawakHubSkillForRoute(route, query),
-      context: buildNawakHubAggregateContext(),
+      context: isReport ? buildNawakHubRichContext() : buildNawakHubAggregateContext(),
+      contextLevel: isReport ? "rich" : "basic",
       surface: isResearch ? "research" : "chat",
       query: isResearch ? String(query || "").trim() : "",
       abortSignal,
