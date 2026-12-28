@@ -3561,6 +3561,237 @@ function strSim(a, b) {
   return 1 - dp[m][n] / Math.max(m, n);
 }
 
+// ===== Fase 3c: impor KK lokal dikeraskan =====
+// NIK/data KK tidak pernah dikirim ke NawakAi master / nawak-ai lama.
+// Preview hanya di memori sesi (tidak masuk riwayat/localStorage),
+// bisa edit/hapus baris, duplikat ditandai, eksekusi RPC atomik per KK
+// dengan import_jobs + receipt per KK + audit (migration 019).
+function canImportKKLocal() {
+  return ["developer_admin", "pak_rt", "wakil_rt"].includes(state.profile?.role || "");
+}
+function normalizeImportBirthDate(raw) {
+  if (raw instanceof Date && !isNaN(raw)) return raw.toISOString().slice(0, 10);
+  const s = String(raw ?? "").trim();
+  if (!s) return "";
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  if (/^\d{5}$/.test(s)) { // serial Excel
+    const d = new Date(Date.UTC(1899, 11, 30) + Number(s) * 86400000);
+    if (!isNaN(d)) return d.toISOString().slice(0, 10);
+  }
+  return s;
+}
+function normalizeImportRow(row) {
+  const pick = (...keys) => {
+    for (const k of keys) if (row && row[k] !== undefined && String(row[k]).trim() !== "") return row[k];
+    return "";
+  };
+  const genderRaw = String(pick("Jenis Kelamin", "gender")).trim().toLowerCase();
+  const statusRaw = String(pick("Status Tinggal", "residence_status")).trim();
+  return {
+    household_number: String(pick("Nomor KK", "KK", "no_kk", "household_number")).replace(/\D/g, "").slice(0, 16),
+    address: String(pick("Alamat", "address")).trim() || getActiveTenant().addressDefault || "",
+    residence_status: ["Permanen", "Kontrak", "Kost"].includes(statusRaw) ? statusRaw : "Permanen",
+    nik: String(pick("NIK", "nik")).replace(/\D/g, "").slice(0, 16),
+    full_name: String(pick("Nama Lengkap", "Nama", "full_name")).trim().replace(/\s+/g, " "),
+    birth_place: String(pick("Tempat Lahir", "birth_place")).trim(),
+    birth_date: normalizeImportBirthDate(pick("Tanggal Lahir", "birth_date")),
+    gender: genderRaw.startsWith("p") || genderRaw.includes("perempuan") || genderRaw.includes("wanita") ? "Perempuan" : "Laki-laki",
+    religion: String(pick("Agama", "religion")).trim() || "Islam",
+    family_relationship: String(pick("Hubungan Keluarga", "family_relationship")).trim() || "Lainnya",
+    phone: String(pick("No HP", "No. HP", "phone")).trim().replace(/[^\d+]/g, "")
+  };
+}
+function annotateImportRows(rows) {
+  const existingKKs = new Set((state.households || []).map(h => String(h.household_number || "").trim()).filter(Boolean));
+  const existingNameDob = new Set((state.residents || []).map(r =>
+    `${String(r.full_name || "").trim().toLowerCase()}|${String(r.birth_date || "").slice(0, 10)}`));
+  const seenNik = new Set(), seenNameDob = new Set();
+  (rows || []).forEach(r => {
+    r._issues = []; r._warnings = [];
+    if (!/^\d{16}$/.test(r.household_number)) r._issues.push("Nomor KK harus 16 digit");
+    else if (existingKKs.has(r.household_number)) r._warnings.push("KK sudah terdaftar, anggota baru ditambah ke KK ini");
+    if (!r.full_name) r._issues.push("Nama kosong");
+    if (!r.nik) r._warnings.push("NIK kosong");
+    else {
+      const v = validateIndonesianNik(r.nik, { required: false, batchNiks: seenNik });
+      if (!v.valid) r._issues.push(v.error || "NIK tidak valid/duplikat");
+      seenNik.add(r.nik);
+    }
+    if (r.birth_date) {
+      const d = new Date(r.birth_date + "T00:00:00Z");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(r.birth_date) || isNaN(d) || d.toISOString().slice(0, 10) !== r.birth_date) r._issues.push("Tanggal lahir tidak valid");
+      else if (r.birth_date > getWibTodayIso()) r._issues.push("Tanggal lahir masa depan");
+    } else r._warnings.push("Tanggal lahir kosong");
+    if (r.full_name && r.birth_date) {
+      const key = `${r.full_name.toLowerCase()}|${r.birth_date}`;
+      if (existingNameDob.has(key)) r._issues.push("Nama + tanggal lahir sudah terdaftar");
+      else if (seenNameDob.has(key)) r._issues.push("Nama + tanggal lahir ganda di file ini");
+      seenNameDob.add(key);
+    }
+  });
+  return rows;
+}
+function buildKKImportPreview(rows, source) {
+  const normalized = annotateImportRows((rows || []).map(normalizeImportRow).filter(r => r.full_name || r.nik || r.household_number));
+  return {
+    job_id: (crypto.randomUUID ? crypto.randomUUID() : `job-${Date.now()}-${Math.random().toString(16).slice(2)}`),
+    tenant_id: getActiveTenant().id,
+    source: source || "lokal",
+    status: "preview",
+    total_rows: normalized.length,
+    rows: normalized
+  };
+}
+function importPreviewCounts(preview) {
+  const rows = preview?.rows || [];
+  return {
+    total: rows.length,
+    kk: new Set(rows.map(r => r.household_number).filter(Boolean)).size,
+    blocking: rows.filter(r => (r._issues || []).length).length,
+    warnings: rows.filter(r => (r._warnings || []).length).length
+  };
+}
+function renderKKImportPreviewHtml(preview, scope) {
+  if (!preview) return "";
+  const rows = preview.rows || [];
+  if (preview.status !== "preview" || !rows.length) {
+    const txt = preview.status === "executed" ? "Impor KK selesai diproses. Data pratinjau tidak disimpan di riwayat."
+      : preview.status === "partial" ? "Impor KK selesai sebagian. Periksa laporan di atas; data pratinjau tidak disimpan di riwayat."
+      : "Pratinjau impor KK tidak lagi tersedia di sesi ini. Unggah file lagi untuk mengimpor.";
+    return `<div class="w-full p-3 rounded-2xl border text-[11px]" style="background: var(--ng-bg, #f8fafc); border-color: var(--ng-border, #e2e8f0); color: var(--ng-done-step, #64748b);">${escHtml(txt)}</div>`;
+  }
+  const c = importPreviewCounts(preview);
+  const inputCls = "w-full rounded-lg border px-2 py-1.5 text-[11px] outline-none bg-white text-slate-800";
+  const relOptions = ["Kepala Keluarga", "Istri", "Suami", "Anak", "Orang Tua", "Famili Lain", "Lainnya"];
+  const rowHtml = rows.map((r, i) => `
+    <div class="p-2.5 rounded-xl border space-y-1.5 ${(r._issues || []).length ? "border-rose-300 bg-rose-50" : "border-slate-200 bg-white"}">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] font-bold text-slate-500">Baris ${i + 1}</span>
+        <button type="button" data-import-delete="${scope}:${i}" class="text-[10px] font-bold text-rose-600">Hapus baris</button>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <label class="col-span-2"><span class="text-[10px] font-semibold text-slate-500">Nama Lengkap</span>
+          <input data-import-field="${scope}:${i}:full_name" value="${escHtml(r.full_name)}" class="${inputCls}" /></label>
+        <label><span class="text-[10px] font-semibold text-slate-500">Nomor KK</span>
+          <input data-import-field="${scope}:${i}:household_number" inputmode="numeric" maxlength="16" value="${escHtml(r.household_number)}" class="${inputCls}" /></label>
+        <label><span class="text-[10px] font-semibold text-slate-500">NIK</span>
+          <input data-import-field="${scope}:${i}:nik" inputmode="numeric" maxlength="16" value="${escHtml(r.nik)}" class="${inputCls}" /></label>
+        <label><span class="text-[10px] font-semibold text-slate-500">Tanggal Lahir</span>
+          <input type="date" data-import-field="${scope}:${i}:birth_date" value="${escHtml(r.birth_date)}" class="${inputCls}" /></label>
+        <label><span class="text-[10px] font-semibold text-slate-500">Hubungan</span>
+          <select data-import-field="${scope}:${i}:family_relationship" class="${inputCls}">
+            ${[...new Set([...relOptions, r.family_relationship])].map(o => `<option ${o === r.family_relationship ? "selected" : ""}>${escHtml(o)}</option>`).join("")}
+          </select></label>
+        <label><span class="text-[10px] font-semibold text-slate-500">Jenis Kelamin</span>
+          <select data-import-field="${scope}:${i}:gender" class="${inputCls}">
+            <option ${r.gender === "Laki-laki" ? "selected" : ""}>Laki-laki</option>
+            <option ${r.gender === "Perempuan" ? "selected" : ""}>Perempuan</option>
+          </select></label>
+        <label><span class="text-[10px] font-semibold text-slate-500">No HP</span>
+          <input data-import-field="${scope}:${i}:phone" value="${escHtml(r.phone)}" class="${inputCls}" /></label>
+        <label class="col-span-2"><span class="text-[10px] font-semibold text-slate-500">Alamat</span>
+          <input data-import-field="${scope}:${i}:address" value="${escHtml(r.address)}" class="${inputCls}" /></label>
+      </div>
+      ${(r._issues || []).map(x => `<div class="text-[10.5px] font-semibold text-rose-600">⛔ ${escHtml(x)}</div>`).join("")}
+      ${(r._warnings || []).map(x => `<div class="text-[10.5px] font-semibold text-amber-600">⚠ ${escHtml(x)}</div>`).join("")}
+    </div>`).join("");
+  return `<div class="w-full p-3 rounded-2xl border space-y-2" style="background: var(--ng-bg, #f8fafc); border-color: var(--ng-border, #e2e8f0);">
+    <div class="text-[11px] font-bold text-slate-800">Pratinjau Impor KK — lokal, belum tersimpan</div>
+    <div class="text-[11px] text-slate-600">${c.total} baris • ${c.kk} KK • ${c.blocking} baris bermasalah • ${c.warnings} peringatan. Data KK tidak dikirim ke NawakAi master. Edit/hapus baris bermasalah, lalu jalankan impor. Eksekusi atomik per KK: satu KK gagal tidak membuat KK itu setengah masuk.</div>
+    <div class="space-y-2 max-h-[55vh] overflow-y-auto pr-0.5">${rowHtml}</div>
+    <div class="flex flex-wrap gap-1.5">
+      <button type="button" data-import-execute="${scope}" ${c.blocking || !c.total ? "disabled" : ""} class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold disabled:opacity-40">Jalankan Impor (${c.total} warga)</button>
+      <button type="button" data-import-cancel="${scope}" class="px-3.5 py-1.5 rounded-full border border-slate-300 text-[11px] font-semibold text-slate-700">Batalkan</button>
+    </div>
+  </div>`;
+}
+function readKKImportPreviewFromDom(preview, scope) {
+  (preview.rows || []).forEach((r, i) => {
+    document.querySelectorAll(`[data-import-field^="${scope}:${i}:"]`).forEach(el => {
+      const field = el.getAttribute("data-import-field").split(":")[2];
+      r[field] = String(el.value || "").trim();
+    });
+    r.household_number = String(r.household_number || "").replace(/\D/g, "").slice(0, 16);
+    r.nik = String(r.nik || "").replace(/\D/g, "").slice(0, 16);
+  });
+  annotateImportRows(preview.rows);
+  return preview;
+}
+async function executeKKImportPreview(preview) {
+  if (!canImportKKLocal()) throw new Error("Impor KK hanya untuk Developer, Pak RT, dan Wakil RT.");
+  if (preview.tenant_id !== getActiveTenant().id) throw new Error("Pratinjau ini untuk tenant lain.");
+  annotateImportRows(preview.rows);
+  const c = importPreviewCounts(preview);
+  if (!c.total) throw new Error("Tidak ada baris untuk diimpor.");
+  if (c.blocking) throw new Error(`${c.blocking} baris masih bermasalah/duplikat. Edit atau hapus dulu.`);
+  const groups = new Map();
+  preview.rows.forEach(r => {
+    if (!groups.has(r.household_number)) groups.set(r.household_number, []);
+    groups.get(r.household_number).push(r);
+  });
+  let inserted = 0, newKK = 0, duplicateKK = 0;
+  const failures = [];
+  for (const [kk, members] of groups) {
+    const first = members[0];
+    const { data, error } = await db.rpc("execute_kk_import", {
+      p_job_id: preview.job_id,
+      p_household: { household_number: kk, address: first.address, residence_status: first.residence_status },
+      p_residents: members.map(({ _issues, _warnings, household_number, address, residence_status, ...rest }) => rest),
+      p_source: preview.source
+    });
+    if (error) {
+      const msg = /42883|could not find the function|schema cache/i.test(error.message || "")
+        ? "Migration 019 impor KK belum dijalankan di tenant ini." : (error.message || "Gagal");
+      failures.push(`KK …${kk.slice(-4)}: ${msg}`);
+      continue;
+    }
+    if (data?.duplicate) duplicateKK++;
+    else { inserted += Number(data?.inserted_count || 0); if (data?.household_created) newKK++; }
+  }
+  try { await db.rpc("complete_kk_import_job", { p_job_id: preview.job_id, p_failed_households: failures.length }); } catch (_) {}
+  preview.status = failures.length ? "partial" : "executed";
+  const keptRows = preview.rows.length;
+  preview.rows = [];
+  await loadAllData(true);
+  return { inserted, newKK, duplicateKK, failures, totalRows: keptRows, totalKK: groups.size };
+}
+function showKKImportPreviewModal(preview, onDone) {
+  const renderModal = () => {
+    openModal(`<div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl p-4 space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-slate-800">Impor KK / Warga</h3>
+      <button id="closeModalBtn" type="button">✕</button></div>
+      ${renderKKImportPreviewHtml(preview, "modal")}
+    </div>`);
+    document.querySelectorAll('[data-import-field^="modal:"]').forEach(el => {
+      el.addEventListener("change", () => { readKKImportPreviewFromDom(preview, "modal"); renderModal(); });
+    });
+    document.querySelectorAll('[data-import-delete^="modal:"]').forEach(btn => {
+      btn.onclick = () => {
+        readKKImportPreviewFromDom(preview, "modal");
+        preview.rows.splice(Number(btn.getAttribute("data-import-delete").split(":")[1]), 1);
+        annotateImportRows(preview.rows); renderModal();
+      };
+    });
+    const cancel = document.querySelector('[data-import-cancel="modal"]');
+    if (cancel) cancel.onclick = () => closeModal();
+    const execBtn = document.querySelector('[data-import-execute="modal"]');
+    if (execBtn) execBtn.onclick = async () => {
+      readKKImportPreviewFromDom(preview, "modal");
+      execBtn.disabled = true; execBtn.textContent = "Mengimpor...";
+      try {
+        const res = await executeKKImportPreview(preview);
+        closeModal();
+        showToast(`Impor selesai: ${res.inserted} warga, ${res.newKK} KK baru${res.failures.length ? `, ${res.failures.length} KK gagal` : ""}.`);
+        if (res.failures.length) alert("KK yang gagal (tidak setengah masuk):\n" + res.failures.join("\n"));
+        if (onDone) onDone(res);
+      } catch (err) { showToast(err?.message || "Impor gagal."); renderModal(); }
+    };
+  };
+  renderModal();
+}
+
 function compareRowsWithWargaKITA(rows, rawText = "") {
   const existingKKs = new Set(state.households.map(h => String(h.household_number || "").trim()).filter(Boolean));
   const existingNiks = new Set(state.residents.map(r => String(r.nik || "").trim()).filter(Boolean));
@@ -3829,7 +4060,7 @@ function loadNawakHistory(uid) {
 function saveNawakHistory(uid, msgs) {
   if (!uid) return;
   try {
-    const clean = (msgs || []).filter(m => m && !m.isLoading).slice(-40);
+    const clean = (msgs || []).filter(m => m && !m.isLoading).slice(-40).map(m => m.importPreview ? { ...m, confirmImport: false, importPreview: { job_id: m.importPreview.job_id, source: m.importPreview.source, status: m.importPreview.status, total_rows: m.importPreview.total_rows, rows: [] } } : m);
     localStorage.setItem(tKey("nawak_history_" + uid), JSON.stringify(clean));
   } catch (_) {}
 }
@@ -9098,7 +9329,7 @@ function showDatabaseSheet() {
           ? `<button id="exportWargaExcelBtn" type="button" class="h-11 px-2 rounded-2xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 flex items-center justify-center gap-1.5">${IC.table("w-4 h-4 shrink-0")}<span>${escHtml(tr("btn_export_excel"))}</span></button>`
           : `<span class="h-11 px-2 rounded-2xl m3-tonal-surface text-slate-400 text-xs font-medium flex items-center justify-center">${escHtml(tr("btn_export_off"))}</span>`}
       </div>
-      ${perms.canAddWarga ? `
+      ${canImportKKLocal() ? `
         <label class="w-full h-11 btn-accent text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
           ${IC.upload("w-4 h-4 shrink-0")}
           <span>${escHtml(tr("btn_import_mass"))}</span>
@@ -14397,7 +14628,7 @@ function showNawakAIModal(originX = 0, originY = 120) {
             ${(!m.isLoading || (m.text && m.text.trim())) ? `
               <div class="nawak-step-enter nawak-bot-unboxed w-full text-[13.5px] leading-relaxed space-y-2.5">
                 <div class="whitespace-pre-line m-0">${formatNawakMarkdown(m.text)}</div>
-                ${(m.docArtifact || m.copyText || m.openBdayCard || m.openExport || m.confirmImport || m.confirmAction || m.proposedAction || (m.quickNav && m.quickNav.length) || (m.followUps && m.followUps.length)) ? `
+                ${(m.docArtifact || m.copyText || m.openBdayCard || m.openExport || m.importPreview || m.confirmAction || m.proposedAction || (m.quickNav && m.quickNav.length) || (m.followUps && m.followUps.length)) ? `
                   <div class="flex flex-wrap gap-1.5 pt-1">
                     ${m.docArtifact ? `
                       <div class="nawak-doc-card">
@@ -14410,7 +14641,7 @@ function showNawakAIModal(originX = 0, originY = 120) {
                       </div>
                     ` : ''}
                     ${m.proposedAction ? renderNawakProposedAction(m, idx) : ''}
-                    ${m.confirmImport ? `<button type="button" data-nawak-do-import="1" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1">${IC.check("w-3 h-3")} Jalankan Impor Sekarang</button>` : ''}
+                    ${m.importPreview ? renderKKImportPreviewHtml(m.importPreview, "chat" + idx) : ''}
                     ${m.confirmAction ? `<button type="button" data-nawak-exec="${idx}" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1">${IC.check("w-3 h-3")} ${escHtml(m.confirmAction.label)}</button>` : ''}
                     ${m.openExport ? `
                       <div class="w-full p-3 rounded-2xl border space-y-2.5" style="background: var(--ng-bg); border-color: var(--ng-border);">
@@ -14891,20 +15122,13 @@ function showNawakAIModal(originX = 0, originY = 120) {
         state.nawakMessages.push({ role: "user", text: promptText, attachmentName: att.name, attachmentPreviewUrl: receiptIntent ? "" : (att.previewUrl || "") });
 
         const formatCompareResult = (rows, sourceLabel, rawText = "") => {
-          const { alreadyExists, newRows } = compareRowsWithWargaKITA(rows, rawText);
-          if (newRows.length === 0) {
-            pendingImportRows = null;
-            return {
-              text: `${sourceLabel}\n\n• Cek Database WargaKITA: Ditemukan ${rows.length} baris data warga, semuanya sudah terdaftar di WargaKITA (${alreadyExists.length} cocok) sehingga tidak diduplikasi.`,
-              confirmImport: false
-            };
-          }
-          pendingImportRows = newRows;
-          const skipTxt = alreadyExists.length > 0 ? `\n• Sudah terdaftar (dilewati): ${alreadyExists.length} warga (${alreadyExists.slice(0, 4).map(x => x.nama).join(", ")}${alreadyExists.length > 4 ? ", ..." : ""})` : "";
-          const newPreview = newRows.slice(0, 5).map(r => r["Nama Lengkap"] || r["Nama"] || "-").join(", ");
+          const preview = buildKKImportPreview(rows, "lampiran-lokal");
+          const c = importPreviewCounts(preview);
+          pendingImportRows = null;
           return {
-            text: `${sourceLabel}\n\n📥 Data Warga Siap Masuk Database:\n• Data baru siap input: ${newRows.length} warga (${newPreview}${newRows.length > 5 ? ", ..." : ""})${skipTxt}\n\nKlik tombol di bawah jika Anda ingin memasukkan data baru ini ke database WargaKITA:`,
-            confirmImport: canNawakImport
+            text: `${sourceLabel}\n\n📥 Pratinjau impor KK lokal: ${c.total} baris, ${c.kk} KK, ${c.blocking} baris bermasalah/duplikat, ${c.warnings} peringatan.\nData KK dibaca lokal dan tidak dikirim ke NawakAi master. Periksa/edit/hapus baris di bawah, lalu jalankan impor.`,
+            confirmImport: false,
+            importPreview: canNawakImport ? preview : null
           };
         };
 
@@ -15009,14 +15233,41 @@ function showNawakAIModal(originX = 0, originY = 120) {
 
         const qLow = promptText.toLowerCase();
         const isExtractMode = qLow.includes("import") || qLow.includes("input") || qLow.includes("lebok") || qLow.includes("masukkan") || qLow.includes("kk") || qLow.includes("warga") || qLow.includes("database");
+        // Fase 3c: lampiran KK/warga dibaca lokal saja. File, teks OCR,
+        // dan NIK tidak dikirim ke nawak-ai lama / master.
+        const sixteenDigitCount = new Set(String(extractedText || "").match(/\b\d{16}\b/g) || []).size;
+        const kkLocalIntent = isExtractMode || looksLikeWargaRows(localRows) || sixteenDigitCount >= 2;
+        if (kkLocalIntent) {
+          steps.forEach(s2 => { s2.done = true; });
+          steps.push({ label: "Selesai", done: true, kind: "done" });
+          if (!canNawakImport) {
+            state.nawakMessages[msgIdx] = { role: "assistant", isLoading: false, steps, processSummary: "Selesai • Data Lokal", text: "Impor KK hanya untuk Developer, Pak RT, dan Wakil RT. Lampiran tidak dikirim ke mana pun.", routeLabel: "Lokal • Instan" };
+          } else {
+            let rowsLocal = looksLikeWargaRows(localRows) ? localRows : [];
+            if (!rowsLocal.length && extractedText) {
+              const rawParsed = parseRawImportText(extractedText);
+              rowsLocal = rawParsed.length ? rawParsed : (parseKKTextToRows(extractedText, "").rows || []);
+            }
+            if (rowsLocal.length) {
+              const cmp = formatCompareResult(rowsLocal, `Dokumen "${att.name}" dibaca lokal (OCR/parser perangkat).`);
+              state.nawakMessages[msgIdx] = { role: "assistant", isLoading: false, steps, processSummary: "Selesai • Impor KK Lokal", text: cmp.text, confirmImport: false, importPreview: cmp.importPreview, routeLabel: "Lokal • Instan" };
+            } else {
+              state.nawakMessages[msgIdx] = { role: "assistant", isLoading: false, steps, processSummary: "Selesai • Data Lokal", text: `Data KK pada "${att.name}" belum terbaca lokal dengan jelas, jadi tidak diimpor dan tidak dikirim ke NawakAi master. Coba foto/scan lebih jelas, PDF teks, atau Excel/CSV template.`, routeLabel: "Lokal • Instan" };
+            }
+          }
+          saveNawakHistory(state.profile?.id, state.nawakMessages);
+          renderNawakBody();
+          const scKK = document.getElementById("nawakChatScroll"); if (scKK) scKK.scrollTop = scKK.scrollHeight;
+          return;
+        }
         const aiQuery = extractedText
-          ? `${promptText}\n\n[DATA & ISI FILE "${att.name}"]\n${extractedText.slice(0, 14000)}\n\nInstruksi: Sajikan data penting dari file di atas secara terstruktur, berikan rangkuman dan kesimpulan detailnya. Jika ada data warga/KK yang bisa diinput ke database, sebutkan juga secara jelas.`
+          ? `${promptText}\n\n[DATA & ISI FILE "${att.name}"]\n${extractedText.slice(0, 14000).replace(/\b\d{16}\b/g, "[nomor 16 digit disamarkan]")}\n\nInstruksi: Sajikan data penting dari file di atas secara terstruktur, berikan rangkuman dan kesimpulan detailnya. Jika ada data warga/KK yang bisa diinput ke database, sebutkan juga secara jelas.`
           : `${promptText}\n\nInstruksi: Baca lampiran "${att.name}" secara teliti, sajikan data di dalamnya, lalu buat rangkuman dan kesimpulan yang detail.`;
 
         let handled = false;
         try {
           const payload = {
-            mode: isExtractMode ? "extract_kk" : "chat",
+            mode: "chat",
             query: aiQuery,
             userName: state.profile?.display_name || "Pengurus",
             userRole: state.profile?.role || "pengurus",
@@ -15046,10 +15297,10 @@ function showNawakAIModal(originX = 0, originY = 120) {
             if (!steps.some(s => s.kind === "done")) steps.push({ kind: "done", label: "Selesai", done: true });
             const attSummary = `Selesai • Analisis ${att.name}`;
             state.nawakEngineStatus = "Gemini AI Aktif";
-            const detectedRows = (Array.isArray(data.rows) && data.rows.length > 0) ? data.rows : (looksLikeWargaRows(localRows) ? localRows : []);
+            const detectedRows = []; // fase 3c: baris warga dari server lama tidak dipakai untuk impor
             if (canNawakImport && detectedRows.length > 0) {
               const cmp = formatCompareResult(detectedRows, String(data.reply || `Dokumen "${att.name}" wis diwoco & dirangkum!`), extractedText);
-              state.nawakMessages[msgIdx] = { role: "assistant", isLoading: false, steps, processSummary: attSummary, text: cmp.text, confirmImport: cmp.confirmImport, copyText: String(data.copyText || "") };
+              state.nawakMessages[msgIdx] = { role: "assistant", isLoading: false, steps, processSummary: attSummary, text: cmp.text, confirmImport: false, importPreview: cmp.importPreview, copyText: String(data.copyText || "") };
             } else {
               const ocrRec = extractReceiptDetailsFromText(String(data.reply || "") + "\n" + extractedText, att.name);
               state.nawakMessages[msgIdx] = {
@@ -15086,7 +15337,7 @@ function showNawakAIModal(originX = 0, originY = 120) {
             if (!steps.some(s => s.kind === "done")) steps.push({ label: "Selesai", done: true, kind: "done" });
             if (canNawakImport && looksLikeWargaRows(localRows)) {
               const cmp = formatCompareResult(localRows, buildLocalFileSummary(att, extractedText), extractedText);
-              state.nawakMessages[msgIdx] = { role: "assistant", isLoading: false, steps, text: cmp.text, confirmImport: cmp.confirmImport };
+              state.nawakMessages[msgIdx] = { role: "assistant", isLoading: false, steps, text: cmp.text, confirmImport: false, importPreview: cmp.importPreview };
             } else if (extractedText && extractedText.trim().length > 5) {
               const ocrRec = extractReceiptDetailsFromText(extractedText, att.name);
               state.nawakMessages[msgIdx] = {
@@ -15194,12 +15445,15 @@ function showNawakAIModal(originX = 0, originY = 120) {
       if (canNawakImport && !/^smart_/.test(classifyNawakRoute(clean))) {
         const rawRows = parseRawImportText(clean);
         if (rawRows.length > 0 && isLikelyRawWargaImportText(clean)) {
-          pendingImportRows = rawRows;
+          pendingImportRows = null;
+          const rawPreview = buildKKImportPreview(rawRows, "teks-chat-lokal");
+          const rawCounts = importPreviewCounts(rawPreview);
           state.nawakMessages.push({ role: "user", text: clean });
           state.nawakMessages.push({
             role: "assistant",
-            text: `Data mentah wis kebaca, Sam! Ketemu ${rawRows.length} baris data warga siap dilebokno langsung nang database WargaKITA. Pencet tombol nang ngisor iki:`,
-            confirmImport: true
+            text: `Data mentah kebaca lokal, Sam: ${rawCounts.total} baris, ${rawCounts.kk} KK, ${rawCounts.blocking} baris bermasalah/duplikat. Periksa/edit/hapus di pratinjau bawah, data tidak dikirim ke master.`,
+            confirmImport: false,
+            importPreview: rawPreview
           });
           saveNawakHistory(state.profile?.id, state.nawakMessages);
           renderNawakBody();
@@ -16356,49 +16610,58 @@ function showNawakAIModal(originX = 0, originY = 120) {
       input.addEventListener("input", syncCashApprove);
       syncCashApprove();
     });
-    document.querySelectorAll("[data-nawak-do-import]").forEach(b => b.onclick = async () => {
-      if (!pendingImportRows || !pendingImportRows.length) return showToast("Tidak ada data file yang menunggu import.");
-      b.disabled = true; b.textContent = "Mengimport...";
-      const kkMap = new Map(state.households.map(h => [String(h.household_number || "").trim(), h]));
-      const existingNiks = new Set(state.residents.map(r => String(r.nik || "").trim()).filter(Boolean));
-      let addedCount = 0, newKKCount = 0, skippedCount = 0;
-      for (const row of pendingImportRows) {
-        const kkNum = String(row["Nomor KK"] || row["KK"] || row["no_kk"] || "").trim();
-        const nik = String(row["NIK"] || row["nik"] || "").replace(/\D/g, "").trim();
-        const fullName = String(row["Nama Lengkap"] || row["Nama"] || row["full_name"] || "").trim();
-        if (!kkNum || !fullName) { skippedCount++; continue; }
-        if (nik) {
-          const nikRes = validateIndonesianNik(nik, { required: false, batchNiks: existingNiks });
-          if (!nikRes.valid) { skippedCount++; continue; }
+    // Fase 3c: binding pratinjau impor KK di chat (edit/hapus/eksekusi).
+    document.querySelectorAll('[data-import-field^="chat"]').forEach(el => {
+      el.addEventListener("change", () => {
+        const scope = el.getAttribute("data-import-field").split(":")[0];
+        const idx = Number(scope.replace("chat", ""));
+        const preview = state.nawakMessages[idx]?.importPreview;
+        if (!preview) return;
+        readKKImportPreviewFromDom(preview, scope);
+        renderNawakBody();
+      });
+    });
+    document.querySelectorAll('[data-import-delete^="chat"]').forEach(btn => {
+      btn.onclick = () => {
+        const [scope, rowIdx] = btn.getAttribute("data-import-delete").split(":");
+        const idx = Number(scope.replace("chat", ""));
+        const preview = state.nawakMessages[idx]?.importPreview;
+        if (!preview) return;
+        readKKImportPreviewFromDom(preview, scope);
+        preview.rows.splice(Number(rowIdx), 1);
+        annotateImportRows(preview.rows);
+        renderNawakBody();
+      };
+    });
+    document.querySelectorAll('[data-import-cancel^="chat"]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.getAttribute("data-import-cancel").replace("chat", ""));
+        const preview = state.nawakMessages[idx]?.importPreview;
+        if (preview) { preview.status = "cancelled"; preview.rows = []; }
+        saveNawakHistory(state.profile?.id, state.nawakMessages);
+        renderNawakBody();
+      };
+    });
+    document.querySelectorAll('[data-import-execute^="chat"]').forEach(btn => {
+      btn.onclick = async () => {
+        const scope = btn.getAttribute("data-import-execute");
+        const idx = Number(scope.replace("chat", ""));
+        const preview = state.nawakMessages[idx]?.importPreview;
+        if (!preview) return showToast("Pratinjau impor tidak tersedia.");
+        readKKImportPreviewFromDom(preview, scope);
+        btn.disabled = true; btn.textContent = "Mengimpor...";
+        try {
+          const res = await executeKKImportPreview(preview);
+          state.nawakMessages.push({
+            role: "assistant",
+            text: `Impor KK selesai: ${res.inserted} warga masuk, ${res.newKK} KK baru${res.duplicateKK ? `, ${res.duplicateKK} KK sudah pernah diproses (tidak diduplikasi)` : ""}${res.failures.length ? `\nKK gagal (tidak setengah masuk):\n${res.failures.join("\n")}` : ""}`
+          });
+        } catch (err) {
+          showToast(err?.message || "Impor gagal.");
         }
-        let hh = kkMap.get(kkNum);
-        if (!hh) {
-          const addr = String(row["Alamat"] || DEFAULT_ADDRESS_TEMPLATE).trim() || DEFAULT_ADDRESS_TEMPLATE;
-          const st = String(row["Status Tinggal"] || "Permanen").trim();
-          const resStatus = ["Permanen", "Kontrak", "Kost"].includes(st) ? st : "Permanen";
-          const { data: createdHH, error: hhErr } = await db.from("households").insert({ household_number: kkNum, address: addr, residence_status: resStatus, is_active: true }).select("id,household_number").single();
-          if (hhErr || !createdHH) { skippedCount++; continue; }
-          hh = createdHH; kkMap.set(kkNum, hh); newKKCount++;
-        }
-        const rel = String(row["Hubungan Keluarga"] || "Lainnya").trim() || "Lainnya";
-        const { data: createdRes, error: resErr } = await db.from("residents").insert({
-          household_id: hh.id, nik: nik || null, full_name: fullName,
-          birth_place: String(row["Tempat Lahir"] || "").trim() || null,
-          birth_date: String(row["Tanggal Lahir"] || "").trim() || null,
-          gender: String(row["Jenis Kelamin"] || "Laki-laki").trim() || "Laki-laki",
-          religion: String(row["Agama"] || "Islam").trim() || "Islam",
-          family_relationship: rel, phone: String(row["No HP"] || row["No. HP"] || "").trim() || null, is_active: true
-        }).select("id,family_relationship").single();
-        if (resErr) { skippedCount++; continue; }
-        if (nik) existingNiks.add(nik);
-        if (rel === "Kepala Keluarga" && createdRes) await db.from("households").update({ head_resident_id: createdRes.id }).eq("id", hh.id);
-        addedCount++;
-      }
-      pendingImportRows = null;
-      await logUserActivity("Import Massal Warga (NawakAI)", "residents", null, `Import ${addedCount} warga (${newKKCount} KK baru, ${skippedCount} dilewati)`);
-      state.nawakMessages.push({ role: "assistant", text: `Beres Sam! Wis mlebu ${addedCount} warga anyar (${newKKCount} KK baru), ${skippedCount} baris dilewati mergo NIK wis ono utowo ora lengkap.` });
-      await loadAllData(true);
-      renderNawakBody();
+        saveNawakHistory(state.profile?.id, state.nawakMessages);
+        renderNawakBody(); render();
+      };
     });
 
     document.querySelectorAll("[data-nawak-toggle-user]").forEach(btn => btn.onclick = () => {
@@ -20478,6 +20741,7 @@ function bindScreenEvents() {
   if (impInput) impInput.onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    if (!canImportKKLocal()) { showToast("Impor KK hanya untuk Developer, Pak RT, dan Wakil RT."); e.target.value = ""; return; }
     if (!window.XLSX) return showToast("Library Excel sedang dimuat, coba lagi.");
     try {
       const buf = await file.arrayBuffer();
@@ -20485,55 +20749,11 @@ function bindScreenEvents() {
       const sheet = wb.Sheets[wb.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
       if (!rows.length) return showToast("File kosong atau format tidak sesuai.");
-      showToast(`Memproses ${rows.length} baris data...`);
-      const kkMap = new Map(state.households.map(h => [String(h.household_number || "").trim(), h]));
-      const existingNiks = new Set(state.residents.map(r => String(r.nik || "").trim()).filter(Boolean));
-      let addedCount = 0, newKKCount = 0, skippedCount = 0;
-      for (const row of rows) {
-        const kkNum = String(row["Nomor KK"] || row["KK"] || row["no_kk"] || "").trim();
-        const nik = String(row["NIK"] || row["nik"] || "").replace(/\D/g, "").trim();
-        const fullName = String(row["Nama Lengkap"] || row["Nama"] || row["full_name"] || "").trim();
-        if (!kkNum || !fullName) { skippedCount++; continue; }
-        if (nik) {
-          const nikRes = validateIndonesianNik(nik, { required: false, batchNiks: existingNiks });
-          if (!nikRes.valid) { skippedCount++; continue; }
-        }
-        let hh = kkMap.get(kkNum);
-        if (!hh) {
-          const addr = String(row["Alamat"] || DEFAULT_ADDRESS_TEMPLATE).trim() || DEFAULT_ADDRESS_TEMPLATE;
-          const st = String(row["Status Tinggal"] || "Permanen").trim();
-          const resStatus = ["Permanen","Kontrak","Kost"].includes(st) ? st : "Permanen";
-          const { data: createdHH, error: hhErr } = await db.from("households").insert({
-            household_number: kkNum, address: addr, residence_status: resStatus, is_active: true
-          }).select("id,household_number").single();
-          if (hhErr || !createdHH) { skippedCount++; continue; }
-          hh = createdHH;
-          kkMap.set(kkNum, hh);
-          newKKCount++;
-        }
-        const rel = String(row["Hubungan Keluarga"] || "Lainnya").trim() || "Lainnya";
-        const { data: createdRes, error: resErr } = await db.from("residents").insert({
-          household_id: hh.id,
-          nik: nik || null,
-          full_name: fullName,
-          birth_place: String(row["Tempat Lahir"] || "").trim() || null,
-          birth_date: String(row["Tanggal Lahir"] || "").trim() || null,
-          gender: String(row["Jenis Kelamin"] || "Laki-laki").trim() || "Laki-laki",
-          religion: String(row["Agama"] || "Islam").trim() || "Islam",
-          family_relationship: rel,
-          phone: String(row["No HP"] || row["No. HP"] || "").trim() || null,
-          is_active: true
-        }).select("id,family_relationship").single();
-        if (resErr) { skippedCount++; continue; }
-        if (nik) existingNiks.add(nik);
-        if (rel === "Kepala Keluarga" && createdRes) {
-          await db.from("households").update({ head_resident_id: createdRes.id }).eq("id", hh.id);
-        }
-        addedCount++;
-      }
-      await logUserActivity("Import Massal Warga", "residents", null, `Berhasil import ${addedCount} warga (${newKKCount} KK baru, ${skippedCount} dilewati)`);
-      showToast(`Import selesai: ${addedCount} warga ditambahkan, ${newKKCount} KK baru.`);
-      await loadAllData(true);
+      // Fase 3c: Excel juga lewat pratinjau lokal edit/hapus + RPC
+      // atomik per KK, bukan insert per baris langsung.
+      const preview = buildKKImportPreview(rows, "excel-lokal");
+      if (!preview.rows.length) return showToast("Tidak ada baris warga yang terbaca.");
+      showKKImportPreviewModal(preview, () => render());
     } catch (err) {
       showToast("Gagal membaca file import: " + (err?.message || "Format tidak valid"));
     } finally {
