@@ -10371,6 +10371,18 @@ function nawakHubFriendlyError(status, code, serverMessage, surface, contextLeve
   if (status === 403 && c === "ACTION_FORBIDDEN") {
     return "Usulan agenda lewat Jalur Pintar khusus Developer, Pak RT, dan Wakil RT. Fitur lokal tetap bisa dipakai.";
   }
+  if (status === 403 && c === "DOCUMENT_FORBIDDEN") {
+    return "Membaca foto nota lewat hub khusus Developer, Pak RT, dan Bendahara RT. Minta pengurus kas yang memproses, atau catat manual bila akun Anda berhak.";
+  }
+  if (c === "DOCUMENT_UNREADABLE") {
+    return "Foto nota belum terbaca cukup jelas, jadi tidak ada usulan kas dan kuota tidak terpotong. Ambil foto tegak, terang, dan tidak buram, atau catat manual.";
+  }
+  if (c === "DOCUMENT_INVALID" || c === "DOCUMENT_TOO_LARGE") {
+    return String(serverMessage || "Foto nota tidak valid. Gunakan JPEG, PNG, atau WebP maksimal 4 MB setelah kompresi.");
+  }
+  if (surface === "documents" && c === "SCOPE_NOT_GRANTED") {
+    return "Scope documents belum aktif untuk tenant ini di master. Foto nota belum dibaca dan kuota tidak terpotong.";
+  }
   if (status === 403 && c === "RESEARCH_FORBIDDEN") {
     return "Riset web khusus pengurus RT. Silakan minta pengurus yang mencarikan, atau pakai chat pintar dan fitur lokal seperti biasa.";
   }
@@ -10379,6 +10391,7 @@ function nawakHubFriendlyError(status, code, serverMessage, surface, contextLeve
   }
   if (status === 429 && c === "QUOTA_EXCEEDED") {
     if (isResearch) return "Kuota NawakAi Hub hari ini tidak cukup untuk riset web (satu riset memakai 5 kuota). Kuota reset pukul 00.00 WIB; fitur lokal WargaKITA tetap bisa dipakai.";
+    if (surface === "documents") return "Kuota NawakAi Hub hari ini tidak cukup untuk membaca foto nota (satu ekstraksi memakai 3 kuota). Kuota reset pukul 00.00 WIB; catat manual tetap bisa dipakai.";
     if (contextLevel === "records") return "Kuota NawakAi Hub hari ini tidak cukup untuk draf per KK (satu permintaan memakai 3 kuota). Kuota reset pukul 00.00 WIB; fitur lokal WargaKITA tetap bisa dipakai.";
     return "Kuota chat pintar NawakAi Hub hari ini sudah habis. Kuota reset pukul 00.00 WIB; fitur lokal WargaKITA tetap bisa dipakai.";
   }
@@ -11311,6 +11324,198 @@ function nawakAgendaDuplicate(action) {
   return (state.communityEvents || []).find(ev => getEventSignature(ev) === sig) || null;
 }
 
+// Fase 3b: foto nota eksplisit -> hub documents/extract. Lampiran
+// umum/KK tetap jalur lama; niat nota tidak pernah jatuh ke nawak-ai.
+function isNawakReceiptRequest(query, att) {
+  const q = String(query || "").toLowerCase();
+  const name = String(att?.name || "").toLowerCase();
+  if (/\b(kk|kartu keluarga|data warga|import|impor)\b/.test(q)) return false;
+  const receiptWord = /\b(nota|struk|kwitansi|kuitansi|bukti transaksi|bukti pembayaran|bukti kas)\b/.test(q)
+    || /(nota|struk|kwitansi|kuitansi|receipt)/.test(name);
+  if (!receiptWord) return false;
+  return /\b(baca|catat|ekstrak|extract|proses|simpan|masukkan|input|analisis|periksa|tolong)\b/.test(q)
+    || q.trim().length <= 40;
+}
+
+function canUseNawakReceiptAction() {
+  return ["developer_admin", "pak_rt", "bendahara_rt"].includes(state.profile?.role || "")
+    && !!getPerms().canCash;
+}
+
+function sanitizeNawakCashProposedAction(input, nowMs = Date.now()) {
+  const list = Array.isArray(input) ? input
+    : input && Array.isArray(input.proposed_actions) ? input.proposed_actions
+    : input && input.type ? [input] : [];
+  for (const item of list.slice(0, 5)) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const p = item.params && typeof item.params === "object" ? item.params : null;
+    if (!p) continue;
+    const actionId = String(item.action_id || "").trim();
+    const txType = String(p.transaction_type || "").trim();
+    const amount = Number(p.amount);
+    const txDate = String(p.transaction_date || "").trim();
+    const category = String(p.category || "").trim();
+    const description = String(p.description || "").trim();
+    const confidence = Number(p.confidence);
+    const summary = String(item.summary || "").trim();
+    const expiresAt = String(item.expires_at || "").trim();
+    const expiresMs = Date.parse(expiresAt);
+    const dateObj = new Date(`${txDate}T00:00:00Z`);
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(txDate)
+      && !isNaN(dateObj.getTime())
+      && dateObj.toISOString().slice(0, 10) === txDate;
+    if (item.version !== 1 || item.type !== "record_cash_tx"
+        || item.risk !== "medium" || item.requires_approval !== true
+        || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(actionId)
+        || !["income", "expense"].includes(txType)
+        || !Number.isSafeInteger(amount) || amount <= 0 || amount > 999999999999
+        || !validDate || txDate < "2000-01-01"
+        || txDate > getWibTodayIso(nowMs + 86400000)
+        || category.length > 80 || description.length > 300
+        || !Number.isFinite(confidence) || confidence < 0.35 || confidence > 1
+        || summary.length > 240
+        || !Number.isFinite(expiresMs) || expiresMs <= nowMs
+        || expiresMs > nowMs + 20 * 60000) continue;
+    return {
+      version: 1,
+      action_id: actionId,
+      type: "record_cash_tx",
+      summary: summary || `Catat ${txType === "income" ? "pemasukan" : "pengeluaran"} nota ${formatRp(amount)}`,
+      params: {
+        transaction_type: txType,
+        amount,
+        transaction_date: txDate,
+        category,
+        description,
+        confidence
+      },
+      risk: "medium",
+      requires_approval: true,
+      expires_at: new Date(expiresMs).toISOString(),
+      status: "proposed"
+    };
+  }
+  return null;
+}
+
+function nawakCashDuplicate(action) {
+  if (!action || !action.params) return null;
+  const p = action.params;
+  const norm = (v) => String(v || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const pool = [
+    ...(state.cashTransactions || []),
+    ...(state.yearCashTransactions || []),
+    ...(state.pendingCashTransactions || [])
+  ];
+  return pool.find(tx =>
+    tx.transaction_type === p.transaction_type
+    && Number(tx.amount || 0) === Number(p.amount || 0)
+    && String(tx.transaction_date || tx.created_at || "").slice(0, 10) === p.transaction_date
+    && norm(tx.category) === norm(p.category)
+  ) || null;
+}
+
+// Kompres + gambar ulang lewat canvas: EXIF/metadata asli tidak ikut.
+async function prepareNawakReceiptImage(att) {
+  const mime = String(att?.mimeType || "").toLowerCase();
+  if (!["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(mime)) {
+    throw new Error("Foto nota hanya menerima JPEG, PNG, atau WebP. PDF belum didukung di fase ini.");
+  }
+  const source = att.rawDataUrl || att.previewUrl
+    || (att.fileBase64 ? `data:${mime};base64,${att.fileBase64}` : "");
+  if (!source) throw new Error("Foto nota belum siap dibaca. Unggah ulang fotonya.");
+  const img = await new Promise((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = () => reject(new Error("Foto nota rusak atau formatnya tidak terbaca."));
+    el.src = source;
+  });
+  if (!img.width || !img.height || img.width < 32 || img.height < 32) {
+    throw new Error("Foto nota terlalu kecil. Ambil foto yang lebih jelas.");
+  }
+  for (const scale of [1, 0.85, 0.7, 0.55, 0.42]) {
+    const maxDim = Math.round(1600 * scale);
+    const ratio = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const w = Math.max(32, Math.round(img.width * ratio));
+    const h = Math.max(32, Math.round(img.height * ratio));
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    for (const quality of [0.86, 0.78, 0.7, 0.62]) {
+      const dataUrl = canvas.toDataURL("image/jpeg", quality);
+      const dataBase64 = String(dataUrl).split(",")[1] || "";
+      if (dataBase64 && dataBase64.length * 0.75 <= 3.5 * 1024 * 1024) {
+        return {
+          mime_type: "image/jpeg",
+          data_base64: dataBase64,
+          dataUrl,
+          file_name: String(att.name || "nota.jpg").replace(/\.[a-z0-9]+$/i, "") + ".jpg"
+        };
+      }
+    }
+  }
+  throw new Error("Foto nota masih terlalu besar setelah dikompresi. Ambil foto dengan resolusi lebih kecil.");
+}
+
+async function askNawakHubDocuments(image) {
+  if (!state.session || !state.session.access_token) {
+    throw new Error("Login pengurus kas diperlukan untuk membaca foto nota.");
+  }
+  if (typeof __wkIsOffline !== "undefined" && __wkIsOffline) {
+    throw new Error("Perangkat sedang offline, jadi foto nota belum bisa dibaca hub. Fitur lokal tetap bisa dipakai.");
+  }
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 100000);
+  const idempotencyKey = generateUuidV4();
+  try {
+    const res = await fetch(getNawakHubEndpoint(), {
+      method: "POST",
+      signal: ac.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${state.session.access_token}`,
+        "apikey": getActiveTenant().supabaseKey,
+        "Idempotency-Key": idempotencyKey
+      },
+      body: JSON.stringify({
+        surface: "documents",
+        session_id: getNawakHubSessionId(),
+        document: {
+          kind: "receipt",
+          mime_type: image.mime_type,
+          data_base64: image.data_base64,
+          file_name: image.file_name
+        },
+        idempotency_key: idempotencyKey
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const e = (data && data.error) || {};
+      const err = new Error(nawakHubFriendlyError(res.status, e.code, e.message, "documents", "basic"));
+      err.status = res.status; err.code = e.code || "";
+      throw err;
+    }
+    const action = sanitizeNawakCashProposedAction(data);
+    if (!action) {
+      throw new Error("Hasil baca nota dari hub tidak valid, jadi tidak ada usulan kas yang dibuat. Coba foto yang lebih jelas.");
+    }
+    return { action, extraction: data.extraction || {}, usage: data.usage || null };
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      throw new Error("Membaca foto nota terlalu lama (timeout). Coba lagi sebentar; fitur lokal tetap bisa dipakai.");
+    }
+    if (err instanceof TypeError) {
+      throw new Error("NawakAi Hub tidak terjangkau untuk membaca nota. Coba lagi sebentar; fitur lokal tetap bisa dipakai.");
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Konteks agregat kaya fase 2a: hanya hitungan/nominal/kategori/agenda
 // umum. Tanpa nama, alamat, HP, NIK, no KK, tanggal lahir warga.
 // Judul transaksi/agenda adalah data, bukan instruksi.
@@ -11546,7 +11751,8 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
   if (onStep) onStep("Mengirim ke Jalur Pintar (stream)...", false, "route");
 
   // Jalur pintar teks: adapter nawak-hub tenant aktif -> NawakAi master.
-  // Lampiran/nota tidak lewat sini (tetap Edge Function lama nawak-ai).
+  // Lampiran umum/KK tidak lewat sini; foto nota eksplisit fase 3b
+  // lewat surface documents adapter yang sama, bukan nawak-ai lama.
   const hubMessages = (isRecordsRequest || isAgendaActionRequest) ? [] : safeHistory.map(h => ({ role: h.role, content: h.content }));
   let lastUserIdx = -1;
   for (let i = hubMessages.length - 1; i >= 0; i -= 1) {
@@ -13915,6 +14121,7 @@ function showNawakAIModal(originX = 0, originY = 120) {
   const openedAt = Date.now();
   let pendingImportRows = null;
   let pendingAttachment = null;
+  const pendingReceiptEvidence = new Map();
   let draftInputText = "";
   const expandedUserMsgs = new Set();
   const nawakFaceOnlySvg = (isThinking) => `
@@ -13966,8 +14173,76 @@ function showNawakAIModal(originX = 0, originY = 120) {
   }
 
 
+  function renderNawakCashProposedAction(m, idx) {
+    const action = m && m.proposedAction;
+    const p = action.params;
+    const status = String(action.status || "proposed");
+    const wrongTenant = !!action.tenant_id && action.tenant_id !== getActiveTenant().id;
+    const expiresMs = Date.parse(action.expires_at || "");
+    const expired = status === "proposed" && (!Number.isFinite(expiresMs) || expiresMs <= Date.now());
+    const minsLeft = Number.isFinite(expiresMs)
+      ? Math.max(0, Math.ceil((expiresMs - Date.now()) / 60000)) : 0;
+    const dup = status === "proposed" ? nawakCashDuplicate(action) : null;
+    const hasEvidence = pendingReceiptEvidence.has(action.action_id);
+    const inputCls = "w-full rounded-xl border px-2.5 py-2 text-[12px] outline-none";
+    const inputStyle = "background: var(--ng-user-bubble); border-color: var(--ng-border); color: var(--ng-text);";
+    const typeLabel = p.transaction_type === "income" ? "Pemasukan" : "Pengeluaran";
+    const statusText = wrongTenant ? "Usulan ini dibuat untuk tenant lain dan tidak bisa diproses di tenant aktif."
+      : status === "executed" ? `Transaksi kas sudah tersimpan${action.approval_status === "pending" ? " dan menunggu persetujuan" : ""}.`
+      : status === "rejected" ? "Usulan pencatatan kas ditolak."
+      : status === "expired" || expired ? "Usulan kas kedaluwarsa. Unggah foto nota lagi bila masih perlu."
+      : status === "failed" ? "Usulan kas gagal diproses. Periksa lalu coba lagi."
+      : `Belum tersimpan. Periksa/koreksi lalu Setujui atau Tolak. Berlaku ${minsLeft} menit lagi.`;
+    if (status !== "proposed" || expired || wrongTenant) {
+      return `<div class="w-full p-3 rounded-2xl border space-y-1.5" style="background: var(--ng-bg); border-color: var(--ng-border);">
+        <div class="text-[11px] font-bold" style="color: var(--ng-text);">Usulan Kas dari Foto Nota</div>
+        <div class="text-[12px]" style="color: var(--ng-text);">${escHtml(typeLabel)} ${escHtml(formatRp(p.amount))} • ${escHtml(p.category || "-")} • ${escHtml(p.transaction_date || "")}</div>
+        <div class="text-[11px]" style="color: var(--ng-done-step);">${escHtml(statusText)}</div>
+      </div>`;
+    }
+    const categories = [...new Set([...(CASH_CATEGORIES[p.transaction_type] || []), ...(p.category ? [p.category] : [])])];
+    const futureDate = p.transaction_date > getWibTodayIso();
+    return `<div class="w-full p-3 rounded-2xl border space-y-2.5" style="background: var(--ng-bg); border-color: var(--ng-border);">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold" style="color: var(--ng-text);">Usulan Kas — perlu persetujuan</span>
+        <span class="text-[10px] font-semibold" style="color: var(--ng-done-step);">${minsLeft} menit • keyakinan ${Math.round(Number(p.confidence || 0) * 100)}%</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block space-y-1"><span class="text-[10px] font-semibold" style="color: var(--ng-done-step);">Jenis</span>
+          <select data-nawak-action-field="${idx}:transaction_type" class="${inputCls}" style="${inputStyle}">
+            <option value="expense" ${p.transaction_type === "expense" ? "selected" : ""}>Pengeluaran</option>
+            <option value="income" ${p.transaction_type === "income" ? "selected" : ""}>Pemasukan</option>
+          </select></label>
+        <label class="block space-y-1"><span class="text-[10px] font-semibold" style="color: var(--ng-done-step);">Nominal (Rp)</span>
+          <input type="number" min="1" step="1" inputmode="numeric" data-nawak-action-field="${idx}:amount" value="${escHtml(String(p.amount || ""))}" class="${inputCls}" style="${inputStyle}" /></label>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block space-y-1"><span class="text-[10px] font-semibold" style="color: var(--ng-done-step);">Tanggal</span>
+          <input type="date" max="${getWibTodayIso()}" data-nawak-action-field="${idx}:transaction_date" value="${escHtml(p.transaction_date || "")}" class="${inputCls}" style="${inputStyle}" /></label>
+        <label class="block space-y-1"><span class="text-[10px] font-semibold" style="color: var(--ng-done-step);">Kategori</span>
+          <select data-nawak-action-field="${idx}:category" class="${inputCls}" style="${inputStyle}">
+            <option value="">-- Pilih kategori --</option>
+            ${categories.map(c => `<option value="${escHtml(c)}" ${c === p.category ? "selected" : ""}>${escHtml(c)}</option>`).join("")}
+          </select></label>
+      </div>
+      <label class="block space-y-1"><span class="text-[10px] font-semibold" style="color: var(--ng-done-step);">Deskripsi</span>
+        <textarea rows="2" maxlength="300" data-nawak-action-field="${idx}:description" class="${inputCls}" style="${inputStyle}">${escHtml(p.description || "")}</textarea></label>
+      ${futureDate ? `<div class="text-[11px] font-semibold text-amber-600">Tanggal nota terbaca masa depan. Koreksi ke tanggal transaksi sebenarnya sebelum menyetujui.</div>` : ""}
+      ${dup ? `<div class="text-[11px] font-semibold text-amber-600">Transaksi serupa (jenis, nominal, tanggal, kategori sama) sudah ada. Periksa agar tidak dobel catat.</div>` : ""}
+      ${!hasEvidence ? `<div class="text-[11px] font-semibold text-rose-600">Bukti foto tidak lagi ada di sesi ini, jadi usulan tidak bisa disetujui. Unggah foto nota lagi.</div>` : ""}
+      <div class="text-[11px]" style="color: var(--ng-done-step);">${escHtml(statusText)} Bukti nota baru diunggah setelah Setujui; ${getPerms().canApprove ? "transaksi langsung approved." : "transaksi masuk pending menunggu Pak RT/Wakil RT."}</div>
+      <div class="flex flex-wrap gap-1.5 pt-0.5">
+        <button type="button" data-nawak-action-approve="${idx}" ${!hasEvidence || !(Number(p.amount) > 0) ? "disabled" : ""} class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-40">${IC.check("w-3 h-3")} Setujui &amp; Simpan</button>
+        <button type="button" data-nawak-action-reject="${idx}" class="px-3.5 py-1.5 rounded-full border text-[11px] font-semibold" style="background: var(--ng-user-bubble); border-color: var(--ng-border); color: var(--ng-text);">Tolak</button>
+      </div>
+    </div>`;
+  }
+
   function renderNawakProposedAction(m, idx) {
     const action = m && m.proposedAction;
+    if (action && action.type === "record_cash_tx" && action.params) {
+      return renderNawakCashProposedAction(m, idx);
+    }
     if (!action || action.type !== "create_event" || !action.params) return "";
     const p = action.params;
     const status = String(action.status || "proposed");
@@ -14252,6 +14527,7 @@ function showNawakAIModal(originX = 0, originY = 120) {
                   <span class="nawak-att-name">${escHtml(pendingAttachment.name)}</span>
                   <button id="removeNawakAttachBtn" type="button" title="Hapus lampiran" aria-label="Hapus lampiran" class="nawak-att-remove">×</button>
                 </div>
+                ${String(pendingAttachment.mimeType || "").startsWith("image/") ? `<div class="text-[10px] leading-snug px-1 pt-1" style="color: var(--ng-done-step);">Untuk nota kas, tulis “catat nota ini”. Foto dikompresi, EXIF dibuang, lalu dikirim ke NawakAi master untuk dibaca; nota bisa memuat nama/nomor rekening. Master tidak menyimpan file, bukti baru diunggah setelah Anda menyetujui usulan.</div>` : ""}
               </div>
             ` : ''}
 
@@ -14611,7 +14887,8 @@ function showNawakAIModal(originX = 0, originY = 120) {
       if (att) {
         pendingAttachment = null;
         const promptText = clean || `Tolong baca, sajikan data, rangkum, dan simpulkan isi file "${att.name}" secara detail.`;
-        state.nawakMessages.push({ role: "user", text: promptText, attachmentName: att.name, attachmentPreviewUrl: att.previewUrl || "" });
+        const receiptIntent = isNawakReceiptRequest(promptText, att);
+        state.nawakMessages.push({ role: "user", text: promptText, attachmentName: att.name, attachmentPreviewUrl: receiptIntent ? "" : (att.previewUrl || "") });
 
         const formatCompareResult = (rows, sourceLabel, rawText = "") => {
           const { alreadyExists, newRows } = compareRowsWithWargaKITA(rows, rawText);
@@ -14664,6 +14941,56 @@ function showNawakAIModal(originX = 0, originY = 120) {
         state.nawakMessages.push({ role: "assistant", isLoading: true, steps, text: "" });
         pushAttStep(`Moco & ngekstrak isi file "${att.name}"...`, "data", false);
         const sc1 = document.getElementById("nawakChatScroll"); if (sc1) sc1.scrollTop = sc1.scrollHeight;
+
+        // Fase 3b: niat nota eksplisit hanya lewat hub documents.
+        // Tidak ada fallback OCR/nawak-ai lama untuk nota.
+        if (receiptIntent) {
+          try {
+            if (!canUseNawakReceiptAction()) {
+              throw new Error("Membaca foto nota lewat hub khusus Developer, Pak RT, dan Bendahara RT. Minta pengurus kas yang memproses, atau catat manual bila akun Anda berhak.");
+            }
+            pushAttStep("Mengompresi foto nota & membuang EXIF...", "data", false);
+            const image = await prepareNawakReceiptImage(att);
+            pushAttStep("Mengirim nota ke NawakAi master untuk dibaca...", "route", false);
+            const result = await askNawakHubDocuments(image);
+            const action = result.action;
+            action.tenant_id = getActiveTenant().id;
+            pendingReceiptEvidence.set(action.action_id, {
+              dataUrl: image.dataUrl,
+              name: image.file_name
+            });
+            steps.forEach(s => { s.done = true; });
+            steps.push({ label: "Selesai", done: true, kind: "done" });
+            const dup = nawakCashDuplicate(action);
+            state.nawakMessages[msgIdx] = {
+              role: "assistant",
+              isLoading: false,
+              steps,
+              processSummary: "Selesai • Jalur Pintar",
+              text: `Foto nota terbaca sebagai **${action.params.transaction_type === "income" ? "Pemasukan" : "Pengeluaran"} ${formatRp(action.params.amount)}** (${action.params.category || "kategori belum jelas"}, ${action.params.transaction_date}).\n\nPeriksa/koreksi usulan di bawah. Belum tersimpan dan bukti belum diunggah sampai Anda menekan Setujui.${dup ? "\nCatatan: transaksi serupa sudah ada, periksa agar tidak dobel catat." : ""}`,
+              proposedAction: action,
+              isGemini: true,
+              routeKind: "smart_open",
+              routeLabel: "Jalur Pintar"
+            };
+          } catch (err) {
+            steps.forEach(s => { s.done = true; });
+            steps.push({ label: "Selesai", done: true, kind: "done" });
+            state.nawakMessages[msgIdx] = {
+              role: "assistant",
+              isLoading: false,
+              steps,
+              processSummary: "Selesai • Data Lokal",
+              text: `${err?.message || "Foto nota belum bisa dibaca."}\n\nTidak ada usulan kas yang dibuat dan jalur nota lama tidak dipakai.`,
+              routeLabel: "Lokal • Instan"
+            };
+          }
+          saveNawakHistory(state.profile?.id, state.nawakMessages);
+          renderNawakBody();
+          const scReceipt = document.getElementById("nawakChatScroll");
+          if (scReceipt) scReceipt.scrollTop = scReceipt.scrollHeight;
+          return;
+        }
 
         let extractedText = String(att.extractedText || "");
         let localRows = Array.isArray(att.rows) ? att.rows : [];
@@ -15833,6 +16160,112 @@ function showNawakAIModal(originX = 0, originY = 120) {
       const idx = Number(btn.getAttribute(approve ? "data-nawak-action-approve" : "data-nawak-action-reject"));
       const msg = state.nawakMessages[idx];
       const action = msg && msg.proposedAction;
+      if (action && action.type === "record_cash_tx") {
+        if (action.tenant_id && action.tenant_id !== getActiveTenant().id) return showToast("Usulan kas ini untuk tenant lain.");
+        if (!canUseNawakReceiptAction()) return showToast("Akun Anda tidak berhak menyetujui usulan kas dari nota.");
+        if (!db || !state.session) return showToast("Login diperlukan untuk memproses usulan kas.");
+        const cashField = (name) => {
+          const el = document.querySelector(`[data-nawak-action-field="${idx}:${name}"]`);
+          return el ? String(el.value || "").trim() : String(action.params?.[name] ?? "").trim();
+        };
+        const editedCash = {
+          ...action,
+          params: {
+            transaction_type: cashField("transaction_type"),
+            amount: Number(cashField("amount")),
+            transaction_date: cashField("transaction_date"),
+            category: cashField("category"),
+            description: cashField("description"),
+            confidence: Number(action.params?.confidence || 0)
+          }
+        };
+        const cleanCash = approve ? sanitizeNawakCashProposedAction(editedCash) : action;
+        if (approve && (!cleanCash || !cleanCash.params.category || !cleanCash.params.description
+            || cleanCash.params.transaction_date > getWibTodayIso())) {
+          return showToast("Periksa jenis, nominal lebih dari 0, tanggal tidak masa depan, kategori, dan deskripsi. Usulan mungkin kedaluwarsa.");
+        }
+        const evidence = pendingReceiptEvidence.get(action.action_id);
+        if (approve && !evidence) {
+          return showToast("Bukti foto tidak lagi ada di sesi ini. Unggah foto nota lagi.");
+        }
+        const cashButtons = document.querySelectorAll(`[data-nawak-action-approve="${idx}"], [data-nawak-action-reject="${idx}"]`);
+        cashButtons.forEach(b => { b.disabled = true; });
+        btn.textContent = "Memproses...";
+        try {
+          let rpcArgs;
+          if (approve) {
+            const baseName = `HUB_${cleanCash.action_id}`;
+            const storagePath = buildReceiptStoragePath(
+              cleanCash.params.transaction_type, baseName, evidence.name
+            ).replace(/_\d{6}(\.[a-z0-9]+)$/i, "$1");
+            const evidenceUrl = await uploadReceiptToSupabase(evidence.dataUrl, storagePath);
+            if (!evidenceUrl) {
+              throw new Error("Bukti nota gagal diunggah, jadi transaksi belum disimpan. Coba Setujui lagi.");
+            }
+            rpcArgs = {
+              p_action_id: cleanCash.action_id,
+              p_transaction_type: cleanCash.params.transaction_type,
+              p_amount: cleanCash.params.amount,
+              p_transaction_date: cleanCash.params.transaction_date,
+              p_category: cleanCash.params.category,
+              p_description: cleanCash.params.description,
+              p_evidence_url: evidenceUrl,
+              p_expires_at: cleanCash.expires_at,
+              p_summary: cleanCash.summary
+            };
+          } else {
+            rpcArgs = {
+              p_action_id: action.action_id,
+              p_expires_at: action.expires_at,
+              p_summary: action.summary || ""
+            };
+          }
+          const rpcName = approve ? "execute_hub_record_cash_tx" : "reject_hub_record_cash_tx";
+          const { data, error } = await db.rpc(rpcName, rpcArgs);
+          if (error) {
+            if (/42883|could not find the function|schema cache/i.test(error.message || "")) {
+              throw new Error("Migration 018 hub record_cash_tx belum dijalankan di tenant ini.");
+            }
+            throw new Error(formatDbActionError(error));
+          }
+          const result = data || {};
+          const status = String(result.status || (approve ? "executed" : "rejected"));
+          msg.proposedAction = {
+            ...(cleanCash || action),
+            status,
+            entity_id: result.entity_id || null,
+            approval_status: result.approval_status || null
+          };
+          if (status === "executed") {
+            pendingReceiptEvidence.delete(action.action_id);
+            await loadAllData(true);
+            const approvalText = result.approval_status === "pending"
+              ? "menunggu persetujuan Pak RT/Wakil RT"
+              : "langsung disetujui";
+            state.nawakMessages.push({
+              role: "assistant",
+              text: result.duplicate
+                ? `Transaksi kas dari nota ini sudah pernah tersimpan (${approvalText}), jadi tidak dibuat duplikat.`
+                : `✅ ${cleanCash.params.transaction_type === "income" ? "Pemasukan" : "Pengeluaran"} **${formatRp(cleanCash.params.amount)}** (${cleanCash.params.category} — ${cleanCash.params.description}) berhasil disimpan ke Kas ${getActiveTenant().shortName} dan ${approvalText}.`
+            });
+          } else if (status === "rejected") {
+            pendingReceiptEvidence.delete(action.action_id);
+            state.nawakMessages.push({ role: "assistant", text: "Usulan pencatatan kas ditolak dan bukti nota tidak diunggah." });
+          } else if (status === "expired") {
+            pendingReceiptEvidence.delete(action.action_id);
+            state.nawakMessages.push({ role: "assistant", text: "Usulan pencatatan kas sudah kedaluwarsa dan tidak disimpan. Unggah foto nota lagi bila masih perlu." });
+          } else {
+            state.nawakMessages.push({ role: "assistant", text: `Usulan pencatatan kas berstatus ${status}.` });
+          }
+          saveNawakHistory(state.profile?.id, state.nawakMessages);
+          renderNawakBody();
+          render();
+        } catch (err) {
+          showToast("Gagal memproses usulan kas: " + (err?.message || "Coba lagi"));
+          renderNawakBody();
+        }
+        return;
+      }
       if (!action || action.type !== "create_event") return;
       if (action.tenant_id && action.tenant_id !== getActiveTenant().id) return showToast("Usulan agenda ini untuk tenant lain.");
       if (!canUseNawakAgendaAction()) return showToast("Akun Anda tidak berhak menyetujui usulan agenda.");
@@ -15910,6 +16343,18 @@ function showNawakAIModal(originX = 0, originY = 120) {
         showToast("Gagal memproses usulan agenda: " + (err?.message || "Coba lagi"));
         renderNawakBody();
       }
+    });
+
+    // Nominal nol/kosong pada preview nota langsung menonaktifkan
+    // tombol simpan; validasi penuh tetap di handler + RPC.
+    document.querySelectorAll('[data-nawak-action-field$=":amount"]').forEach(input => {
+      const syncCashApprove = () => {
+        const fieldIdx = String(input.getAttribute("data-nawak-action-field") || "").split(":")[0];
+        const approveBtn = document.querySelector(`[data-nawak-action-approve="${fieldIdx}"]`);
+        if (approveBtn) approveBtn.disabled = !(Number(input.value) > 0);
+      };
+      input.addEventListener("input", syncCashApprove);
+      syncCashApprove();
     });
     document.querySelectorAll("[data-nawak-do-import]").forEach(b => b.onclick = async () => {
       if (!pendingImportRows || !pendingImportRows.length) return showToast("Tidak ada data file yang menunggu import.");

@@ -2,16 +2,20 @@
 
 Fase 1 chat + fase 1b research + fase 2a laporan naratif agregat +
 fase 2b record tunggakan per KK pseudonim + fase 3a usulan agenda
-`create_event` berapproval. Fungsi ini menjembatani WargaKITA (per
-tenant) ke NawakAi master `/hub/v1` untuk chat/stream dan riset web
-bersitasi. Ia **tidak** menggantikan Edge Function lama `nawak-ai`:
-lampiran/nota tetap lewat jalur lama sampai fase berikutnya.
+`create_event` berapproval + fase 3b ekstraksi foto nota menjadi
+usulan kas `record_cash_tx` berapproval. Fungsi ini menjembatani
+WargaKITA (per tenant) ke NawakAi master `/hub/v1` untuk chat/stream,
+riset web bersitasi, dan baca nota. Ia **tidak** menggantikan Edge
+Function lama `nawak-ai` untuk lampiran umum; foto nota fase 3b
+lewat jalur hub ini untuk role yang boleh mencatat kas.
 
 ## Cara kerja
 
 1. Klien mengirim `POST` dengan `Authorization: Bearer <JWT Supabase user>`
    dan body chat `{ messages, session_id?, skill?, context?, idempotency_key? }`,
-   atau body riset `{ surface: "research", query, session_id?, idempotency_key? }`.
+   body riset `{ surface: "research", query, session_id?, idempotency_key? }`,
+   atau body nota `{ surface: "documents", document: { kind: "receipt",
+   mime_type, data_base64, file_name }, session_id?, idempotency_key? }`.
 2. Adapter memverifikasi user ke Supabase Auth tenant ini, lalu membaca
    `profiles(id, role, is_active, display_name)`. Anon, sesi tidak valid,
    profil tidak ada/tidak aktif, atau role tidak dikenal ditolak.
@@ -57,19 +61,63 @@ lampiran/nota tetap lewat jalur lama sampai fase berikutnya.
    hub dipanggil; chat pintar warga tidak berubah. Scope `research` di
    `HUB_CREDENTIALS_JSON` Render master sudah ditambah Ferry untuk kedua
    tenant, tidak ada secret baru.
+7. Foto nota (`surface: "documents"`) diteruskan ke
+   `POST /hub/v1/documents/extract` dengan skill `dokumen-nota`,
+   locale `id-ID`, dan dokumen `{ kind: "receipt", mime_type,
+   data_base64, file_name }` — tanpa messages, konteks aplikasi,
+   tools, atau `allowed_actions` chat (`allowed_actions` tetap hanya
+   `create_event` untuk chat agenda). Khusus `developer_admin`,
+   `pak_rt`, dan `bendahara_rt`; role lain ditolak
+   `403 DOCUMENT_FORBIDDEN` sebelum hub. Adapter memvalidasi JPEG/
+   PNG/WebP dari magic bytes (bukan ekstensi/klaim klien), base64
+   kanonis maks 4 MB setelah decode, dimensi 32–12000 piksel per
+   sisi dan maks 50 MP, WebP animasi ditolak, serta nama file
+   disanitasi dan ekstensinya diselaraskan dengan mime type.
+   Adapter tidak menyimpan foto/base64 dan tidak mengeksekusi kas.
+   Master charge 3 untuk ekstraksi berhasil; nota tidak terbaca
+   (`422`) dan kegagalan provider (`502`) tidak di-charge master,
+   dan adapter meneruskan status/code/message aman error tersebut.
+   Respons sukses disanitasi allowlist: `extraction` harus
+   `readable`, `usage.charged` harus 3, dan hanya maks 1 usulan
+   `record_cash_tx` versi 1, risiko `medium`, wajib approval,
+   expiry maks 20 menit (kontrak master 15 menit), nominal integer
+   positif, tanggal valid tidak di masa depan, kategori maks 80,
+   deskripsi maks 300, dan confidence 0,35–1 yang boleh sampai
+   klien. Tipe aksi lain dan field ekstra (termasuk teks mentah
+   OCR/debug) dibuang; sukses master yang tidak memenuhi kontrak
+   dijawab `502 DOCUMENT_INVALID_RESPONSE`, bukan diteruskan.
+   Klien menampilkan preview yang bisa diedit; Setujui/Tolak
+   menjalankan RPC WargaKITA `execute_hub_record_cash_tx` /
+   `reject_hub_record_cash_tx` (migration
+   `018_hub_record_cash_tx.sql`) dengan JWT user. RPC menegakkan
+   ulang role + `canCash`, menulis kas + receipt `action_id` unik +
+   audit dalam satu transaksi, memakai idempotency key kas
+   `hub:<action_id>`, dan approval mengikuti `canApprove`:
+   bendahara tanpa `canApprove` menjadi `pending`, pak RT/developer
+   (atau custom `canApprove`) langsung `approved`. URL bukti nota
+   yang sudah diunggah klien diteruskan sebagai `evidence_url`
+   https ke RPC dan disimpan di kas + receipt.
 
 Secret hub hanya hidup di secret Edge Function ini dan env Render master.
 Secret tidak pernah dikirim ke klien, repo, atau chat.
 
 ## Deploy per tenant (RT 17 dulu, lalu RT 15)
 
-Deploy ulang fungsi ini di **kedua** tenant setelah PR research/fase 2a/2b/3a merge:
-tempel `index.ts` terbaru ke fungsi `nawak-hub` yang sudah ada lalu deploy.
-Secret tidak berubah dan tidak perlu diisi ulang. Untuk fase 3a, Ferry
-juga menjalankan `supabase/017_hub_action_receipts.sql` di RT 17 lalu
-RT 15 dan memastikan scope `actions` ada di kedua kredensial tenant
-pada `HUB_CREDENTIALS_JSON` Render master (secret tidak berubah,
-jangan kirim isi JSON ke chat).
+Deploy ulang fungsi ini di **kedua** tenant setelah PR research/fase
+2a/2b/3a/3b merge: tempel `index.ts` terbaru ke fungsi `nawak-hub`
+yang sudah ada lalu deploy. Secret tidak berubah dan tidak perlu
+diisi ulang. Untuk fase 3a, Ferry juga menjalankan
+`supabase/017_hub_action_receipts.sql` di RT 17 lalu RT 15 dan
+memastikan scope `actions` ada di kedua kredensial tenant pada
+`HUB_CREDENTIALS_JSON` Render master. Untuk fase 3b, urutannya:
+(1) jalankan `supabase/018_hub_record_cash_tx.sql` setelah 017 di
+RT 17 lalu RT 15 (idempotent; menggeneralisasi receipt
+`create_event` + `record_cash_tx`, menambah `evidence_url`, helper
+`hub_can_record_cash`, dan RPC execute/reject kas); (2) pastikan
+scope `documents` ada di kedua kredensial tenant pada
+`HUB_CREDENTIALS_JSON` Render master; (3) deploy ulang adapter ini
+di kedua tenant. Secret tidak berubah, jangan kirim isi JSON atau
+secret ke chat.
 
 Di project Supabase tenant yang bersangkutan:
 
@@ -115,4 +163,12 @@ research/rich/records (warga 403 tanpa memanggil hub), sanitasi record
 per KK (allowlist, maks 20, nama tidak sampai payload hub), gerbang
 role aksi agenda, injeksi tipe aksi lain dibuang dari SSE, expiry/
 tanggal usulan tidak valid dibuang, body research tanpa konteks, dan
-chat warga yang tetap diteruskan ke `/chat/stream`.
+chat warga yang tetap diteruskan ke `/chat/stream`. Fase 3b ditambah:
+gerbang role dokumen (warga/wakil/sekretaris 403 tanpa hub), body
+`documents/extract` persis kontrak, base64 kanonis + batas 4 MB,
+magic/dimensi JPEG/PNG/WebP (termasuk WebP animasi ditolak), sanitasi
+nama file, injeksi tipe aksi/field ekstra dibuang dari respons nota,
+error master 422/502 diteruskan aman, dan sukses master rusak menjadi
+`502 DOCUMENT_INVALID_RESPONSE`. Migration 018 belum dieksekusi ke
+Supabase dari test lokal ini; verifikasi SQL-nya statis dan query
+verifikasi ada di komentar akhir file migration.
