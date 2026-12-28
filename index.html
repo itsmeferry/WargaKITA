@@ -9428,7 +9428,7 @@ function renderSettingsView() {
         <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">NawakAI Hub (Developer)</p>
         <div class="flat-card p-4 space-y-2 no-print text-xs">
           <p class="font-bold text-slate-700">Chat pintar tersambung otomatis per tenant</p>
-          <p class="text-[11px] text-slate-500 leading-relaxed">Jalur chat pintar memakai Edge Function <b>nawak-hub</b> di project Supabase tenant yang sedang login, tanpa URL manual per perangkat. Konteks yang dikirim hanya agregat aman. Skill gambar, pencarian web, dan dokumen dari hub belum dibuka pada fase ini; ekspor dokumen lokal tetap tersedia.</p>
+          <p class="text-[11px] text-slate-500 leading-relaxed">Jalur chat pintar memakai Edge Function <b>nawak-hub</b> di project Supabase tenant yang sedang login, tanpa URL manual per perangkat. Konteks yang dikirim hanya agregat aman. Pencarian web (riset bersitasi) sudah tersambung lewat Jalur Pintar khusus pengurus dan memakai 5 kuota per riset; jangan ketik NIK atau nomor HP di pertanyaan riset. Skill gambar dan dokumen dari hub belum dibuka pada fase ini; ekspor dokumen lokal tetap tersedia.</p>
         </div>
       </div>
       ` : ''}
@@ -10279,6 +10279,7 @@ function getNawakHubSessionId() {
 
 function nawakHubSkillForRoute(route, query) {
   const q = String(query || "").toLowerCase();
+  if (route === "smart_search") return "riset-web";
   if (route === "smart_draft") return "draf-surat-dokumen";
   if (/\b(ringkas|rangkum|ringkasan|rangkuman)\b/.test(q)) return "ringkasan";
   if (/\b(tabel|analisis data|bandingkan angka|rekap angka)\b/.test(q)) return "analisis-tabel";
@@ -10321,15 +10322,25 @@ function createNawakHubSseParser(onEvent) {
   };
 }
 
-function nawakHubFriendlyError(status, code, serverMessage) {
+function nawakHubFriendlyError(status, code, serverMessage, surface) {
   const c = String(code || "").toUpperCase();
+  const isResearch = surface === "research";
+  if (status === 403 && c === "RESEARCH_FORBIDDEN") {
+    return "Riset web khusus pengurus RT. Silakan minta pengurus yang mencarikan, atau pakai chat pintar dan fitur lokal seperti biasa.";
+  }
+  if (isResearch && c === "PROVIDER_UNAVAILABLE") {
+    return "Riset web belum menemukan sumber yang bisa dikutip, jadi kuota tidak terpotong. Coba ubah sedikit pertanyaannya atau coba lagi sebentar; fitur lokal WargaKITA tetap bisa dipakai.";
+  }
   if (status === 429 && c === "QUOTA_EXCEEDED") {
-    return "Kuota chat pintar NawakAi Hub hari ini sudah habis. Kuota reset pukul 00.00 WIB; fitur lokal WargaKITA tetap bisa dipakai.";
+    return isResearch
+      ? "Kuota NawakAi Hub hari ini tidak cukup untuk riset web (satu riset memakai 5 kuota). Kuota reset pukul 00.00 WIB; fitur lokal WargaKITA tetap bisa dipakai."
+      : "Kuota chat pintar NawakAi Hub hari ini sudah habis. Kuota reset pukul 00.00 WIB; fitur lokal WargaKITA tetap bisa dipakai.";
   }
   if (status === 429) {
     return "Chat pintar sedang dibatasi sebentar karena terlalu banyak permintaan. Coba lagi beberapa saat lagi; fitur lokal tetap bisa dipakai.";
   }
   if (status === 401 || status === 403) {
+    if (serverMessage) return String(serverMessage);
     return "Sesi login belum diterima adapter hub tenant ini. Coba login ulang; fitur lokal WargaKITA tetap bisa dipakai.";
   }
   if (status === 404) {
@@ -10341,9 +10352,9 @@ function nawakHubFriendlyError(status, code, serverMessage) {
   return String(serverMessage || "Chat pintar belum bisa menjawab. Fitur lokal WargaKITA tetap bisa dipakai.");
 }
 
-async function askNawakHub({ messages, skill, context, abortSignal, onChunk, onStep }) {
+async function askNawakHub({ messages, skill, context, surface, query, abortSignal, onChunk, onStep }) {
   if (!state.session || !state.session.access_token) {
-    const err = new Error(nawakHubFriendlyError(401, "UNAUTHENTICATED", ""));
+    const err = new Error(nawakHubFriendlyError(401, "UNAUTHENTICATED", "", surface));
     err.status = 401; err.code = "UNAUTHENTICATED";
     throw err;
   }
@@ -10388,7 +10399,8 @@ async function askNawakHub({ messages, skill, context, abortSignal, onChunk, onS
       }
     } else if (event === "error") {
       const e = (data && data.error) || {};
-      streamError = new Error(nawakHubFriendlyError(502, e.code, e.message));
+      streamError = new Error(nawakHubFriendlyError(502, e.code, e.message, surface));
+      streamError.status = 502;
       streamError.code = e.code || "HUB_STREAM_ERROR";
     }
   });
@@ -10403,7 +10415,13 @@ async function askNawakHub({ messages, skill, context, abortSignal, onChunk, onS
         "apikey": getActiveTenant().supabaseKey,
         "Idempotency-Key": idempotencyKey
       },
-      body: JSON.stringify({
+      body: JSON.stringify(surface === "research" ? {
+        // Riset: hanya query, tanpa konteks/riwayat (query ke penyedia pencarian).
+        surface: "research",
+        query: String(query || "").trim(),
+        session_id: getNawakHubSessionId(),
+        idempotency_key: idempotencyKey
+      } : {
         messages,
         session_id: getNawakHubSessionId(),
         skill,
@@ -10416,7 +10434,7 @@ async function askNawakHub({ messages, skill, context, abortSignal, onChunk, onS
       let data = null;
       try { data = await res.json(); } catch (_) {}
       const e = (data && data.error) || {};
-      const err = new Error(nawakHubFriendlyError(res.status, e.code, e.message));
+      const err = new Error(nawakHubFriendlyError(res.status, e.code, e.message, surface));
       err.status = res.status;
       err.code = e.code || "";
       throw err;
@@ -10444,7 +10462,7 @@ async function askNawakHub({ messages, skill, context, abortSignal, onChunk, onS
     }
     return {
       text: acc.trim(),
-      citations,
+      citations: citations.length ? citations : (doneBody && Array.isArray(doneBody.citations) ? doneBody.citations : []),
       usage: doneBody ? doneBody.usage || null : null,
       route: doneBody ? doneBody.route || null : null
     };
@@ -10910,8 +10928,10 @@ function classifyNawakRoute(query) {
   // Image skill (excluding standard local birthday card)
   const isLocalBdayCard = /(kartu|gambar).*(ultah|ulang\s*tahun)/i.test(q);
   if (!isLocalBdayCard && /(buat\s+gambar|buatkan\s+gambar|buatin\s+gambar|bikinin\s+gambar|bikin\s+gambar|buatkan\s+poster|buatin\s+poster|bikinin\s+poster|bikin\s+poster|buat\s+poster|bikin\s+banner|buat\s+banner|spanduk|ilustrasi|generate\s+image)/i.test(q)) return "smart_image";
-  // Web search skill
-  if (/(cari\s+info|carikan\s+info|search\b|cek\s+berita|kapan\s+libur|berita\s+terbaru|panduan\s+resmi|info\s+terbaru)/i.test(q)) return "smart_search";
+  // Web search / riset bersitasi (selaras detektor research master).
+  // Frasa riset eksplisit saja agar NLU eksak lokal (saldo/tunggakan/
+  // agenda) dan draf template lokal tidak ketelan.
+  if (/(^|\s)@?riset(web)?\b|riset\s+(web|online|dulu|tentang)|cari(kan)?\s+(info|di\s+(web|internet|google))|search\b|cek\s+berita|berita\s+terbaru|info\s+terbaru|sumber\s+(terbaru|resmi)|panduan\s+resmi|syarat\s+resmi|kapan\s+libur|libur\s+nasional|hari\s+libur|peraturan\s+terbaru|syarat\s+(membuat|bikin|urus|mengurus)?\s*(ktp|kk|akta|bpjs|pbb|paspor|sim)\b/i.test(q)) return "smart_search";
   // Fast local operational RT intents
   if (/\b(cek|berapa|saldo|tunggakan|siapa\s+ultah|status|catat|cari\s+kk|data\s+janda|export\s+warga|lunas|approve|acc)\b/i.test(q) &&
       !/\b(buatkan\s+surat|pengumuman|undangan|imbauan|berita\s+duka|notulen|rekap\s+wa|sambutan|analisis|bandingkan|jelaskan|strategi)\b/i.test(q)) {
@@ -10986,8 +11006,8 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
   const qLow = String(query || "").toLowerCase();
   const wantsCard = (qLow.includes("gambar") || qLow.includes("kartu")) && (qLow.includes("ultah") || qLow.includes("ulang tahun") || qLow.includes("ucapan"));
   const route = classifyNawakRoute(query);
-  const isExternalSkill = ["smart_image", "smart_search", "smart_pdf", "smart_excel", "smart_word"].includes(route);
-  const isSmartText = route === "smart_draft" || route === "smart_open";
+  const isExternalSkill = ["smart_image", "smart_pdf", "smart_excel", "smart_word"].includes(route);
+  const isSmartText = route === "smart_draft" || route === "smart_open" || route === "smart_search";
 
   if (state.households.length === 0 && db && state.session) {
     if (onStep) onStep(`Membaca data ${getActiveTenant().shortName}`, false, "data");
@@ -11001,12 +11021,11 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
     loadAllData(true).catch(() => {});
   }
 
-  // Skill gambar/search/dokumen hub belum dibuka fase 1: jujur, tanpa
+  // Skill gambar/dokumen hub belum dibuka fase ini: jujur, tanpa
   // memanggil endpoint mati. Dokumen tetap dibantu ekspor lokal existing.
   if (isExternalSkill) {
     const skillNames = {
       smart_image: "Buat Gambar / Poster",
-      smart_search: "Pencarian Info Web",
       smart_pdf: "Dokumen PDF",
       smart_excel: "Rekap Excel",
       smart_word: "Dokumen Word"
@@ -11017,7 +11036,7 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
     return {
       text: isOffice
         ? `Fitur **${friendlySkill}** dari NawakAi Hub belum dibuka pada fase ini. Untuk ekspor data warga secara lokal & instan, silakan gunakan pilihan format di bawah ini:`
-        : `Fitur **${friendlySkill}** dari NawakAi Hub belum dibuka pada fase ini (chat pintar teks sudah tersambung). Saat ini Anda tetap bisa memakai seluruh fitur RT dan chat pintar teks secara normal.`,
+        : `Fitur **${friendlySkill}** dari NawakAi Hub belum dibuka pada fase ini (chat pintar teks dan riset web pengurus sudah tersambung). Saat ini Anda tetap bisa memakai seluruh fitur RT, chat pintar teks, dan riset web secara normal.`,
       isGemini: false,
       routeKind: route,
       routeLabel: "Lokal • Instan",
@@ -11062,10 +11081,13 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
   if (lastUserIdx >= 0) hubMessages[lastUserIdx] = { role: "user", content: enrichedQuery };
   else hubMessages.push({ role: "user", content: enrichedQuery });
   try {
+    const isResearch = route === "smart_search";
     const hub = await askNawakHub({
       messages: hubMessages.slice(-20),
       skill: nawakHubSkillForRoute(route, query),
       context: buildNawakHubAggregateContext(),
+      surface: isResearch ? "research" : "chat",
+      query: isResearch ? String(query || "").trim() : "",
       abortSignal,
       onChunk,
       onStep
@@ -11076,9 +11098,12 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
     let replyText = hub.text;
     if (Array.isArray(hub.citations) && hub.citations.length) {
       const links = hub.citations
-        .map(c => (typeof c === "string" ? c : (c && (c.url || c.href)) || ""))
-        .filter(u => /^https?:\/\//i.test(u));
-      if (links.length) replyText += `\n\nSumber:\n${links.map(u => `- ${u}`).join("\n")}`;
+        .map(c => {
+          if (typeof c === "string") return { title: "", url: c };
+          return { title: String((c && c.title) || "").trim(), url: String((c && (c.url || c.href)) || "") };
+        })
+        .filter(x => /^https?:\/\//i.test(x.url));
+      if (links.length) replyText += `\n\nSumber:\n${links.map(x => x.title ? `- ${x.title}: ${x.url}` : `- ${x.url}`).join("\n")}`;
     }
     return { text: replyText, copyText: "", isGemini: true, routeKind: route, routeLabel: "Jalur Pintar", openBdayCard: wantsCard };
   } catch (hubErr) {

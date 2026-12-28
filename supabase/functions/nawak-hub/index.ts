@@ -1,9 +1,11 @@
-// Adapter WargaKITA -> NawakAi Hub (/hub/v1), fase 1 langkah 1.
+// Adapter WargaKITA -> NawakAi Hub (/hub/v1), fase 1 chat + fase 1b research.
 //
 // Fungsi ini TIDAK menggantikan Edge Function lama `nawak-ai` (lampiran/nota
 // tetap jalur lama). Tugasnya hanya: verifikasi user Supabase tenant ini,
 // pegang secret hub di server, sanitasi konteks, tanda tangan HMAC, lalu
-// teruskan chat/stream ke NawakAi master.
+// teruskan chat/stream dan riset web bersitasi ke NawakAi master.
+// Research khusus pengurus + developer (gerbang role di sini, server-side);
+// warga tetap bisa chat pintar, tetapi tidak bisa memakai kuota riset.
 //
 // Secret (Deno.env, diisi Ferry per tenant, tidak pernah ke klien/log):
 //   NAWAK_HUB_URL        default https://nawakai.onrender.com/hub/v1
@@ -19,6 +21,20 @@ const ALLOWED_SKILLS = new Set([
   "ringkasan",
   "analisis-tabel",
 ]);
+
+// Riset web memakai charge 5 kuota gabungan, jadi hanya pengurus +
+// developer. Role selalu dibaca dari profiles, bukan klaim klien.
+export const RESEARCH_ROLES = new Set([
+  "developer_admin",
+  "pak_rt",
+  "wakil_rt",
+  "bendahara_rt",
+  "sekretaris_rt",
+]);
+
+export function canUseResearch(role: string): boolean {
+  return RESEARCH_ROLES.has(role);
+}
 
 const KNOWN_ROLES = new Set([
   "developer_admin",
@@ -40,7 +56,10 @@ const HUB_TIMEOUT_MS = 90_000;
 
 function env(name: string): string | undefined {
   const deno = (globalThis as { Deno?: { env: { get(n: string): string | undefined } } }).Deno;
-  return deno?.env.get(name);
+  if (deno) return deno.env.get(name);
+  // Cadangan hanya untuk test lokal (bun/node); di Edge Function Deno ada.
+  const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
+  return proc?.env?.[name];
 }
 
 function corsHeaders(req: Request): Record<string, string> {
@@ -191,6 +210,75 @@ async function verifyUser(
   return { profile };
 }
 
+export function parseAdapterSurface(input: unknown): "chat" | "research" | null {
+  if (input === undefined || input === null || input === "" || input === "chat") return "chat";
+  if (input === "research") return "research";
+  return null;
+}
+
+// Query riset: field query eksplisit, atau pesan user terakhir.
+export function researchQueryFromPayload(
+  payload: Record<string, unknown>,
+): string | null {
+  if (typeof payload.query === "string" && payload.query.trim()) {
+    return payload.query.trim().slice(0, MAX_MESSAGE_CHARS);
+  }
+  const messages = sanitizeMessages(payload.messages);
+  if (!messages) return null;
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    if (messages[i].role === "user" && messages[i].content.trim()) {
+      return messages[i].content.trim().slice(0, MAX_MESSAGE_CHARS);
+    }
+  }
+  return null;
+}
+
+interface HubBodyInput {
+  appId: string;
+  tenantId: string;
+  profile: Profile;
+  sessionId: string;
+  surface: "chat" | "research";
+  skill: string;
+  messages: { role: string; content: string }[];
+  query: string | null;
+  context: unknown;
+}
+
+// Body hub persis kontrak docs/hub-contract.md master. Research TANPA
+// konteks aplikasi dan tanpa riwayat: hanya query, karena query dikirim
+// master ke penyedia pencarian.
+export function buildHubBody(input: HubBodyInput): Record<string, unknown> {
+  const base = {
+    app_id: input.appId,
+    tenant_id: input.tenantId,
+    user: {
+      id: input.profile.id,
+      role: input.profile.role,
+      display_name: input.profile.display_name ?? "",
+    },
+    session_id: input.sessionId,
+    locale: "id-ID",
+  };
+  if (input.surface === "research") {
+    return {
+      ...base,
+      surface: "research",
+      skill: "riset-web",
+      query: input.query ?? "",
+    };
+  }
+  return {
+    ...base,
+    surface: "chat",
+    skill: input.skill,
+    route: { tier: "auto" },
+    messages: input.messages,
+    context: sanitizeContext(input.context),
+    tools: [],
+  };
+}
+
 export async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders(req) });
@@ -219,8 +307,26 @@ export async function handle(req: Request): Promise<Response> {
     return jsonError(req, 422, "VALIDATION_ERROR", "Body harus JSON.");
   }
 
-  const messages = sanitizeMessages(payload.messages);
-  if (!messages) {
+  const surface = parseAdapterSurface(payload.surface);
+  if (!surface) {
+    return jsonError(req, 422, "VALIDATION_ERROR", "surface hanya chat atau research.");
+  }
+  // Gerbang role research sebelum apa pun diteruskan ke hub: warga ditolak
+  // di sini dan kuota riset tidak tersentuh.
+  if (surface === "research" && !canUseResearch(profile.role)) {
+    return jsonError(
+      req,
+      403,
+      "RESEARCH_FORBIDDEN",
+      "Riset web khusus pengurus RT. Silakan minta pengurus yang mencarikan, atau pakai chat pintar dan fitur lokal seperti biasa.",
+    );
+  }
+  const query = surface === "research" ? researchQueryFromPayload(payload) : null;
+  if (surface === "research" && !query) {
+    return jsonError(req, 422, "VALIDATION_ERROR", "query riset wajib berisi teks pertanyaan.");
+  }
+  const messages = surface === "chat" ? sanitizeMessages(payload.messages) : [];
+  if (surface === "chat" && !messages) {
     return jsonError(req, 422, "VALIDATION_ERROR", "messages wajib berisi percakapan teks.");
   }
   const skill =
@@ -232,23 +338,17 @@ export async function handle(req: Request): Promise<Response> {
       ? payload.session_id
       : crypto.randomUUID();
 
-  const hubBody = JSON.stringify({
-    app_id: appId,
-    tenant_id: tenantId,
-    user: {
-      id: profile.id,
-      role: profile.role,
-      display_name: profile.display_name ?? "",
-    },
-    session_id: sessionId,
-    surface: "chat",
+  const hubBody = JSON.stringify(buildHubBody({
+    appId,
+    tenantId,
+    profile,
+    sessionId,
+    surface,
     skill,
-    route: { tier: "auto" },
-    messages,
-    context: sanitizeContext(payload.context),
-    tools: [],
-    locale: "id-ID",
-  });
+    messages: messages ?? [],
+    query,
+    context: payload.context,
+  }));
 
   const timestamp = String(Math.floor(Date.now() / 1000));
   const nonce = crypto.randomUUID();
@@ -260,7 +360,7 @@ export async function handle(req: Request): Promise<Response> {
 
   let hubRes: Response;
   try {
-    hubRes = await fetch(`${hubUrl}/chat/stream`, {
+    hubRes = await fetch(`${hubUrl}/${surface === "research" ? "research" : "chat/stream"}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer nhk_${keyId}`,
