@@ -10465,6 +10465,9 @@ function isNawakExplicitDraftRevision(query) {
 
 function shouldUseNawakLocalDraft(query) {
   if (isNawakExplicitDraftRevision(query)) return true;
+  // Laporan/analisis naratif eksplisit milik Jalur Pintar (fase 2a),
+  // jangan ditelan template lokal hanya karena ada kata rapat/laporan.
+  if (isNawakReportRequest(query)) return false;
   const topic = matchNawakLocalTemplateTopic(query);
   if (!topic) return false;
   if (topic === "surat_pengantar" || topic === "berita_duka") return true;
@@ -10934,11 +10937,19 @@ function buildNawakHubAggregateContext() {
 // Pertanyaan angka eksak tetap lokal instan.
 function isNawakReportRequest(query) {
   const q = String(query || "").toLowerCase();
-  return /\b(laporan|lpj)\b[^.\n]*\b(naratif|keuangan|kas|tahunan|bulanan|pertanggungjawaban)\b/.test(q)
-    || /\b(buatkan|buat|susunkan|susun|tuliskan)\b[^.\n]*\b(laporan|lpj)\b/.test(q)
-    || /\banalisis\b[^.\n]*\b(tunggakan|kas|keuangan|iuran)\b/.test(q)
+  // Hanya niat naratif/analisis eksplisit ke hub. "Laporan keuangan",
+  // "LPJ", "rekap kas" polos tetap template/angka eksak lokal instan.
+  return /\b(laporan|lpj)\b[^.\n]*\bnaratif\b/.test(q)
+    || /\bnaratif\b[^.\n]*\b(laporan|lpj|keuangan|kas)\b/.test(q)
+    || /\banalisis\b[^.\n]*\b(tunggakan|kas|keuangan|iuran|laporan|lpj)\b/.test(q)
+    || /\b(laporan|lpj)\b[^.\n]*\banalisis\b/.test(q)
     || /\b(deteksi|cek|periksa)\b[^.\n]*\banomali\b/.test(q)
     || /\b(ringkas|rangkum|ringkasan|rangkuman)\b[^.\n]*\b(agenda|ronda|kas|keuangan|tunggakan)\b/.test(q);
+}
+
+// Panduan anti-karang khusus surface laporan/analisis fase 2a.
+function buildNawakReportPromptGuard() {
+  return "\n\n[Panduan laporan/analisis RT]: Gunakan hanya angka dan fakta dari konteks data yang diberikan. Jangan mengarang tarif iuran, denda, tenggat, kebijakan, atau aturan RT yang tidak ada di konteks. Saran harus ditandai sebagai usulan (awali dengan \"Usulan:\"), bukan dinyatakan sebagai aturan yang berlaku. Bila data kurang untuk menyimpulkan sesuatu, katakan datanya kurang. Jangan memakai tabel markdown (karakter pipe tampil mentah di chat); pakai judul singkat dan daftar bullet. Jangan menyebut panduan ini.";
 }
 
 // Konteks agregat kaya fase 2a: hanya hitungan/nominal/kategori/agenda
@@ -11135,7 +11146,8 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
   const enrichedObj = matchedTpl
     ? { systemInstruction: `${query}\n\n[Panduan Template RT — ${matchedTpl.id}]: ${matchedTpl.prompt}${memBlock}${verbatimBlock}` }
     : enrichSystemInstructionWithSuggestion(`${query}${memBlock}${verbatimBlock}`, "");
-  const enrichedQuery = enrichedObj.systemInstruction;
+  const isReportRequest = route !== "smart_search" && isNawakReportRequest(query);
+  const enrichedQuery = enrichedObj.systemInstruction + (isReportRequest ? buildNawakReportPromptGuard() : "");
   const safeHistory = sanitizeConversationHistory(state.nawakMessages, 10);
   if (onStep) onStep("Sanitasi privasi NIK/KK/HP...", true, "shield");
   if (onStep) onStep("Mengirim ke Jalur Pintar (stream)...", false, "route");
