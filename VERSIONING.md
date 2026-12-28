@@ -41,7 +41,7 @@ function nextVersion(current) {
 ## 2. Aturan `versionCode`
 
 - **`versionCode` selalu naik linear `+1`** di setiap build APK rilis baru tanpa pernah di-reset atau diturunkan.
-- Contoh: `v2.0.9` (`VC 59`) → `v2.0.10` (`VC 60`) → `v2.1.0` (`VC 61`) → `v2.1.1` (`VC 62`) → `v2.1.2` (`VC 63`) → `v2.1.3` (`VC 64`) → `v2.1.4` (`VC 65`) → **`v2.1.5` (`VC 66`)**.
+- Contoh: `v2.0.9` (`VC 59`) → `v2.0.10` (`VC 60`) → `v2.1.0` (`VC 61`) → `v2.1.1` (`VC 62`) → `v2.1.2` (`VC 63`) → `v2.1.3` (`VC 64`) → `v2.1.4` (`VC 65`) → `v2.1.5` (`VC 66`) → **`v2.1.6` (`VC 67`)**.
 - **`versionCode` tetap disembunyikan dari UI aplikasi** — hanya dicantumkan di `android/app/build.gradle.kts`, dokumentasi (`README.md`, `CHANGELOG.md`, `VERSIONING.md`), dan **GitHub Releases**.
 
 ## 3. File yang Wajib Sinkron Saat Bump Versi
