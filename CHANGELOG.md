@@ -9,6 +9,14 @@
 > Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
 <details open>
+  <summary><strong>v2.1.4 (VC 65) — NawakAI Hub Fase 1–4 Lengkap</strong></summary>
+
+  - **Fase 1–2:** Chat Jalur Pintar dua tenant, riset web bersitasi, laporan naratif agregat, dan draf pengingat per KK pseudonim.
+  - **Fase 3:** Usulan agenda dan kas dari foto nota berapproval dengan receipt/audit anti-dobel; impor KK lokal dikeraskan tanpa NIK ke master.
+  - **Fase 4:** Greetings dinamis rotasi Nadia → Arga → Sena dengan cache dan fallback statis.
+</details>
+
+<details>
   <summary><img src="docs/assets/changelog/cl-head-2-1-3.svg" width="100%" alt="v2.1.3 (VC 64) - NawakAI Hub RT 17 &amp; Routing Draf Pintar" /></summary>
   <p><img src="docs/assets/changelog/cl-body-2-1-3.svg" width="100%" alt="Detail rilis v2.1.3 (VC 64)" /></p>
 </details>

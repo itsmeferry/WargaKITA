@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSION-v2.1.3%20%7C%20VC%2064-1d4ed8?style=for-the-badge&amp;labelColor=0F172A" alt="Version v2.1.3 (VC 64)" />
+  <img src="https://img.shields.io/badge/VERSION-v2.1.4%20%7C%20VC%2065-1d4ed8?style=for-the-badge&amp;labelColor=0F172A" alt="Version v2.1.4 (VC 65)" />
   <img src="https://img.shields.io/badge/ANDROID-17%20%7C%20API%2037-1d3d61?style=for-the-badge&amp;labelColor=0F172A" alt="Android 17 API 37" />
   <img src="https://img.shields.io/badge/DESIGN-MATERIAL%203%20%E2%80%A2%2010%20PALET-0284c7?style=for-the-badge&amp;labelColor=0F172A" alt="Material 3 Expressive 10 Palet" />
   <img src="https://img.shields.io/badge/PLATFORM-ANDROID%20%2B%20WEB%20PWA-2563eb?style=for-the-badge&amp;labelColor=0F172A" alt="Android and Web PWA" />
@@ -40,13 +40,15 @@
 
 <p align="center"><img src="docs/branding/readme/tagline-card.svg" alt="4 Pilar WargaKITA" width="100%" /></p>
 
-### Rilis Terbaru — v2.1.3 (VC 64)
-- **NawakAI Hub Fase 1 (RT 17):** Chat pintar dan draf bebas kini dijawab mesin NawakAi master lewat adapter Edge Function `nawak-hub` per tenant (Jalur Pintar, streaming), dengan konteks hanya agregat aman — tanpa nama, tanggal lahir, alamat, nomor HP, atau NIK warga. Terbukti live di web RT 17; adapter RT 15 menyusul.
-- **Routing Draf Diperbaiki:** Draf pengumuman topik bebas tidak lagi ketelan parser impor data mentah, template lokal salah topik, atau revisi draf lama; template lokal hanya untuk topik yang benar-benar cocok.
-- **Cleanup &amp; Keamanan:** Repo dirapikan bertahap (file/branch mati, template lama, aset tak terpakai) dan RPC developer Supabase diperkeras (migration 016). Skill lokal eksak tetap instan sebagai fallback.
+### Rilis Terbaru — v2.1.4 (VC 65)
+- **NawakAI Hub Fase 1–2:** Chat pintar Jalur Pintar dua tenant, riset web bersitasi, laporan naratif agregat, dan draf pengingat per KK pseudonim dengan nama diisi lokal.
+- **Fase 3 Berapproval:** Usulan agenda dan pencatatan kas dari foto nota wajib disetujui sebelum tersimpan, receipt/audit anti-dobel; impor KK dikeraskan lokal tanpa mengirim NIK ke master.
+- **Fase 4 Suara:** Greetings dinamis jam/nama/tenant dengan rotasi Nadia → Arga → Sena, cache, dan fallback sapaan statis.
 
 <details>
-<summary><strong>Lihat ringkasan rilis sebelumnya (v2.0.0 – v2.1.2)</strong></summary>
+<summary><strong>Lihat ringkasan rilis sebelumnya (v2.0.0 – v2.1.3)</strong></summary>
+
+- **v2.1.3 (VC 64):** NawakAI Hub fase 1 RT 17, routing draf pintar, cleanup repo, dan hardening RPC migration 016.
 
 - **v2.1.2 (VC 63):** Palet Burgundy Klasik dengan badge pill `BARU` (10 palet grid 5×2) dan redesign README Samudra Blue.
 
@@ -247,7 +249,7 @@
 2. **Backend Express &amp; WebSocket (`server.ts` + Supabase Realtime):** Kanal WebSocket `/ws` dan saluran `wk_realtime_dashboard_<tenantId>_v1` untuk siaran info lingkungan serta sinyal pembaruan APK real-time.
 3. **WebView Origin Bridge &amp; Updater APK Native:** `WebViewAssetLoader` + jembatan pesan terketik `WKNative` (`speak_text`, `stop_speak`, unduh APK dengan notifikasi progres), serta vendor lokal terverifikasi SHA-256.
 4. **Asisten AI Hibrida &amp; Offline Assets:** Edge Function `nawak-ai` + *silent fallback* NLU 5 lapis lokal, OCR &amp; pembaca dokumen lokal (*Tesseract.js, PDF.js, Mammoth.js, SheetJS, jsPDF*), dan aset audio/WebP offline.
-5. **Build, Pengujian &amp; Rilis APK Otomatis:** GitHub Actions membangun APK Android (`versionCode = 64`, `versionName = "2.1.3"`) untuk dipublikasikan ke **GitHub Releases**.
+5. **Build, Pengujian &amp; Rilis APK Otomatis:** GitHub Actions membangun APK Android (`versionCode = 65`, `versionName = "2.1.4"`) untuk dipublikasikan ke **GitHub Releases**.
 
 ---
 
