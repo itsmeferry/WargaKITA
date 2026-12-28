@@ -545,6 +545,9 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, "dist");
+    // Aset maskot juga dilayani dari folder sumber agar deploy lama
+    // yang dist-nya belum memuat assets tetap menampilkan maskot.
+    app.use("/assets", express.static(path.resolve(__dirname, "assets")));
     app.use(express.static(distDir));
     app.get("*", (_req, res) => {
       res.sendFile(path.join(distDir, "index.html"));

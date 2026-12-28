@@ -1463,7 +1463,7 @@
     .nawak-float-btn {
       position: fixed;
       top: 52%;
-      right: -24px;
+      right: -18px;
       left: auto;
       bottom: auto;
       z-index: 38;
@@ -1485,13 +1485,13 @@
       transition: right 320ms cubic-bezier(0.22, 1, 0.36, 1), left 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .nawak-float-btn[data-side="right"][data-nawak-dock="peek"] {
-      right: -24px;
+      right: -18px;
       left: auto;
       transform: rotate(-26deg);
       animation: nawakPeekRight 3.4s ease-in-out infinite;
     }
     .nawak-float-btn[data-side="left"][data-nawak-dock="peek"] {
-      left: -24px;
+      left: -18px;
       right: auto;
       transform: rotate(26deg);
       animation: nawakPeekLeft 3.4s ease-in-out infinite;
@@ -4089,7 +4089,7 @@ function startNawakWelcomeEyesLoop() {
 
 function getNawakSvg(mood = state.nawakMood || "idle", sizeCls = "w-12 h-12") {
   const entry = NAWAK_MASCOT_MAP[mood] || NAWAK_MASCOT_MAP.idle;
-  return `<span class="nawakai-mascot-wrap ${sizeCls} inline-flex items-center justify-center"><img src="${NAWAK_MASCOT_BASE}${entry.file}" alt="NawakAi" class="nawakai-mascot-img ${entry.motion} w-full h-full object-contain select-none pointer-events-none" draggable="false" /></span>`;
+  return `<span class="nawakai-mascot-wrap ${sizeCls} inline-flex items-center justify-center"><img src="${NAWAK_MASCOT_BASE}${entry.file}" alt="NawakAi" onerror="this.onerror=null;this.src='./assets/nawakai/eyes/13_surprised_wide_eyes.webp'" class="nawakai-mascot-img ${entry.motion} w-full h-full object-contain select-none pointer-events-none" draggable="false" /></span>`;
 }
 
 let __nawakTapTimer = null;
@@ -4193,6 +4193,21 @@ function playNawakVoice(key) {
 // atau offline, sapaan statis base64 existing tetap dipakai (base64
 // sengaja belum dicabut sebelum terbukti di HP).
 const NAWAK_GREETING_VOICES = ["nadia", "arga", "sena"];
+const NAWAK_VOICE_OPTIONS = [
+  { id: "rotate", name: "Bergantian", desc: "Nadia, Arga, lalu Sena" },
+  { id: "nadia", name: "Nadia", desc: "Matilda · hangat & natural" },
+  { id: "arga", name: "Arga", desc: "Charlie · ngobrol santai" },
+  { id: "sena", name: "Sena", desc: "River · rileks & teduh" }
+];
+function nawakVoiceChoiceKey() { return `wk_nawak_voice_choice_${nawakGreetingStorageSuffix()}`; }
+function getNawakVoiceChoice() {
+  try { const v = localStorage.getItem(nawakVoiceChoiceKey()); if (["rotate",...NAWAK_GREETING_VOICES].includes(v)) return v; } catch (_) {}
+  return "rotate";
+}
+function setNawakVoiceChoice(v) {
+  if (!["rotate",...NAWAK_GREETING_VOICES].includes(v)) return;
+  try { localStorage.setItem(nawakVoiceChoiceKey(), v); } catch (_) {}
+}
 function nawakGreetingStorageSuffix() {
   const uid = String(state.session?.user?.id || state.profile?.id || "u")
     .replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80) || "u";
@@ -4256,6 +4271,8 @@ function writeNawakGreetingCache(key, text, dataUrl) {
 }
 function nextNawakGreetingVoice() {
   const key = `wk_nawak_greeting_voice_${nawakGreetingStorageSuffix()}`;
+  const choice = getNawakVoiceChoice();
+  if (choice !== "rotate") return { voice: choice, idx: NAWAK_GREETING_VOICES.indexOf(choice), key, manual: true };
   let idx = 0;
   try { idx = Number(localStorage.getItem(key) || 0) % NAWAK_GREETING_VOICES.length; } catch (_) {}
   if (!Number.isFinite(idx) || idx < 0) idx = 0;
@@ -4269,9 +4286,9 @@ function showNawakGreetingBubble(text, clearMs = 7500) {
     if (state.nawakBubbleText === text) { state.nawakBubbleText = ""; render(); scheduleNawakDock(4500); }
   }, clearMs);
 }
-async function playNawakDynamicGreeting({ fallbackText, fallbackKey, hr }) {
+async function playNawakDynamicGreeting({ fallbackText, fallbackKey, hr, advanceRotation = true }) {
   showNawakGreetingBubble(fallbackText, 9000);
-  const fallback = () => { if (!state.nawakMuted) playNawakVoice(fallbackKey); };
+  const fallback = () => { state.nawakGreetingStatus = "Sapaan lokal (hub tidak terjangkau)"; if (!state.nawakMuted) playNawakVoice(fallbackKey); };
   if (state.nawakMuted || !state.session?.access_token
       || (typeof __wkIsOffline !== "undefined" && __wkIsOffline)) {
     fallback();
@@ -4288,13 +4305,13 @@ async function playNawakDynamicGreeting({ fallbackText, fallbackKey, hr }) {
   const cacheKey = nawakGreetingCacheKey(parts);
   const cached = readNawakGreetingCache(cacheKey);
   const useDynamic = (text, dataUrl) => {
-    try { localStorage.setItem(rotation.key, String((rotation.idx + 1) % NAWAK_GREETING_VOICES.length)); } catch (_) {}
+    state.nawakGreetingStatus = `Suara ${parts.voice[0].toUpperCase()}${parts.voice.slice(1)} dari NawakAi`; if (advanceRotation && !rotation.manual) { try { localStorage.setItem(rotation.key, String((rotation.idx + 1) % NAWAK_GREETING_VOICES.length)); } catch (_) {} }
     showNawakGreetingBubble(text);
     playNawakVoice({ src: dataUrl, text, voice: parts.voice });
   };
   if (cached) { useDynamic(cached.text, cached.dataUrl); return; }
   const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), 6500);
+  const timer = setTimeout(() => ac.abort(), 18000);
   try {
     const idempotencyKey = generateUuidV4();
     const res = await fetch(getNawakHubEndpoint(), {
@@ -4346,6 +4363,16 @@ async function playNawakDynamicGreeting({ fallbackText, fallbackKey, hr }) {
   }
 }
 
+async function previewNawakVoiceChoice() {
+  if (state.nawakMuted) { showToast("Suara NawakAI sedang dibisukan."); return; }
+  const hr = new Date().getHours();
+  const choice = getNawakVoiceChoice();
+  const voice = choice === "rotate" ? nextNawakGreetingVoice().voice : choice;
+  showToast(`Menyiapkan contoh suara ${voice}...`);
+  // Pakai jalur greeting hub yang sama; gagal harus jujur, bukan lokal.
+  await playNawakDynamicGreeting({ fallbackText: "Contoh suara NawakAI", fallbackKey: "", hr, advanceRotation: false });
+  if (!String(state.nawakGreetingStatus || "").includes("dari NawakAi")) showToast("Contoh suara hub belum terjangkau, coba lagi sebentar.");
+}
 function scheduleNawakDock(delayMs = 4500) {
   if (window.__wkNawakPeekTimer) {
     clearTimeout(window.__wkNawakPeekTimer);
@@ -7274,11 +7301,29 @@ function formatNawakMarkdown(raw) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
-  txt = txt.replace(/\*\*([^*\n]+?)\*\*/g, '<strong class="font-bold">$1</strong>');
-  txt = txt.replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
-  txt = txt.replace(/`([^`\n]+?)`/g, '<code class="px-1 py-0.5 rounded font-mono text-[12px]" style="background: var(--ng-user-bubble);">$1</code>');
-  txt = txt.replace(/\u0000WK_CODE_(\d+)\u0000/g, (_, idx) => codeBlocks[Number(idx)] || "");
-  return txt;
+  const inline = (v) => v
+    .replace(/\*\*([^*\n]+?)\*\*/g, '<strong class="font-bold">$1</strong>')
+    .replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>')
+    .replace(/`([^`\n]+?)`/g, '<code class="px-1 py-0.5 rounded font-mono text-[12px]" style="background: var(--ng-user-bubble);">$1</code>');
+  const lines = txt.split("\n"); const out = []; let list = null; let table = [];
+  const flushList = () => { if (list) { out.push(`<${list.tag} class="my-1 pl-5 ${list.tag === "ul" ? "list-disc" : "list-decimal"} space-y-1">${list.items.map(x => `<li>${inline(x)}</li>`).join("")}</${list.tag}>`); list = null; } };
+  const flushTable = () => { if (!table.length) return; const rows = table.filter(r => !/^\|?[\s:|-]+\|?$/.test(r)); if (rows.length) { const cells = rows.map(r => r.replace(/^\||\|$/g, "").split("|").map(c => inline(c.trim()))); out.push(`<div class="overflow-x-auto my-2"><table class="min-w-full text-left border-collapse">${cells.map((r,i) => `<tr>${r.map(c => `<${i ? "td" : "th"} class="border px-2 py-1 align-top">${c}</${i ? "td" : "th"}>`).join("")}</tr>`).join("")}</table></div>`); } table = []; };
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (/^\u0000WK_CODE_\d+\u0000$/.test(line)) { flushList(); flushTable(); out.push(line); continue; }
+    if (line.includes("|") && line.split("|").length >= 3) { flushList(); table.push(line); continue; }
+    flushTable();
+    const h = line.match(/^(#{1,6})\s+(.+)$/);
+    if (h) { flushList(); const lvl = Math.min(6, h[1].length + 2); out.push(`<h${lvl} class="font-bold mt-3 mb-1">${inline(h[2])}</h${lvl}>`); continue; }
+    const ul = line.match(/^[-*+]\s+(.+)$/); const ol = line.match(/^\d+[.)]\s+(.+)$/);
+    if (ul || ol) { const tag = ul ? "ul" : "ol"; if (!list || list.tag !== tag) { flushList(); list = { tag, items: [] }; } list.items.push((ul || ol)[1]); continue; }
+    flushList();
+    if (!line) continue;
+    if (/^(-{3,}|\*{3,})$/.test(line)) { out.push('<hr class="my-3 opacity-30">'); continue; }
+    out.push(`<p class="my-1">${inline(line)}</p>`);
+  }
+  flushList(); flushTable();
+  return out.join("").replace(/\u0000WK_CODE_(\d+)\u0000/g, (_, idx) => codeBlocks[Number(idx)] || "");
 }
 
 function stopNawakSpeech() {
@@ -8022,7 +8067,7 @@ function render() {
       ${state.nawakBubbleText ? `
         <div id="nawakWelcomeBubble" class="nawak-bubble tail-right">
           <div class="nawak-bubble-card">
-            <p class="nawak-bubble-text">${escHtml(state.nawakBubbleText)}</p>
+            <p class="nawak-bubble-text">${escHtml(state.nawakBubbleText)}</p>${state.nawakGreetingStatus ? `<p class="text-[10px] opacity-70 mt-1">${escHtml(state.nawakGreetingStatus)}</p>` : ""}
             <button id="closeNawakBubbleBtn" type="button" aria-label="Tutup sapaan" class="nawak-bubble-close">&times;</button>
           </div>
         </div>
@@ -9760,6 +9805,16 @@ function renderSettingsView() {
         </div>
       </div>
 
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Pilihan Suara NawakAI</p>
+        <div class="flat-card p-4 space-y-3 no-print">
+          <div class="grid grid-cols-2 gap-2">
+            ${NAWAK_VOICE_OPTIONS.map(o => `<button type="button" data-nawak-voice-choice="${o.id}" aria-pressed="${getNawakVoiceChoice() === o.id}" class="text-left rounded-2xl p-3 border ${getNawakVoiceChoice() === o.id ? "btn-accent border-transparent" : "m3-tonal-surface border-transparent"}"><span class="block text-sm font-bold">${o.name}</span><span class="block text-[11px] opacity-80 mt-1">${o.desc}</span></button>`).join("")}
+          </div>
+          <button id="previewNawakVoiceBtn" type="button" class="w-full h-11 rounded-full btn-accent text-xs font-bold">Dengarkan contoh suara</button>
+          <p class="text-[11px] text-slate-500">Pilihan manual dipakai terus. Bergantian memutar Nadia, Arga, lalu Sena. Contoh memakai suara hub NawakAi.</p>
+        </div>
+      </div>
       <div class="space-y-2">
         <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">${escHtml(tr("sec_app"))}</p>
         <div class="flat-card p-4 space-y-3 no-print">
@@ -20657,6 +20712,11 @@ function bindScreenEvents() {
   const shareBtn = document.getElementById("openShareReportBtn"); if (shareBtn) shareBtn.onclick = showShareReportModal;
   const pdfBtn = document.getElementById("sharePdfReportBtn"); if (pdfBtn) pdfBtn.onclick = triggerMonthlyPdfExport;
 
+  document.querySelectorAll("[data-nawak-voice-choice]").forEach(btn => {
+    btn.onclick = () => { setNawakVoiceChoice(btn.getAttribute("data-nawak-voice-choice")); render(); showToast("Pilihan suara NawakAI disimpan."); };
+  });
+  const previewVoiceBtn = document.getElementById("previewNawakVoiceBtn");
+  if (previewVoiceBtn) previewVoiceBtn.onclick = previewNawakVoiceChoice;
   document.querySelectorAll("[data-lang-pick]").forEach(btn => {
     btn.onclick = () => {
       const code = btn.getAttribute("data-lang-pick") || "id";

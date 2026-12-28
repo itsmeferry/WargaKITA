@@ -1,8 +1,22 @@
+import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+// Aset maskot dirujuk sebagai ./assets/nawakai/... dari index.html.
+// Folder assets/ bukan publicDir Vite, jadi salin eksplisit ke
+// dist/assets agar web produksi tidak menjawab gambar dengan fallback SPA.
+const copyWargaKitaAssets = {
+  name: 'copy-wargakita-assets',
+  closeBundle() {
+    const src = path.resolve(import.meta.dirname, 'assets');
+    const dest = path.resolve(import.meta.dirname, 'dist/assets');
+    if (fs.existsSync(src)) fs.cpSync(src, dest, {recursive: true});
+  },
+};
+
 export default defineConfig(() => {
   return {
+    plugins: [copyWargaKitaAssets],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
