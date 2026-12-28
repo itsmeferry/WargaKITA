@@ -1,15 +1,15 @@
 # Edge Function `nawak-hub` — adapter WargaKITA ke NawakAi Hub
 
-Fase 1 langkah 1. Fungsi ini menjembatani WargaKITA (per tenant) ke
-NawakAi master `/hub/v1` untuk chat + stream. Ia **tidak** menggantikan
-Edge Function lama `nawak-ai`: lampiran/nota tetap lewat jalur lama sampai
-fase berikutnya. Klien (`index.html` / `wargakita.html`) belum diubah pada
-langkah ini; penyambungan UI adalah langkah berikutnya.
+Fase 1 chat + fase 1b research. Fungsi ini menjembatani WargaKITA (per
+tenant) ke NawakAi master `/hub/v1` untuk chat/stream dan riset web
+bersitasi. Ia **tidak** menggantikan Edge Function lama `nawak-ai`:
+lampiran/nota tetap lewat jalur lama sampai fase berikutnya.
 
 ## Cara kerja
 
 1. Klien mengirim `POST` dengan `Authorization: Bearer <JWT Supabase user>`
-   dan body `{ messages, session_id?, skill?, context?, idempotency_key? }`.
+   dan body chat `{ messages, session_id?, skill?, context?, idempotency_key? }`,
+   atau body riset `{ surface: "research", query, session_id?, idempotency_key? }`.
 2. Adapter memverifikasi user ke Supabase Auth tenant ini, lalu membaca
    `profiles(id, role, is_active, display_name)`. Anon, sesi tidak valid,
    profil tidak ada/tidak aktif, atau role tidak dikenal ditolak.
@@ -19,13 +19,27 @@ langkah ini; penyambungan UI adalah langkah berikutnya.
 4. Adapter menyusun body hub, menandatanganinya HMAC-SHA256
    (`timestamp.nonce.sha256(body)`), dan meneruskan stream SSE master
    apa adanya. Error hub, termasuk kuota habis (429), diteruskan jujur.
-5. Skill yang diizinkan: `chat-umum` (default), `draf-surat-dokumen`,
+5. Skill chat yang diizinkan: `chat-umum` (default), `draf-surat-dokumen`,
    `ringkasan`, `analisis-tabel`.
+6. Research (`surface: "research"`) diteruskan ke `POST /hub/v1/research`
+   dengan skill `riset-web`, **tanpa konteks aplikasi dan tanpa riwayat**
+   (hanya query, karena query dikirim master ke penyedia pencarian; jangan
+   masukkan NIK/nomor HP/data pribadi warga). Charge-nya 5 dari kolam
+   kuota gabungan, jadi gerbang role ditegakkan di adapter ini: hanya
+   `developer_admin`, `pak_rt`, `wakil_rt`, `bendahara_rt`,
+   `sekretaris_rt`. Role `warga` ditolak `403 RESEARCH_FORBIDDEN` sebelum
+   hub dipanggil; chat pintar warga tidak berubah. Scope `research` di
+   `HUB_CREDENTIALS_JSON` Render master sudah ditambah Ferry untuk kedua
+   tenant, tidak ada secret baru.
 
 Secret hub hanya hidup di secret Edge Function ini dan env Render master.
 Secret tidak pernah dikirim ke klien, repo, atau chat.
 
 ## Deploy per tenant (RT 17 dulu, lalu RT 15)
+
+Deploy ulang fungsi ini di **kedua** tenant setelah PR research merge:
+tempel `index.ts` terbaru ke fungsi `nawak-hub` yang sudah ada lalu deploy.
+Secret tidak berubah dan tidak perlu diisi ulang.
 
 Di project Supabase tenant yang bersangkutan:
 
@@ -66,4 +80,6 @@ bun run supabase/functions/nawak-hub/index.test.ts
 ```
 
 Test mencakup sanitasi konteks (field sensitif + daftar warga dibuang),
-validasi messages, dan vektor signature HMAC kontrak fase 0.
+validasi messages, vektor signature HMAC kontrak fase 0, gerbang role
+research (warga 403 tanpa memanggil hub), body research tanpa konteks,
+dan chat warga yang tetap diteruskan ke `/chat/stream`.
