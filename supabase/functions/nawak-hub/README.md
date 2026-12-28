@@ -1,7 +1,8 @@
 # Edge Function `nawak-hub` — adapter WargaKITA ke NawakAi Hub
 
 Fase 1 chat + fase 1b research + fase 2a laporan naratif agregat +
-fase 2b record tunggakan per KK pseudonim. Fungsi ini menjembatani WargaKITA (per
+fase 2b record tunggakan per KK pseudonim + fase 3a usulan agenda
+`create_event` berapproval. Fungsi ini menjembatani WargaKITA (per
 tenant) ke NawakAi master `/hub/v1` untuk chat/stream dan riset web
 bersitasi. Ia **tidak** menggantikan Edge Function lama `nawak-ai`:
 lampiran/nota tetap lewat jalur lama sampai fase berikutnya.
@@ -29,6 +30,18 @@ lampiran/nota tetap lewat jalur lama sampai fase berikutnya.
    `403 CONTEXT_FORBIDDEN` sebelum hub, record kosong ditolak 422.
    Nama asli tidak pernah dikirim: draf memakai placeholder `{nama}`
    yang diisi klien secara lokal. Master charge 3 per permintaan.
+   Niat simpan agenda eksplisit fase 3a mengirim
+   `allowed_actions: ["create_event"]`, khusus `developer_admin`,
+   `pak_rt`, dan `wakil_rt`; role lain ditolak `403 ACTION_FORBIDDEN`
+   sebelum hub. Adapter menyaring event SSE `proposed_actions`:
+   hanya maks 1 usulan `create_event` versi 1, risiko rendah, wajib
+   approval, tanggal/jam valid, dan expiry maks 20 menit yang boleh
+   sampai klien. Tipe lain (approve massal, hapus warga, catat kas)
+   dibuang. Master tidak mengeksekusi apa pun: klien menampilkan
+   preview yang bisa diedit, lalu Setujui/Tolak menjalankan RPC
+   WargaKITA `execute_hub_create_event` / `reject_hub_create_event`
+   (migration `017_hub_action_receipts.sql`) dengan JWT user, receipt
+   `action_id` unik, dan audit dalam satu transaksi. Charge chat 1.
 4. Adapter menyusun body hub, menandatanganinya HMAC-SHA256
    (`timestamp.nonce.sha256(body)`), dan meneruskan stream SSE master
    apa adanya. Error hub, termasuk kuota habis (429), diteruskan jujur.
@@ -50,9 +63,13 @@ Secret tidak pernah dikirim ke klien, repo, atau chat.
 
 ## Deploy per tenant (RT 17 dulu, lalu RT 15)
 
-Deploy ulang fungsi ini di **kedua** tenant setelah PR research/fase 2a/2b merge:
+Deploy ulang fungsi ini di **kedua** tenant setelah PR research/fase 2a/2b/3a merge:
 tempel `index.ts` terbaru ke fungsi `nawak-hub` yang sudah ada lalu deploy.
-Secret tidak berubah dan tidak perlu diisi ulang.
+Secret tidak berubah dan tidak perlu diisi ulang. Untuk fase 3a, Ferry
+juga menjalankan `supabase/017_hub_action_receipts.sql` di RT 17 lalu
+RT 15 dan memastikan scope `actions` ada di kedua kredensial tenant
+pada `HUB_CREDENTIALS_JSON` Render master (secret tidak berubah,
+jangan kirim isi JSON ke chat).
 
 Di project Supabase tenant yang bersangkutan:
 
@@ -95,6 +112,7 @@ bun run supabase/functions/nawak-hub/index.test.ts
 Test mencakup sanitasi konteks (field sensitif + daftar warga dibuang),
 validasi messages, vektor signature HMAC kontrak fase 0, gerbang role
 research/rich/records (warga 403 tanpa memanggil hub), sanitasi record
-per KK (allowlist, maks 20, nama tidak sampai payload hub), body
-research tanpa konteks, dan chat warga yang tetap diteruskan ke
-`/chat/stream`.
+per KK (allowlist, maks 20, nama tidak sampai payload hub), gerbang
+role aksi agenda, injeksi tipe aksi lain dibuang dari SSE, expiry/
+tanggal usulan tidak valid dibuang, body research tanpa konteks, dan
+chat warga yang tetap diteruskan ke `/chat/stream`.

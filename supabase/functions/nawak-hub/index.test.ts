@@ -1,7 +1,7 @@
 // Test logika murni adapter. Jalankan: bun run index.test.ts
 // (Di Deno: deno run --allow-env index.test.ts)
 import assert from "node:assert";
-import { buildHubBody, canUseRecordsContext, canUseResearch, canUseRichContext, handle, parseAdapterSurface, parseContextLevel, researchQueryFromPayload, sanitizeContext, sanitizeMessages, sanitizeRecordsContext, signHubRequest } from "./index.ts";
+import { buildHubBody, canUseActions, canUseRecordsContext, canUseResearch, canUseRichContext, createProposedActionsSseSanitizer, handle, parseAdapterSurface, parseAllowedActions, parseContextLevel, researchQueryFromPayload, sanitizeContext, sanitizeMessages, sanitizeProposedActions, sanitizeRecordsContext, signHubRequest } from "./index.ts";
 
 // Konteks: field sensitif dan daftar warga dibuang, agregat skalar lolos.
 const ctx = sanitizeContext({
@@ -91,6 +91,7 @@ process.env.NAWAK_HUB_TENANT_ID = "rt17";
 process.env.NAWAK_HUB_KEY_ID = "wk-rt17-2026a";
 process.env.NAWAK_HUB_SECRET = "secret-uji";
 let profileRole = "warga";
+let hubResponseBody = "event: done\ndata: {}\n\n";
 const hubCalls: { url: string; body: string }[] = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (url: string, init?: { body?: string }) => {
@@ -100,7 +101,7 @@ globalThis.fetch = (async (url: string, init?: { body?: string }) => {
     return Response.json([{ id: "u1", role: profileRole, is_active: true, display_name: "Sam" }]);
   }
   hubCalls.push({ url: u, body: String(init?.body ?? "") });
-  return new Response("event: done\ndata: {}\n\n", {
+  return new Response(hubResponseBody, {
     status: 200, headers: { "Content-Type": "text/event-stream" },
   });
 }) as typeof fetch;
@@ -204,11 +205,82 @@ try {
   assert.equal(recKosong.status, 422);
   assert.equal(hubCalls.length, 3);
 
+  // Fase 3a: role di luar developer/pak RT/wakil RT ditolak sebelum
+  // hub; role berhak meneruskan allowed_actions dan hanya usulan
+  // create_event valid yang sampai klien (tipe injeksi dibuang).
+  const actionId = "123e4567-e89b-42d3-a456-426614174000";
+  const validAction = {
+    version: 1, action_id: actionId, type: "create_event",
+    summary: "Kerja bakti Minggu depan",
+    params: { title: "Kerja Bakti", event_date: "2099-01-03", event_time: "07:00",
+      location: "Balai RT", description: "", nama_warga: "Budi" },
+    risk: "low", requires_approval: true,
+    expires_at: new Date(Date.now() + 15 * 60000).toISOString(),
+    extra: "buang",
+  };
+  // Tanggal jauh 2099 sengaja tidak valid untuk tes unit di bawah;
+  // untuk integrasi pakai besok Asia/Jakarta.
+  validAction.params.event_date = new Date(Date.now() + 86400000 + 7 * 3600000)
+    .toISOString().slice(0, 10);
+  hubResponseBody =
+    "event: token\ndata: {\"text\":\"Siap\"}\n\n" +
+    "event: proposed_actions\ndata: " + JSON.stringify({ proposed_actions: [
+      { ...validAction, type: "delete_resident", action_id: "123e4567-e89b-42d3-a456-426614174001" },
+      validAction,
+      { ...validAction, action_id: "123e4567-e89b-42d3-a456-426614174002" },
+    ] }) + "\n\n" +
+    "event: done\ndata: {}\n\n";
+  for (const role of ["warga", "bendahara_rt", "sekretaris_rt"]) {
+    profileRole = role;
+    const denied = await handle(mkReq({
+      messages: [{ role: "user", content: "Jadwalkan kerja bakti besok jam 07.00" }],
+      allowed_actions: ["create_event"],
+    }));
+    assert.equal(denied.status, 403, role);
+    assert.equal((await denied.json()).error.code, "ACTION_FORBIDDEN");
+  }
+  assert.equal(hubCalls.length, 3);
+
+  profileRole = "wakil_rt";
+  const actionRes = await handle(mkReq({
+    messages: [{ role: "user", content: "Jadwalkan kerja bakti besok jam 07.00" }],
+    allowed_actions: ["create_event"],
+  }));
+  assert.equal(actionRes.status, 200);
+  assert.equal(hubCalls.length, 4);
+  assert.deepEqual(JSON.parse(hubCalls[3].body).allowed_actions, ["create_event"]);
+  const actionSse = await actionRes.text();
+  assert.ok(actionSse.includes('"text":"Siap"'));
+  assert.ok(actionSse.includes('"type":"create_event"'));
+  assert.equal(actionSse.includes("delete_resident"), false);
+  assert.equal(actionSse.includes("Budi"), false);
+  assert.equal(actionSse.includes("426614174002"), false);
+
+  // Tanpa allowed_actions, usulan master apa pun menjadi kosong.
+  const noAllowRes = await handle(mkReq({
+    messages: [{ role: "user", content: "halo" }],
+  }));
+  assert.equal(noAllowRes.status, 200);
+  assert.equal(hubCalls.length, 5);
+  assert.equal("allowed_actions" in JSON.parse(hubCalls[4].body), false);
+  const noAllowSse = await noAllowRes.text();
+  assert.ok(noAllowSse.includes('"proposed_actions":[]'));
+  assert.equal(noAllowSse.includes("create_event"), false);
+
+  // Tipe allowed asing ditolak sebelum hub.
+  const badAllow = await handle(mkReq({
+    messages: [{ role: "user", content: "hapus warga" }],
+    allowed_actions: ["delete_resident"],
+  }));
+  assert.equal(badAllow.status, 422);
+  assert.equal(hubCalls.length, 5);
+  hubResponseBody = "event: done\ndata: {}\n\n";
+
   profileRole = "warga";
   const chatRes = await handle(mkReq({ messages: [{ role: "user", content: "halo" }] }));
   assert.equal(chatRes.status, 200);
-  assert.equal(hubCalls.length, 4);
-  assert.equal(hubCalls[3].url, "https://master.contoh/hub/v1/chat/stream");
+  assert.equal(hubCalls.length, 6);
+  assert.equal(hubCalls[5].url, "https://master.contoh/hub/v1/chat/stream");
 } finally {
   globalThis.fetch = realFetch;
 }
@@ -224,10 +296,10 @@ const richCtx = sanitizeContext({ kind: "aggregate", data: {
   agenda: { agendaTerdekat: [{ judul: "x".repeat(200), tanggal: "2027-01-01", jam: "07:00", lokasi: "Balai", nama: "Budi" }] },
   rahasia: { saldo: 1 },
 } }, "rich");
-assert.equal(richCtx.data.kas.tren12Bulan.length, 12);
-assert.equal(richCtx.data.agenda.agendaTerdekat[0].judul.length, 80);
-assert.equal("nama" in richCtx.data.agenda.agendaTerdekat[0], false);
-assert.equal("rahasia" in richCtx.data, false);
+assert.equal((richCtx.data as any).kas.tren12Bulan.length, 12);
+assert.equal((richCtx.data as any).agenda.agendaTerdekat[0].judul.length, 80);
+assert.equal("nama" in (richCtx.data as any).agenda.agendaTerdekat[0], false);
+assert.equal("rahasia" in (richCtx.data as any), false);
 const huge = sanitizeContext({ kind: "aggregate", data: {
   kas: { tren12Bulan: Array.from({ length: 12 }, () => ({ bulan: "x".repeat(80), masuk: 1, keluar: 1 })) },
   iuran: { tunggakanPerKategori: Array.from({ length: 12 }, () => ({ kategori: "y".repeat(80), nominal: 1 })) },
@@ -251,7 +323,7 @@ const many = sanitizeRecordsContext({ kind: "selected_records", data:
   })) });
 assert.equal(many.kind, "selected_records");
 assert.equal(many.data.length, 20);
-assert.equal(many.data[0].kategori_belum_lunas[0].length, 80);
+assert.equal((many.data[0].kategori_belum_lunas as string[])[0].length, 80);
 assert.equal(JSON.stringify(many.data).includes("Budi"), false);
 assert.equal(JSON.stringify(many.data).includes("Ani"), false);
 assert.deepEqual(sanitizeRecordsContext({ kind: "aggregate", data: [] }), { kind: "none", data: [] });
@@ -265,5 +337,78 @@ const fat = sanitizeRecordsContext({ kind: "selected_records", data:
   })) });
 assert.ok(JSON.stringify(fat.data).length <= 8192);
 assert.ok(fat.data.length < 20);
+
+
+// Fase 3a unit: role sempit, allowed allowlist, validasi usulan,
+// expiry/tanggal, dan sanitizer SSE dengan chunk terpotong.
+for (const role of ["developer_admin", "pak_rt", "wakil_rt"]) {
+  assert.equal(canUseActions(role), true, role);
+}
+for (const role of ["bendahara_rt", "sekretaris_rt", "warga", ""]) {
+  assert.equal(canUseActions(role), false, role);
+}
+assert.deepEqual(parseAllowedActions(["create_event"]), { actions: ["create_event"], invalid: false });
+assert.deepEqual(parseAllowedActions(["create_event", "delete_resident"]), { actions: ["create_event"], invalid: true });
+assert.deepEqual(parseAllowedActions("create_event"), { actions: [], invalid: true });
+assert.deepEqual(parseAllowedActions(undefined), { actions: [], invalid: false });
+
+const nowMs = Date.parse("2026-12-28T04:00:00Z"); // 11.00 WIB
+const baseAction = {
+  version: 1,
+  action_id: "123e4567-e89b-42d3-a456-426614174000",
+  type: "create_event",
+  summary: "Kerja bakti",
+  params: { title: "Kerja Bakti", event_date: "2027-01-03", event_time: "07:00",
+    location: "Balai RT", description: "Bawa sapu", nik: "3201234567890001" },
+  risk: "low", requires_approval: true,
+  expires_at: "2026-12-28T04:15:00Z", secret: "buang",
+};
+const cleanAction = sanitizeProposedActions({ proposed_actions: [baseAction] }, nowMs);
+assert.equal(cleanAction.length, 1);
+assert.equal((cleanAction[0].params as any).title, "Kerja Bakti");
+assert.equal(JSON.stringify(cleanAction).includes("3201234567890001"), false);
+assert.equal(JSON.stringify(cleanAction).includes("buang"), false);
+for (const bad of [
+  { ...baseAction, type: "approve_all_pending" },
+  { ...baseAction, type: "delete_resident" },
+  { ...baseAction, version: 2 },
+  { ...baseAction, risk: "high" },
+  { ...baseAction, requires_approval: false },
+  { ...baseAction, action_id: "bukan-uuid" },
+  { ...baseAction, expires_at: "2026-12-28T03:59:00Z" },
+  { ...baseAction, expires_at: "2026-12-28T05:00:00Z" },
+  { ...baseAction, params: { ...baseAction.params, event_date: "2026-12-27" } },
+  { ...baseAction, params: { ...baseAction.params, event_date: "2029-01-03" } },
+  { ...baseAction, params: { ...baseAction.params, event_date: "2027-02-30" } },
+  { ...baseAction, params: { ...baseAction.params, event_time: "24:00" } },
+  { ...baseAction, params: { ...baseAction.params, title: "" } },
+]) {
+  assert.deepEqual(sanitizeProposedActions([bad], nowMs), []);
+}
+assert.equal(sanitizeProposedActions([baseAction, baseAction], nowMs).length, 1);
+
+const sseInput =
+  "event: token\ndata: {\"text\":\"halo\"}\n\n" +
+  "event: proposed_actions\ndata: " +
+  JSON.stringify({ proposed_actions: [{ ...baseAction, type: "record_cash_tx" }] }) +
+  "\n\nevent: done\ndata: " +
+  JSON.stringify({ proposed_actions: [{ ...baseAction, type: "delete_resident" }] }) +
+  "\n\n";
+const sseStream = new ReadableStream<Uint8Array>({
+  start(controller) {
+    const enc = new TextEncoder();
+    // Potong di tengah event usulan untuk membuktikan buffering.
+    controller.enqueue(enc.encode(sseInput.slice(0, 55)));
+    controller.enqueue(enc.encode(sseInput.slice(55)));
+    controller.close();
+  },
+});
+const sseOut = await new Response(
+  sseStream.pipeThrough(createProposedActionsSseSanitizer(true)),
+).text();
+assert.ok(sseOut.includes('"text":"halo"'));
+assert.ok(sseOut.includes('"proposed_actions":[]'));
+assert.equal(sseOut.includes("record_cash_tx"), false);
+assert.equal(sseOut.includes("delete_resident"), false);
 
 console.log("nawak-hub: semua test logika lolos");
