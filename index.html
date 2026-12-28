@@ -10176,84 +10176,6 @@ function showAuditDetailModal(auditId) {
   document.getElementById("closeAuditModalBtn").onclick = closeModal;
 }
 
-function buildNawakContext() {
-  const s = getGlobalSummary();
-  const enriched = enrichCashTransactions();
-  const activeHH = state.households.filter(h => h.is_active && state.residents.some(r => r.household_id === h.id));
-  const kkSummaries = activeHH.map(h => {
-    const members = state.residents.filter(r => r.household_id === h.id);
-    const sum = getHouseholdDuesSummary(h.id);
-    const cls = getKKClassification(h, members);
-    const ah = getHouseholdArrearsHistory(h.id);
-    return {
-      head: getHeadNameForHousehold(h.id),
-      kk: isKostOrNoKK(h) ? "-" : maskLast4(h.household_number),
-      addr: h.address,
-      resStatus: h.residence_status,
-      classification: cls.label,
-      isSpecialFullJanda: isSpecialFullJanda(h),
-      duesStatus: sum.status,
-      paid: sum.totalPaid,
-      remaining: sum.remaining,
-      totalArrearsAllYears: ah.totalArrearsAllMonths,
-      arrearsYears: ah.years,
-      unpaidCats: sum.unpaidCats
-    };
-  }).sort((a, b) => a.head.localeCompare(b.head, "id"));
-
-  const unpaidAll = kkSummaries.filter(x => x.duesStatus === "MERAH" || x.duesStatus === "KUNING");
-  const merahAll = kkSummaries.filter(x => x.duesStatus === "MERAH");
-  const kuningAll = kkSummaries.filter(x => x.duesStatus === "KUNING");
-  const hijauAll = kkSummaries.filter(x => x.duesStatus === "HIJAU");
-  const pending = getAllPendingCashTransactions().map(t => ({ title: t._title, amount: t.amount, collector: t._collector || "", type: t.transaction_type, date: t.transaction_date }));
-  const yTx = (state.yearCashTransactions || []).filter(t => (t.approval_status || "approved") === "approved");
-  const yearIncome = yTx.filter(t => t.transaction_type === "income").reduce((a, t) => a + Number(t.amount || 0), 0);
-  const yearExpense = yTx.filter(t => t.transaction_type === "expense").reduce((a, t) => a + Number(t.amount || 0), 0);
-  const bdays = state.residents.filter(r => {
-    if (!r.is_active || !r.birth_date || r.family_relationship !== "Kepala Keluarga") return false;
-    const hh = state.households.find(h => h.id === r.household_id);
-    return hh && hh.residence_status === "Permanen" && Number(String(r.birth_date).split("-")[1]) === state.calMonth;
-  }).map(b => ({ name: b.full_name, date: b.birth_date }));
-
-  const residentsCompact = getSortedWargaGrouped().flatMap(h =>
-    h.members.map(r => ({
-      name: r.full_name,
-      rel: getDisplayFamilyRole(r),
-      birthDate: r.birth_date || "",
-      head: h.headName,
-      status: getEffectiveResidentStatus(r, h, h.head),
-      addr: r.address_override || h.address || "-",
-      phone: r.phone || ""
-    }))
-  );
-
-  return {
-    period: `${MONTHS[state.periodMonth - 1]} ${state.periodYear}`,
-    totalKK: s.totalKK,
-    totalWarga: s.totalWarga,
-    kkCounts: {
-      totalActiveKK: kkSummaries.length,
-      hijauLunas: hijauAll.length,
-      kuningSebagian: kuningAll.length,
-      merahBelumBayar: merahAll.length,
-      belumLunasTotal: unpaidAll.length
-    },
-    kasBalance: s.kasBalance,
-    monthIncome: s.income,
-    monthExpense: s.expense,
-    totalTunggakan: s.totalTunggakan,
-    yearIncome,
-    yearExpense,
-    incomeByCategory: (s.allIncomeByCat || s.duesIncomeByCat).map(c => ({ name: c.name, amount: c.amount })),
-    unpaidHouseholds: unpaidAll,
-    paidHouseholds: hijauAll.map(h => h.head),
-    pendingApprovals: pending,
-    recentTransactions: enriched.slice(0, 25).map(t => ({ title: t._title, type: t.transaction_type, amount: t.amount, status: t._approval, collector: t._collector || "", date: t.transaction_date })),
-    residents: residentsCompact,
-    events: (state.communityEvents || []).map(e => ({ title: e.title, date: e.event_date, time: e.event_time, location: e.location })),
-    monthBirthdays: bdays
-  };
-}
 
 // ============================================================================
 // NawakAI v2.0.8 Hybrid Engine: Router, Templates, Sanitizer, SSE & Skills
@@ -14128,9 +14050,11 @@ function showNawakAIModal(originX = 0, originY = 120) {
             query: aiQuery,
             userName: state.profile?.display_name || "Pengurus",
             userRole: state.profile?.role || "pengurus",
-            context: buildNawakContext(),
-            userMemory: loadNawakMemory(state.profile?.id),
-            history: (state.nawakMessages || []).filter(m => !m.isLoading).slice(-8).map(m => ({ role: m.role, text: m.text })),
+            // Fase 2c privasi lampiran: konteks warga lengkap tidak lagi
+            // dikirim. Hanya agregat skalar aman yang sama dengan hub;
+            // riwayat tersanitasi (NIK/HP teredaksi), tanpa userMemory.
+            context: buildNawakHubAggregateContext().data,
+            history: sanitizeConversationHistory(state.nawakMessages, 8).map(m => ({ role: m.role, text: m.content })),
             fileName: att.name
           };
           if (isBinaryForGemini && att.fileBase64) {
