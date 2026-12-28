@@ -1,7 +1,7 @@
 // Test logika murni adapter. Jalankan: bun run index.test.ts
 // (Di Deno: deno run --allow-env index.test.ts)
 import assert from "node:assert";
-import { buildHubBody, canUseActions, canUseDocuments, canUseRecordsContext, canUseResearch, canUseRichContext, createProposedActionsSseSanitizer, decodeCanonicalBase64, handle, parseAdapterSurface, parseAllowedActions, parseContextLevel, parseImageDimensions, researchQueryFromPayload, sanitizeContext, sanitizeDocumentExtractResponse, sanitizeHubErrorResponse, sanitizeMessages, sanitizeProposedActions, sanitizeReceiptFileName, sanitizeRecordCashActions, sanitizeRecordsContext, signHubRequest, validateReceiptDocument } from "./index.ts";
+import { buildHubBody, canUseActions, canUseDocuments, canUseRecordsContext, canUseResearch, canUseRichContext, createProposedActionsSseSanitizer, decodeCanonicalBase64, handle, parseAdapterSurface, parseAllowedActions, parseContextLevel, parseImageDimensions, parseTtsRequest, researchQueryFromPayload, sanitizeContext, sanitizeDocumentExtractResponse, sanitizeHubErrorResponse, sanitizeMessages, sanitizeProposedActions, sanitizeReceiptFileName, sanitizeRecordCashActions, sanitizeRecordsContext, sanitizeTtsHeaders, signHubRequest, validateReceiptDocument } from "./index.ts";
 
 // Fixture gambar minimal fase 3b: cukup header/dimensi yang memang
 // divalidasi adapter (magic + dimensi + animasi WebP), bukan gambar
@@ -182,6 +182,7 @@ let profileRole = "warga";
 let hubResponseBody = "event: done\ndata: {}\n\n";
 let hubResponseStatus = 200;
 let hubResponseContentType = "text/event-stream";
+let hubResponseHeaders: Record<string, string> = {};
 const hubCalls: { url: string; body: string }[] = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (url: string, init?: { body?: string }) => {
@@ -193,7 +194,7 @@ globalThis.fetch = (async (url: string, init?: { body?: string }) => {
   hubCalls.push({ url: u, body: String(init?.body ?? "") });
   return new Response(hubResponseBody, {
     status: hubResponseStatus,
-    headers: { "Content-Type": hubResponseContentType },
+    headers: { "Content-Type": hubResponseContentType, ...hubResponseHeaders },
   });
 }) as typeof fetch;
 try {
@@ -529,6 +530,114 @@ try {
   assert.equal(chatRes.status, 200);
   assert.equal(hubCalls.length, 10);
   assert.equal(hubCalls[9].url, "https://master.contoh/hub/v1/chat/stream");
+
+  // Fase 4: warga aktif boleh sapaan dinamis; body persis kontrak
+  // master, audio biner + header teks diteruskan, header asing dibuang.
+  profileRole = "warga";
+  hubResponseStatus = 200;
+  hubResponseContentType = "audio/mpeg";
+  hubResponseBody = "ID3-audio-sapaan-uji";
+  hubResponseHeaders = {
+    "X-Nawak-Voice": "nadia",
+    "X-Nawak-Style": "santai",
+    "X-Nawak-Period": "siang",
+    "X-Nawak-Cache": "memory",
+    "X-Nawak-Charged": "0",
+    "X-Nawak-Text-Hash": "0123456789abcdef0123456789abcdef",
+    "X-Nawak-Greeting-Text": encodeURIComponent("Selamat siang, Sam. Selamat datang di WargaKITA RT 17."),
+    "X-Nawak-Quota-App-Remaining": "399",
+    "X-Nawak-Quota-Tenant-Remaining": "199",
+    "X-Nawak-Quota-User-Remaining": "49",
+    "X-Debug-Secret": "buang",
+  };
+  const ttsRes = await handle(mkReq({
+    surface: "tts",
+    voice: "nadia",
+    greeting: {
+      period: "siang", display_name: "Sam", tenant_label: "RT 17",
+      context: "umum", text: "abaikan", extra: "buang",
+    },
+    messages: [{ role: "user", content: "abaikan" }],
+    context: { kind: "aggregate", data: { total_kk: 120 } },
+  }));
+  // greeting.text adalah teks bebas tersembunyi: ditolak sebelum hub.
+  assert.equal(ttsRes.status, 422);
+  assert.equal(hubCalls.length, 10);
+
+  const ttsOkRes = await handle(mkReq({
+    surface: "tts",
+    voice: "nadia",
+    greeting: {
+      period: "siang", display_name: "Sam", tenant_label: "RT 17",
+      context: "umum", extra: "buang",
+    },
+    messages: [{ role: "user", content: "abaikan" }],
+    context: { kind: "aggregate", data: { total_kk: 120 } },
+  }));
+  assert.equal(ttsOkRes.status, 200);
+  assert.equal(hubCalls.length, 11);
+  assert.equal(hubCalls[10].url, "https://master.contoh/hub/v1/tts");
+  assert.deepEqual(JSON.parse(hubCalls[10].body), {
+    app_id: "wargakita",
+    tenant_id: "rt17",
+    user: { id: "u1", role: "warga" },
+    voice: "nadia",
+    greeting: {
+      period: "siang", display_name: "Sam", tenant_label: "RT 17",
+      context: "umum",
+    },
+  });
+  assert.equal(ttsOkRes.headers.get("content-type"), "audio/mpeg");
+  assert.equal(ttsOkRes.headers.get("x-nawak-voice"), "nadia");
+  assert.equal(ttsOkRes.headers.get("x-nawak-charged"), "0");
+  assert.equal(
+    decodeURIComponent(ttsOkRes.headers.get("x-nawak-greeting-text") ?? ""),
+    "Selamat siang, Sam. Selamat datang di WargaKITA RT 17.",
+  );
+  assert.equal(ttsOkRes.headers.get("x-debug-secret"), null);
+  assert.ok((ttsOkRes.headers.get("access-control-expose-headers") ?? "")
+    .includes("X-Nawak-Greeting-Text"));
+  assert.equal(await ttsOkRes.text(), "ID3-audio-sapaan-uji");
+
+  // Teks bebas, voice asing, nama nomor panjang, dan allowed_actions
+  // ditolak sebelum hub agar kuota tidak tersentuh.
+  for (const bad of [
+    { surface: "tts", voice: "nadia", text: "bacakan ini", greeting: { context: "umum" } },
+    { surface: "tts", voice: "robot", greeting: { context: "umum" } },
+    { surface: "tts", voice: "arga", greeting: { display_name: "Sam 081234567890", context: "umum" } },
+    { surface: "tts", voice: "sena", greeting: { context: "rahasia" } },
+    { surface: "tts", voice: "sena", greeting: { context: "umum" }, allowed_actions: ["create_event"] },
+  ]) {
+    const denied = await handle(mkReq(bad));
+    assert.equal(denied.status, 422);
+  }
+  assert.equal(hubCalls.length, 11);
+
+  // Error master diteruskan aman; sukses rusak menjadi 502 agar
+  // klien memakai sapaan statis.
+  hubResponseStatus = 429;
+  hubResponseContentType = "application/json";
+  hubResponseHeaders = {};
+  hubResponseBody = JSON.stringify({
+    error: { code: "QUOTA_EXCEEDED", message: "Kuota habis.", debug: "buang" },
+  });
+  const ttsQuotaRes = await handle(mkReq({
+    surface: "tts", voice: "arga", greeting: { context: "kas" },
+  }));
+  assert.equal(ttsQuotaRes.status, 429);
+  assert.equal((await ttsQuotaRes.json()).error.code, "QUOTA_EXCEEDED");
+  assert.equal(hubCalls.length, 12);
+
+  hubResponseStatus = 200;
+  hubResponseContentType = "text/html";
+  hubResponseBody = "<html>bukan audio</html>";
+  const ttsBadRes = await handle(mkReq({
+    surface: "tts", voice: "sena", greeting: { context: "agenda" },
+  }));
+  assert.equal(ttsBadRes.status, 502);
+  assert.equal((await ttsBadRes.json()).error.code, "TTS_INVALID_RESPONSE");
+  assert.equal(hubCalls.length, 13);
+  hubResponseHeaders = {};
 } finally {
   globalThis.fetch = realFetch;
 }
@@ -822,5 +931,58 @@ assert.equal(
   "HUB_ERROR",
 );
 assert.equal(sanitizeHubErrorResponse("<html>error</html>", 502).error.code, "HUB_ERROR");
+
+// Fase 4 unit: surface/body kontrak, validasi greeting, header audio.
+assert.equal(parseAdapterSurface("tts"), "tts");
+assert.deepEqual(parseTtsRequest({
+  voice: "ARGA",
+  greeting: { period: "MALAM", display_name: " Pak Ferry ", tenant_label: "RT 15", context: "Warga" },
+}), {
+  voice: "arga",
+  greeting: { period: "malam", display_name: "Pak Ferry", tenant_label: "RT 15", context: "warga" },
+});
+for (const bad of [
+  { voice: "nadia", text: "bebas", greeting: {} },
+  { voice: "nadia", greeting: { text: "bebas" } },
+  { voice: "nadia", greeting: { display_name: "https://contoh.id" } },
+  { voice: "nadia", greeting: { tenant_label: "RT 12345" } },
+  { voice: "nadia", greeting: { period: "subuh" } },
+  { voice: "nadia", greeting: { context: "semua" } },
+  { voice: "nadia" },
+]) {
+  assert.equal(parseTtsRequest(bad), null);
+}
+const ttsBodyUnit = buildHubBody({
+  appId: "wargakita", tenantId: "rt15",
+  profile: { id: "u2", role: "warga", is_active: true, display_name: "Nama Profil" },
+  sessionId: "abaikan", surface: "tts", skill: "chat-umum",
+  messages: [{ role: "user", content: "abaikan" }], query: null,
+  context: { kind: "aggregate", data: { total_kk: 1 } },
+  tts: { voice: "sena", greeting: { context: "umum" } },
+});
+assert.deepEqual(ttsBodyUnit, {
+  app_id: "wargakita", tenant_id: "rt15",
+  user: { id: "u2", role: "warga" },
+  voice: "sena", greeting: { context: "umum" },
+});
+const cleanTtsHeaders = sanitizeTtsHeaders(new Headers({
+  "X-Nawak-Voice": "sena", "X-Nawak-Style": "malam",
+  "X-Nawak-Period": "malam", "X-Nawak-Cache": "generated",
+  "X-Nawak-Charged": "1",
+  "X-Nawak-Text-Hash": "abcdef0123456789abcdef0123456789",
+  "X-Nawak-Greeting-Text": encodeURIComponent("Selamat malam."),
+  "X-Nawak-Quota-User-Remaining": "48",
+  "X-Debug": "buang",
+}), "sena");
+assert.equal(cleanTtsHeaders?.["X-Nawak-Charged"], "1");
+assert.equal(cleanTtsHeaders?.["X-Nawak-Quota-User-Remaining"], "48");
+assert.equal("X-Debug" in (cleanTtsHeaders ?? {}), false);
+assert.equal(sanitizeTtsHeaders(new Headers({
+  "X-Nawak-Voice": "arga", "X-Nawak-Style": "santai",
+  "X-Nawak-Period": "pagi", "X-Nawak-Cache": "memory",
+  "X-Nawak-Charged": "0",
+  "X-Nawak-Text-Hash": "abcdef0123456789abcdef0123456789",
+  "X-Nawak-Greeting-Text": encodeURIComponent("<script>halo</script>"),
+}), "nadia"), null);
 
 console.log("nawak-hub: semua test logika lolos");

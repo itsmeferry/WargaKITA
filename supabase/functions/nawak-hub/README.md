@@ -3,9 +3,10 @@
 Fase 1 chat + fase 1b research + fase 2a laporan naratif agregat +
 fase 2b record tunggakan per KK pseudonim + fase 3a usulan agenda
 `create_event` berapproval + fase 3b ekstraksi foto nota menjadi
-usulan kas `record_cash_tx` berapproval. Fungsi ini menjembatani
+usulan kas `record_cash_tx` berapproval + fase 4 sapaan suara
+greetings dinamis Nadia/Arga/Sena. Fungsi ini menjembatani
 WargaKITA (per tenant) ke NawakAi master `/hub/v1` untuk chat/stream,
-riset web bersitasi, dan baca nota. Ia **tidak** menggantikan Edge
+riset web bersitasi, baca nota, dan sapaan suara. Ia **tidak** menggantikan Edge
 Function lama `nawak-ai` untuk lampiran umum; foto nota fase 3b
 lewat jalur hub ini untuk role yang boleh mencatat kas.
 
@@ -14,8 +15,11 @@ lewat jalur hub ini untuk role yang boleh mencatat kas.
 1. Klien mengirim `POST` dengan `Authorization: Bearer <JWT Supabase user>`
    dan body chat `{ messages, session_id?, skill?, context?, idempotency_key? }`,
    body riset `{ surface: "research", query, session_id?, idempotency_key? }`,
-   atau body nota `{ surface: "documents", document: { kind: "receipt",
-   mime_type, data_base64, file_name }, session_id?, idempotency_key? }`.
+   body nota `{ surface: "documents", document: { kind: "receipt",
+   mime_type, data_base64, file_name }, session_id?, idempotency_key? }`,
+   atau body sapaan `{ surface: "tts", voice: "nadia|arga|sena",
+   greeting: { period?, display_name?, tenant_label?, context? },
+   idempotency_key? }`.
 2. Adapter memverifikasi user ke Supabase Auth tenant ini, lalu membaca
    `profiles(id, role, is_active, display_name)`. Anon, sesi tidak valid,
    profil tidak ada/tidak aktif, atau role tidak dikenal ditolak.
@@ -98,13 +102,33 @@ lewat jalur hub ini untuk role yang boleh mencatat kas.
    yang sudah diunggah klien diteruskan sebagai `evidence_url`
    https ke RPC dan disimpan di kas + receipt.
 
+8. Sapaan suara (`surface: "tts"`) diteruskan ke `POST /hub/v1/tts`
+   untuk semua akun aktif tenant, termasuk warga. Ini greeting
+   terstruktur saja, bukan TTS teks bebas: field `text` di body atau
+   `greeting` ditolak 422 sebelum hub. Voice wajib
+   `nadia|arga|sena`, periode `pagi|siang|sore|malam`, konteks
+   `umum|agenda|kas|warga`, nama maks 40 dan label tenant maks 30
+   karakter huruf/angka pendek/spasi/titik/apostrof/hubung; URL dan
+   nomor panjang ditolak. Body hub persis kontrak master tanpa
+   session/skill/messages/context. Respons sukses wajib
+   `audio/mpeg` MP3 maks 2 MB dengan header voice/style/period/
+   cache/charged/text-hash/greeting-text yang valid; header asing
+   dibuang, header sapaan diekspos CORS untuk subtitle klien, dan
+   sukses rusak dijawab `502 TTS_INVALID_RESPONSE`. Error master
+   diteruskan status/code/message amannya. Master charge 0 untuk
+   cache hit dan 1 untuk generate baru. Klien merotasi
+   Nadia → Arga → Sena per tenant+user/perangkat, meng-cache
+   teks+audio lokal, dan memakai sapaan statis base64 existing bila
+   hub lambat/gagal/muted/offline; base64 belum dicabut sebelum
+   terbukti di HP.
+
 Secret hub hanya hidup di secret Edge Function ini dan env Render master.
 Secret tidak pernah dikirim ke klien, repo, atau chat.
 
 ## Deploy per tenant (RT 17 dulu, lalu RT 15)
 
 Deploy ulang fungsi ini di **kedua** tenant setelah PR research/fase
-2a/2b/3a/3b merge: tempel `index.ts` terbaru ke fungsi `nawak-hub`
+2a/2b/3a/3b/4 merge: tempel `index.ts` terbaru ke fungsi `nawak-hub`
 yang sudah ada lalu deploy. Secret tidak berubah dan tidak perlu
 diisi ulang. Untuk fase 3a, Ferry juga menjalankan
 `supabase/017_hub_action_receipts.sql` di RT 17 lalu RT 15 dan
@@ -116,8 +140,11 @@ RT 17 lalu RT 15 (idempotent; menggeneralisasi receipt
 `hub_can_record_cash`, dan RPC execute/reject kas); (2) pastikan
 scope `documents` ada di kedua kredensial tenant pada
 `HUB_CREDENTIALS_JSON` Render master; (3) deploy ulang adapter ini
-di kedua tenant. Secret tidak berubah, jangan kirim isi JSON atau
-secret ke chat.
+di kedua tenant. Untuk fase 4: (1) pastikan scope `tts` ada di
+kedua kredensial tenant pada `HUB_CREDENTIALS_JSON` Render master;
+(2) deploy ulang adapter ini di kedua tenant; (3) sync + republish
+web. Tidak ada migration dan tidak ada secret baru. Secret tidak
+berubah, jangan kirim isi JSON atau secret ke chat.
 
 Di project Supabase tenant yang bersangkutan:
 
@@ -169,6 +196,10 @@ gerbang role dokumen (warga/wakil/sekretaris 403 tanpa hub), body
 magic/dimensi JPEG/PNG/WebP (termasuk WebP animasi ditolak), sanitasi
 nama file, injeksi tipe aksi/field ekstra dibuang dari respons nota,
 error master 422/502 diteruskan aman, dan sukses master rusak menjadi
-`502 DOCUMENT_INVALID_RESPONSE`. Migration 018 belum dieksekusi ke
+`502 DOCUMENT_INVALID_RESPONSE`. Fase 4 ditambah: warga aktif boleh
+sapaan, body `tts` persis kontrak, teks bebas/voice asing/nama nomor
+panjang ditolak sebelum hub, audio + header greeting diteruskan dan
+header asing dibuang, error kuota diteruskan aman, sukses rusak
+menjadi `502 TTS_INVALID_RESPONSE`. Migration 018 belum dieksekusi ke
 Supabase dari test lokal ini; verifikasi SQL-nya statis dan query
 verifikasi ada di komentar akhir file migration.

@@ -4283,13 +4283,14 @@ let nawakCurrentAudio = null;
 let pendingNawakVoiceKey = "";
 
 function playNawakVoice(key) {
-  if (state.nawakMuted || !key || !NAWAK_AUDIO[key]) return;
+  const src = typeof key === "string" ? NAWAK_AUDIO[key] : key?.src;
+  if (state.nawakMuted || !key || !src) return;
   try {
     if (nawakCurrentAudio) {
       nawakCurrentAudio.pause();
       nawakCurrentAudio.currentTime = 0;
     }
-    const audio = new Audio(NAWAK_AUDIO[key]);
+    const audio = new Audio(src);
     audio.volume = 1.0;
     nawakCurrentAudio = audio;
     const p = audio.play();
@@ -4297,6 +4298,166 @@ function playNawakVoice(key) {
       p.catch(() => { pendingNawakVoiceKey = key; });
     }
   } catch (_) {}
+}
+
+
+// Fase 4 hub: sapaan dinamis Nadia -> Arga -> Sena. Satu suara penuh
+// per greeting, rotasi diingat per tenant+user di perangkat ini.
+// Audio+teks hasil master di-cache lokal; bila hub lambat/gagal/muted
+// atau offline, sapaan statis base64 existing tetap dipakai (base64
+// sengaja belum dicabut sebelum terbukti di HP).
+const NAWAK_GREETING_VOICES = ["nadia", "arga", "sena"];
+function nawakGreetingStorageSuffix() {
+  const uid = String(state.session?.user?.id || state.profile?.id || "u")
+    .replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80) || "u";
+  return `${getActiveTenant().id}_${uid}`;
+}
+function nawakGreetingPeriod(hr) {
+  if (hr >= 4 && hr < 11) return "pagi";
+  if (hr >= 11 && hr < 15) return "siang";
+  if (hr >= 15 && hr < 19) return "sore";
+  return "malam";
+}
+function nawakGreetingCleanLabel(value, max) {
+  const clean = String(value || "").replace(/\s+/g, " ").trim()
+    .replace(/[^\p{L}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trim();
+  if (!clean || /\d{5,}/.test(clean)) return "";
+  if (clean.length <= max) return clean;
+  const short = clean.split(" ").slice(0, 2).join(" ").slice(0, max).trim();
+  return short.length >= 2 ? short : "";
+}
+function nawakGreetingContext() {
+  try {
+    if (getPerms().canApprove && getAllPendingCashTransactions().length > 0) return "kas";
+    const now = Date.now();
+    const soon = (state.communityEvents || []).some((e) => {
+      const t = Date.parse(`${String(e.event_date || "").slice(0, 10)}T${String(e.event_time || "00:00").slice(0, 5)}:00+07:00`);
+      return Number.isFinite(t) && t >= now - 3600000 && t <= now + 48 * 3600000;
+    });
+    if (soon) return "agenda";
+  } catch (_) {}
+  return "umum";
+}
+function nawakGreetingCacheKey(parts) {
+  return [parts.voice, parts.period, parts.context, parts.displayName, parts.tenantLabel].join("|");
+}
+function readNawakGreetingCache(key) {
+  try {
+    const raw = localStorage.getItem(`wk_nawak_greeting_cache_${nawakGreetingStorageSuffix()}`);
+    const cache = raw ? JSON.parse(raw) : {};
+    const hit = cache && cache[key];
+    if (hit && typeof hit.text === "string" && hit.text.length <= 240
+        && typeof hit.dataUrl === "string" && hit.dataUrl.startsWith("data:audio/mpeg;base64,")
+        && hit.dataUrl.length <= 700000) return hit;
+  } catch (_) {}
+  return null;
+}
+function writeNawakGreetingCache(key, text, dataUrl) {
+  if (!text || !dataUrl || dataUrl.length > 700000) return;
+  try {
+    const storageKey = `wk_nawak_greeting_cache_${nawakGreetingStorageSuffix()}`;
+    const raw = localStorage.getItem(storageKey);
+    const cache = raw ? JSON.parse(raw) : {};
+    cache[key] = { text, dataUrl, ts: Date.now() };
+    let entries = Object.entries(cache).sort((a, b) => Number(b[1]?.ts || 0) - Number(a[1]?.ts || 0));
+    let total = 0;
+    entries = entries.filter(([k, v]) => {
+      total += String(v?.dataUrl || "").length;
+      return k === key || total <= 900000;
+    }).slice(0, 6);
+    localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(entries)));
+  } catch (_) {}
+}
+function nextNawakGreetingVoice() {
+  const key = `wk_nawak_greeting_voice_${nawakGreetingStorageSuffix()}`;
+  let idx = 0;
+  try { idx = Number(localStorage.getItem(key) || 0) % NAWAK_GREETING_VOICES.length; } catch (_) {}
+  if (!Number.isFinite(idx) || idx < 0) idx = 0;
+  return { voice: NAWAK_GREETING_VOICES[idx], idx, key };
+}
+function showNawakGreetingBubble(text, clearMs = 7500) {
+  state.nawakBubbleText = text;
+  setNawakMood("welcome", "welcome", 9000);
+  render();
+  setTimeout(() => {
+    if (state.nawakBubbleText === text) { state.nawakBubbleText = ""; render(); scheduleNawakDock(4500); }
+  }, clearMs);
+}
+async function playNawakDynamicGreeting({ fallbackText, fallbackKey, hr }) {
+  showNawakGreetingBubble(fallbackText, 9000);
+  const fallback = () => { if (!state.nawakMuted) playNawakVoice(fallbackKey); };
+  if (state.nawakMuted || !state.session?.access_token
+      || (typeof __wkIsOffline !== "undefined" && __wkIsOffline)) {
+    fallback();
+    return;
+  }
+  const rotation = nextNawakGreetingVoice();
+  const parts = {
+    voice: rotation.voice,
+    period: nawakGreetingPeriod(hr),
+    context: nawakGreetingContext(),
+    displayName: nawakGreetingCleanLabel(state.profile?.display_name || "", 40),
+    tenantLabel: nawakGreetingCleanLabel(getActiveTenant().shortName || "", 30),
+  };
+  const cacheKey = nawakGreetingCacheKey(parts);
+  const cached = readNawakGreetingCache(cacheKey);
+  const useDynamic = (text, dataUrl) => {
+    try { localStorage.setItem(rotation.key, String((rotation.idx + 1) % NAWAK_GREETING_VOICES.length)); } catch (_) {}
+    showNawakGreetingBubble(text);
+    playNawakVoice({ src: dataUrl, text, voice: parts.voice });
+  };
+  if (cached) { useDynamic(cached.text, cached.dataUrl); return; }
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 6500);
+  try {
+    const idempotencyKey = generateUuidV4();
+    const res = await fetch(getNawakHubEndpoint(), {
+      method: "POST",
+      signal: ac.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${state.session.access_token}`,
+        "apikey": getActiveTenant().supabaseKey,
+        "Idempotency-Key": idempotencyKey
+      },
+      body: JSON.stringify({
+        surface: "tts",
+        voice: parts.voice,
+        greeting: {
+          period: parts.period,
+          ...(parts.displayName ? { display_name: parts.displayName } : {}),
+          ...(parts.tenantLabel ? { tenant_label: parts.tenantLabel } : {}),
+          context: parts.context
+        },
+        idempotency_key: idempotencyKey
+      })
+    });
+    if (!res.ok) throw new Error(`tts ${res.status}`);
+    const contentType = String(res.headers.get("content-type") || "").toLowerCase();
+    const voice = String(res.headers.get("x-nawak-voice") || "").toLowerCase();
+    const text = decodeURIComponent(res.headers.get("x-nawak-greeting-text") || "")
+      .replace(/\s+/g, " ").trim();
+    const blob = await res.blob();
+    if (!contentType.includes("audio/mpeg") || voice !== parts.voice
+        || !text || text.length > 240 || !blob.size || blob.size > 2 * 1024 * 1024) {
+      throw new Error("tts response invalid");
+    }
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("tts read failed"));
+      reader.readAsDataURL(blob);
+    });
+    if (!dataUrl.startsWith("data:audio/mpeg")) throw new Error("tts data invalid");
+    writeNawakGreetingCache(cacheKey, text, dataUrl);
+    useDynamic(text, dataUrl);
+  } catch (_) {
+    // Hub lambat/gagal/kuota habis: sapaan statis existing, tanpa
+    // memajukan rotasi dan tanpa mengganti teks fallback.
+    fallback();
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function scheduleNawakDock(delayMs = 4500) {
@@ -7517,13 +7678,11 @@ async function _loadAllDataCore(silent) {
           timeGreet = `Sugeng dalu, ${nm}! Ojo begadang terus lho ya, ben NawakAI wae sing jaga laporan RT bengi iki~`;
           wVoiceKey = "welcome_malam";
         }
-        state.nawakBubbleText = timeGreet;
-        setNawakMood("welcome", "welcome", 9000);
-        setTimeout(() => playNawakVoice(wVoiceKey), 360);
-        render();
-        setTimeout(() => {
-          if (state.nawakBubbleText === timeGreet) { state.nawakBubbleText = ""; render(); scheduleNawakDock(4500); }
-        }, 5500);
+        setTimeout(() => playNawakDynamicGreeting({
+          fallbackText: timeGreet,
+          fallbackKey: wVoiceKey,
+          hr
+        }), 360);
       }
     }
   }
