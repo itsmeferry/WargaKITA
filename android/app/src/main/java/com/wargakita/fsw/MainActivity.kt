@@ -240,8 +240,9 @@ class MainActivity : AppCompatActivity() {
     private var isDownloadingApk: Boolean = false
     private var lastDownloadedApkUrl: String? = null
     private var lastDownloadedApkFile: File? = null
-    private val apkUpdateChannelId = "wargakita_updates"
-    private val apkUpdateNotifId = 9001
+    private val apkUpdateChannelId = ApkUpdateNotification.CHANNEL_ID
+    private val apkUpdateNotifId = ApkUpdateNotification.NOTIFICATION_ID
+    private val legacyApkUpdateNotifId = ApkUpdateNotification.LEGACY_NOTIFICATION_ID
 
     private val installUnknownAppsLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -294,13 +295,35 @@ class MainActivity : AppCompatActivity() {
         if (!canPostAppNotifications()) return
         try {
             val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            nm.cancel(legacyApkUpdateNotifId)
             ensureApkUpdateChannel(nm)
             val safeVer = if (versionLabel.isNotBlank()) versionLabel else "terbaru"
             val builder = NotificationCompat.Builder(this, apkUpdateChannelId)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setOnlyAlertOnce(true)
                 .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            val openUpdateIntent = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra("open_update", true)
+            }
+            builder.setContentIntent(
+                PendingIntent.getActivity(
+                    this, apkUpdateNotifId, openUpdateIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
             when (status) {
+                "available" -> {
+                    builder
+                        .setContentTitle("Update WargaKITA $safeVer tersedia")
+                        .setContentText("Versi terpasang v${BuildConfig.VERSION_NAME}. Ketuk untuk mengunduh & memasang.")
+                        .setStyle(NotificationCompat.BigTextStyle().bigText(
+                            "Versi terpasang v${BuildConfig.VERSION_NAME}. Ketuk untuk mengunduh & memasang langsung di aplikasi."
+                        ))
+                        .setProgress(0, 0, false)
+                        .setOngoing(false)
+                        .setAutoCancel(true)
+                }
                 "starting", "downloading" -> {
                     val p = pct.coerceIn(0, 100)
                     builder
@@ -680,6 +703,10 @@ class MainActivity : AppCompatActivity() {
             return true
         }
 
+        fun showApkUpdateAvailable(versionLabel: String) {
+            updateApkDownloadNotification("available", 0, versionLabel)
+        }
+
         fun openDirectCamera(): Boolean {
             return try {
                 nativeCameraForNawak = true
@@ -971,6 +998,7 @@ class MainActivity : AppCompatActivity() {
                 val pi = PendingIntent.getActivity(this@MainActivity, 0, intent, PendingIntent.FLAG_IMMUTABLE)
                 val notif = NotificationCompat.Builder(this@MainActivity, "wargakita_channel")
                     .setSmallIcon(R.mipmap.ic_launcher)
+                    .setOnlyAlertOnce(true)
                     .setContentTitle(title)
                     .setContentText(body)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -979,7 +1007,10 @@ class MainActivity : AppCompatActivity() {
                     .setContentIntent(pi)
                     .build()
                 val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-                nm.notify((System.currentTimeMillis() % 10000).toInt(), notif)
+                // ID deterministik: notifikasi sama memperbarui dirinya,
+                // bukan menumpuk kartu baru setiap pemicu berulang.
+                val stableId = 20000 + ((title + "\n" + body).hashCode() and 0x3fff)
+                nm.notify(stableId, notif)
             }
         }
 
@@ -1564,6 +1595,10 @@ class MainActivity : AppCompatActivity() {
             "downloadAndInstallApk" -> {
                 requireKeys("apkUrl", "versionLabel")
                 native.downloadAndInstallApk(string("apkUrl", 2048), string("versionLabel", 80))
+            }
+            "showApkUpdateAvailable" -> {
+                requireKeys("versionLabel")
+                native.showApkUpdateAvailable(string("versionLabel", 80)); null
             }
             "openDirectCamera" -> { requireKeys(); native.openDirectCamera() }
             "openGoogleDrivePicker" -> { requireKeys(); native.openGoogleDrivePicker() }
