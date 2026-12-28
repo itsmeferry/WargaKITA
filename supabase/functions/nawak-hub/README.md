@@ -1,6 +1,6 @@
 # Edge Function `nawak-hub` — adapter WargaKITA ke NawakAi Hub
 
-Fase 1 chat + fase 1b research. Fungsi ini menjembatani WargaKITA (per
+Fase 1 chat + fase 1b research + fase 2a laporan naratif agregat. Fungsi ini menjembatani WargaKITA (per
 tenant) ke NawakAi master `/hub/v1` untuk chat/stream dan riset web
 bersitasi. Ia **tidak** menggantikan Edge Function lama `nawak-ai`:
 lampiran/nota tetap lewat jalur lama sampai fase berikutnya.
@@ -13,9 +13,13 @@ lampiran/nota tetap lewat jalur lama sampai fase berikutnya.
 2. Adapter memverifikasi user ke Supabase Auth tenant ini, lalu membaca
    `profiles(id, role, is_active, display_name)`. Anon, sesi tidak valid,
    profil tidak ada/tidak aktif, atau role tidak dikenal ditolak.
-3. Konteks disanitasi: hanya agregat skalar (angka/boolean/label pendek).
-   Field nama, NIK, tanggal lahir, alamat, nomor HP, dan daftar/objek
-   warga dibuang; ragu = konteks `none`.
+3. Konteks disanitasi: chat biasa hanya agregat skalar. Laporan naratif
+   fase 2a mengirim `context_level: "rich"` dengan agregat bersarang
+   terbatas (kas/iuran/warga/agenda, array maks 12, string maks 80,
+   konteks maks 8 KB) lewat allowlist kunci; khusus pengurus + developer,
+   role `warga` ditolak `403 CONTEXT_FORBIDDEN` sebelum hub dipanggil.
+   Field nama, NIK, tanggal lahir, alamat, nomor HP, dan daftar warga
+   selalu dibuang; ragu = konteks `none`.
 4. Adapter menyusun body hub, menandatanganinya HMAC-SHA256
    (`timestamp.nonce.sha256(body)`), dan meneruskan stream SSE master
    apa adanya. Error hub, termasuk kuota habis (429), diteruskan jujur.
@@ -37,7 +41,7 @@ Secret tidak pernah dikirim ke klien, repo, atau chat.
 
 ## Deploy per tenant (RT 17 dulu, lalu RT 15)
 
-Deploy ulang fungsi ini di **kedua** tenant setelah PR research merge:
+Deploy ulang fungsi ini di **kedua** tenant setelah PR research/fase 2a merge:
 tempel `index.ts` terbaru ke fungsi `nawak-hub` yang sudah ada lalu deploy.
 Secret tidak berubah dan tidak perlu diisi ulang.
 
