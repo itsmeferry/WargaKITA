@@ -1,7 +1,8 @@
 // Adapter WargaKITA -> NawakAi Hub (/hub/v1), fase 1 chat + 1b research
 // + 2a laporan naratif + 2b record tunggakan per KK pseudonim
 // + 3a usulan agenda create_event berapproval
-// + 3b ekstraksi foto nota menjadi usulan record_cash_tx berapproval.
+// + 3b ekstraksi foto nota menjadi usulan record_cash_tx berapproval
+// + 4 sapaan suara greetings dinamis Nadia/Arga/Sena.
 //
 // Fungsi ini TIDAK menggantikan Edge Function lama `nawak-ai` untuk
 // lampiran umum. Tugasnya hanya: verifikasi user Supabase tenant ini,
@@ -99,6 +100,130 @@ export const DOCUMENT_ROLES = new Set([
 ]);
 export function canUseDocuments(role: string): boolean {
   return DOCUMENT_ROLES.has(role);
+}
+
+// Fase 4: sapaan suara untuk semua akun aktif tenant (termasuk warga).
+// Ini greeting terstruktur saja, bukan TTS teks bebas: voice, periode,
+// konteks, nama, dan label tenant divalidasi ketat di adapter lalu
+// master menyusun teksnya. Charge master: cache hit 0, generate 1.
+export const TTS_VOICES = new Set(["nadia", "arga", "sena"]);
+export const TTS_PERIODS = new Set(["pagi", "siang", "sore", "malam"]);
+export const TTS_CONTEXTS = new Set(["umum", "agenda", "kas", "warga"]);
+export const MAX_TTS_AUDIO_BYTES = 2 * 1024 * 1024;
+
+export interface TtsGreeting {
+  period?: string;
+  display_name?: string;
+  tenant_label?: string;
+  context: string;
+}
+export interface TtsRequest {
+  voice: string;
+  greeting: TtsGreeting;
+}
+
+function cleanTtsLabel(input: unknown, max: number): string | undefined | null {
+  if (input === undefined || input === null || input === "") return undefined;
+  if (typeof input !== "string") return null;
+  const value = input.replace(/\s+/g, " ").trim();
+  if (!value) return undefined;
+  if (value.length > max) return null;
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} .'-]*$/u.test(value)) return null;
+  if (/\d{5,}/.test(value)) return null;
+  return value;
+}
+
+export function parseTtsRequest(
+  payload: Record<string, unknown>,
+): TtsRequest | null {
+  // Field teks bebas sengaja ditolak, sama seperti kontrak master.
+  if ("text" in payload) return null;
+  const voice = typeof payload.voice === "string" ? payload.voice.trim().toLowerCase() : "";
+  if (!TTS_VOICES.has(voice)) return null;
+  const raw = payload.greeting;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const greeting = raw as Record<string, unknown>;
+  if ("text" in greeting) return null;
+  const period = greeting.period === undefined || greeting.period === null || greeting.period === ""
+    ? undefined
+    : typeof greeting.period === "string"
+      ? greeting.period.trim().toLowerCase()
+      : null;
+  if (period === null || (period !== undefined && !TTS_PERIODS.has(period))) return null;
+  const context = greeting.context === undefined || greeting.context === null || greeting.context === ""
+    ? "umum"
+    : typeof greeting.context === "string"
+      ? greeting.context.trim().toLowerCase()
+      : "";
+  if (!TTS_CONTEXTS.has(context)) return null;
+  const displayName = cleanTtsLabel(greeting.display_name, 40);
+  const tenantLabel = cleanTtsLabel(greeting.tenant_label, 30);
+  if (displayName === null || tenantLabel === null) return null;
+  return {
+    voice,
+    greeting: {
+      ...(period ? { period } : {}),
+      ...(displayName ? { display_name: displayName } : {}),
+      ...(tenantLabel ? { tenant_label: tenantLabel } : {}),
+      context,
+    },
+  };
+}
+
+// Header audio yang boleh diteruskan ke klien. Nilai divalidasi agar
+// upstream rusak tidak menyuntikkan header/teks aneh ke subtitle.
+export function sanitizeTtsHeaders(
+  headers: Headers,
+  expectedVoice: string,
+): Record<string, string> | null {
+  const voice = (headers.get("x-nawak-voice") ?? "").trim().toLowerCase();
+  const period = (headers.get("x-nawak-period") ?? "").trim().toLowerCase();
+  const cache = (headers.get("x-nawak-cache") ?? "").trim().toLowerCase();
+  const charged = (headers.get("x-nawak-charged") ?? "").trim();
+  const style = (headers.get("x-nawak-style") ?? "").trim().toLowerCase();
+  const textHash = (headers.get("x-nawak-text-hash") ?? "").trim().toLowerCase();
+  const encodedText = headers.get("x-nawak-greeting-text") ?? "";
+  let greetingText = "";
+  try {
+    greetingText = decodeURIComponent(encodedText).replace(/\s+/g, " ").trim();
+  } catch {
+    return null;
+  }
+  if (
+    voice !== expectedVoice || !TTS_VOICES.has(voice) ||
+    !TTS_PERIODS.has(period) ||
+    !["memory", "supabase", "generated"].includes(cache) ||
+    !["0", "1"].includes(charged) ||
+    !/^[a-z0-9_-]{1,40}$/.test(style) ||
+    !/^[a-f0-9]{16,64}$/.test(textHash) ||
+    !greetingText || greetingText.length > 240 ||
+    /[\u0000-\u001f\u007f<>]/.test(greetingText)
+  ) {
+    return null;
+  }
+  const out: Record<string, string> = {
+    "X-Nawak-Voice": voice,
+    "X-Nawak-Period": period,
+    "X-Nawak-Cache": cache,
+    "X-Nawak-Charged": charged,
+    "X-Nawak-Style": style,
+    "X-Nawak-Text-Hash": textHash,
+    "X-Nawak-Greeting-Text": encodeURIComponent(greetingText),
+  };
+  for (const name of [
+    "x-nawak-quota-app-remaining",
+    "x-nawak-quota-tenant-remaining",
+    "x-nawak-quota-user-remaining",
+    "x-nawak-quota-app-day-remaining",
+    "x-nawak-quota-tenant-day-remaining",
+    "x-nawak-quota-user-day-remaining",
+  ]) {
+    const value = (headers.get(name) ?? "").trim();
+    if (/^\d{1,6}$/.test(value)) {
+      out[name.replace(/(^|-)([a-z])/g, (_m, dash, ch) => `${dash}${ch.toUpperCase()}`)] = value;
+    }
+  }
+  return out;
 }
 
 export const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;
@@ -1051,10 +1176,11 @@ async function verifyUser(
 
 export function parseAdapterSurface(
   input: unknown,
-): "chat" | "research" | "documents" | null {
+): "chat" | "research" | "documents" | "tts" | null {
   if (input === undefined || input === null || input === "" || input === "chat") return "chat";
   if (input === "research") return "research";
   if (input === "documents") return "documents";
+  if (input === "tts") return "tts";
   return null;
 }
 
@@ -1080,7 +1206,7 @@ interface HubBodyInput {
   tenantId: string;
   profile: Profile;
   sessionId: string;
-  surface: "chat" | "research" | "documents";
+  surface: "chat" | "research" | "documents" | "tts";
   skill: string;
   messages: { role: string; content: string }[];
   query: string | null;
@@ -1088,6 +1214,7 @@ interface HubBodyInput {
   contextLevel?: "basic" | "rich" | "records";
   allowedActions?: string[];
   document?: ReceiptDocument;
+  tts?: TtsRequest;
 }
 
 // Body hub persis kontrak docs/hub-contract.md master. Research TANPA
@@ -1111,6 +1238,19 @@ export function buildHubBody(input: HubBodyInput): Record<string, unknown> {
       surface: "research",
       skill: "riset-web",
       query: input.query ?? "",
+    };
+  }
+  if (input.surface === "tts") {
+    // Kontrak master fase 4 persis: greeting terstruktur saja, tanpa
+    // session/locale/skill/messages/context dan tanpa teks bebas.
+    // Nama sapaan dikirim eksplisit dari greeting, bukan display_name
+    // profil yang bisa memuat gelar/simbol di luar aturan master.
+    return {
+      app_id: input.appId,
+      tenant_id: input.tenantId,
+      user: { id: input.profile.id, role: input.profile.role },
+      voice: input.tts?.voice ?? "nadia",
+      greeting: input.tts?.greeting ?? { context: "umum" },
     };
   }
   if (input.surface === "documents") {
@@ -1184,7 +1324,7 @@ export async function handle(req: Request): Promise<Response> {
       req,
       422,
       "VALIDATION_ERROR",
-      "surface hanya chat, research, atau documents.",
+      "surface hanya chat, research, documents, atau tts.",
     );
   }
   // Gerbang role dokumen sebelum validasi gambar/hub: role tanpa
@@ -1275,6 +1415,15 @@ export async function handle(req: Request): Promise<Response> {
   if (documentValidation && !documentValidation.ok) {
     return jsonError(req, 422, "DOCUMENT_INVALID", documentValidation.error);
   }
+  const ttsRequest = surface === "tts" ? parseTtsRequest(payload) : null;
+  if (surface === "tts" && !ttsRequest) {
+    return jsonError(
+      req,
+      422,
+      "VALIDATION_ERROR",
+      "Sapaan suara wajib voice nadia/arga/sena dan greeting terstruktur; teks bebas tidak dibuka.",
+    );
+  }
   const skill =
     typeof payload.skill === "string" && ALLOWED_SKILLS.has(payload.skill)
       ? payload.skill
@@ -1297,6 +1446,7 @@ export async function handle(req: Request): Promise<Response> {
     contextLevel,
     allowedActions: allowed.actions,
     document: documentValidation?.ok ? documentValidation.document : undefined,
+    tts: ttsRequest ?? undefined,
   }));
 
   const timestamp = String(Math.floor(Date.now() / 1000));
@@ -1313,7 +1463,9 @@ export async function handle(req: Request): Promise<Response> {
       ? "research"
       : surface === "documents"
         ? "documents/extract"
-        : "chat/stream";
+        : surface === "tts"
+          ? "tts"
+          : "chat/stream";
     hubRes = await fetch(`${hubUrl}/${hubPath}`, {
       method: "POST",
       headers: {
@@ -1347,6 +1499,48 @@ export async function handle(req: Request): Promise<Response> {
     "Cache-Control": "no-store",
   };
   const allowActions = allowed.actions.length > 0 && canUseActions(profile.role);
+  if (surface === "tts") {
+    const ttsCors = {
+      ...corsHeaders(req),
+      "Access-Control-Expose-Headers":
+        "X-Nawak-Voice, X-Nawak-Style, X-Nawak-Period, X-Nawak-Cache, X-Nawak-Charged, X-Nawak-Text-Hash, X-Nawak-Greeting-Text, X-Nawak-Quota-App-Remaining, X-Nawak-Quota-Tenant-Remaining, X-Nawak-Quota-User-Remaining",
+      "Cache-Control": "no-store",
+    };
+    if (!hubRes.ok) {
+      const text = await hubRes.text();
+      let data: unknown = null;
+      try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+      return new Response(
+        JSON.stringify(sanitizeHubErrorResponse(data, hubRes.status)),
+        { status: hubRes.status, headers: { ...ttsCors, "Content-Type": "application/json" } },
+      );
+    }
+    const audioType = (hubRes.headers.get("content-type") ?? "").toLowerCase();
+    const cleanHeaders = ttsRequest
+      ? sanitizeTtsHeaders(hubRes.headers, ttsRequest.voice)
+      : null;
+    const audio = new Uint8Array(await hubRes.arrayBuffer());
+    // MP3 greeting pendek; tolak HTML/JSON/sukses rusak dan audio
+    // raksasa agar klien jatuh ke sapaan statis, bukan memutar sampah.
+    const looksMp3 = audio.length >= 3 &&
+      ((audio[0] === 0x49 && audio[1] === 0x44 && audio[2] === 0x33) ||
+        (audio[0] === 0xff && (audio[1] & 0xe0) === 0xe0));
+    if (
+      !audioType.includes("audio/mpeg") || !cleanHeaders ||
+      audio.length === 0 || audio.length > MAX_TTS_AUDIO_BYTES || !looksMp3
+    ) {
+      return jsonError(
+        req,
+        502,
+        "TTS_INVALID_RESPONSE",
+        "Suara sapaan dari NawakAi tidak valid; pakai sapaan statis di aplikasi.",
+      );
+    }
+    return new Response(audio, {
+      status: hubRes.status,
+      headers: { ...ttsCors, ...cleanHeaders, "Content-Type": "audio/mpeg" },
+    });
+  }
   if (surface === "documents") {
     const documentHeaders = {
       ...corsHeaders(req),
