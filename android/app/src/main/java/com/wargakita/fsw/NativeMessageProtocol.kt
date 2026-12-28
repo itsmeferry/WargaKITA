@@ -13,6 +13,7 @@ internal object NativeMessageProtocol {
         "getBuildEpochMs",
         "getVersionCode",
         "downloadAndInstallApk",
+        "showApkUpdateAvailable",
         "openDirectCamera",
         "openGoogleDrivePicker",
         "fetchGoogleDriveLink",

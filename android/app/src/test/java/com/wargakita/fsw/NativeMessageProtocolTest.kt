@@ -20,6 +20,16 @@ class NativeMessageProtocolTest {
     }
 
     @Test
+    fun acceptsDynamicApkUpdateNotificationMethod() {
+        val request = NativeMessageProtocol.parse(
+            """{"id":"wk-2","method":"showApkUpdateAvailable","args":{"versionLabel":"v2.1.6"}}""",
+            trustedOrigin,
+            true
+        )
+        assertEquals("showApkUpdateAvailable", request.method)
+    }
+
+    @Test
     fun rejectsMalformedJsonAndUnexpectedEnvelopeKeys() {
         assertThrows(IllegalArgumentException::class.java) {
             NativeMessageProtocol.parse("{broken", trustedOrigin, true)

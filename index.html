@@ -4286,12 +4286,43 @@ function showNawakGreetingBubble(text, clearMs = 7500) {
     if (state.nawakBubbleText === text) { state.nawakBubbleText = ""; render(); scheduleNawakDock(4500); }
   }, clearMs);
 }
+async function freshNawakAccessToken(forceRefresh = false) {
+  try {
+    if (db?.auth?.getSession) {
+      let { data } = await db.auth.getSession();
+      const expiresAt = Number(data?.session?.expires_at || 0) * 1000;
+      if (forceRefresh || !data?.session?.access_token || (expiresAt && expiresAt - Date.now() < 120000)) {
+        const refreshed = await db.auth.refreshSession();
+        if (refreshed?.data?.session?.access_token) data = refreshed.data;
+      }
+      if (data?.session?.access_token) {
+        state.session = data.session;
+        return data.session.access_token;
+      }
+    }
+  } catch (_) {}
+  return state.session?.access_token || "";
+}
+function nawakVoiceErrorLabel(error) {
+  const status = Number(error?.status || 0);
+  const code = String(error?.code || "");
+  if (error?.name === "AbortError") return "hub lambat (timeout), coba lagi";
+  if (status === 401 || code === "UNAUTHORIZED") return "sesi login kedaluwarsa, login ulang";
+  if (status === 403) return "akun tidak diizinkan memakai suara hub";
+  if (status === 429 || code === "QUOTA_EXCEEDED") return "kuota suara hub hari ini habis";
+  if (status >= 500) return `hub bermasalah (${status}), coba lagi`;
+  if (code) return `hub menolak (${code})`;
+  return "jaringan ke hub gagal, coba lagi";
+}
 async function playNawakDynamicGreeting({ fallbackText, fallbackKey, hr, advanceRotation = true }) {
   showNawakGreetingBubble(fallbackText, 9000);
-  const fallback = () => { state.nawakGreetingStatus = "Sapaan lokal (hub tidak terjangkau)"; if (!state.nawakMuted) playNawakVoice(fallbackKey); };
-  if (state.nawakMuted || !state.session?.access_token
-      || (typeof __wkIsOffline !== "undefined" && __wkIsOffline)) {
-    fallback();
+  const fallback = (reason = "hub tidak terjangkau") => {
+    state.nawakGreetingStatus = `Sapaan lokal (${reason})`;
+    state.nawakVoiceError = reason;
+    if (!state.nawakMuted && fallbackKey) playNawakVoice(fallbackKey);
+  };
+  if (state.nawakMuted || (typeof __wkIsOffline !== "undefined" && __wkIsOffline)) {
+    fallback(state.nawakMuted ? "suara dibisukan" : "perangkat offline");
     return;
   }
   const rotation = nextNawakGreetingVoice();
@@ -4310,32 +4341,57 @@ async function playNawakDynamicGreeting({ fallbackText, fallbackKey, hr, advance
     playNawakVoice({ src: dataUrl, text, voice: parts.voice });
   };
   if (cached) { useDynamic(cached.text, cached.dataUrl); return; }
-  const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), 18000);
   try {
-    const idempotencyKey = generateUuidV4();
-    const res = await fetch(getNawakHubEndpoint(), {
-      method: "POST",
-      signal: ac.signal,
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${state.session.access_token}`,
-        "apikey": getActiveTenant().supabaseKey,
-        "Idempotency-Key": idempotencyKey
-      },
-      body: JSON.stringify({
-        surface: "tts",
-        voice: parts.voice,
-        greeting: {
-          period: parts.period,
-          ...(parts.displayName ? { display_name: parts.displayName } : {}),
-          ...(parts.tenantLabel ? { tenant_label: parts.tenantLabel } : {}),
-          context: parts.context
-        },
-        idempotency_key: idempotencyKey
-      })
-    });
-    if (!res.ok) throw new Error(`tts ${res.status}`);
+    const requestVoice = async (forceRefresh, timeoutMs) => {
+      const token = await freshNawakAccessToken(forceRefresh);
+      if (!token) {
+        const e = new Error("sesi login tidak tersedia"); e.status = 401; throw e;
+      }
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), timeoutMs);
+      try {
+        const idempotencyKey = generateUuidV4();
+        return await fetch(getNawakHubEndpoint(), {
+          method: "POST",
+          signal: ac.signal,
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+            "apikey": getActiveTenant().supabaseKey,
+            "Idempotency-Key": idempotencyKey
+          },
+          body: JSON.stringify({
+            surface: "tts",
+            voice: parts.voice,
+            greeting: {
+              period: parts.period,
+              ...(parts.displayName ? { display_name: parts.displayName } : {}),
+              ...(parts.tenantLabel ? { tenant_label: parts.tenantLabel } : {}),
+              context: parts.context
+            },
+            idempotency_key: idempotencyKey
+          })
+        });
+      } finally { clearTimeout(timer); }
+    };
+    let res;
+    try {
+      res = await requestVoice(false, 25000);
+    } catch (firstError) {
+      // Cold start Render/ElevenLabs: satu retry wajar, bukan spam.
+      if (firstError?.name !== "AbortError" && !(firstError instanceof TypeError)) throw firstError;
+      res = await requestVoice(false, 25000);
+    }
+    if (res.status === 401) {
+      // APK berumur panjang: state.session bisa basi walau refresh token
+      // Supabase masih sah. Refresh sekali lalu ulangi request yang sama.
+      res = await requestVoice(true, 25000);
+    }
+    if (!res.ok) {
+      let code = "";
+      try { code = String((await res.clone().json())?.error?.code || ""); } catch (_) {}
+      const e = new Error(`tts ${res.status}`); e.status = res.status; e.code = code; throw e;
+    }
     const contentType = String(res.headers.get("content-type") || "").toLowerCase();
     const voice = String(res.headers.get("x-nawak-voice") || "").toLowerCase();
     const text = decodeURIComponent(res.headers.get("x-nawak-greeting-text") || "")
@@ -4354,12 +4410,10 @@ async function playNawakDynamicGreeting({ fallbackText, fallbackKey, hr, advance
     if (!dataUrl.startsWith("data:audio/mpeg")) throw new Error("tts data invalid");
     writeNawakGreetingCache(cacheKey, text, dataUrl);
     useDynamic(text, dataUrl);
-  } catch (_) {
+  } catch (error) {
     // Hub lambat/gagal/kuota habis: sapaan statis existing, tanpa
-    // memajukan rotasi dan tanpa mengganti teks fallback.
-    fallback();
-  } finally {
-    clearTimeout(timer);
+    // memajukan rotasi; alasan spesifik tetap ditampilkan jujur.
+    fallback(nawakVoiceErrorLabel(error));
   }
 }
 
@@ -4371,7 +4425,9 @@ async function previewNawakVoiceChoice() {
   showToast(`Menyiapkan contoh suara ${voice}...`);
   // Pakai jalur greeting hub yang sama; gagal harus jujur, bukan lokal.
   await playNawakDynamicGreeting({ fallbackText: "Contoh suara NawakAI", fallbackKey: "", hr, advanceRotation: false });
-  if (!String(state.nawakGreetingStatus || "").includes("dari NawakAi")) showToast("Contoh suara hub belum terjangkau, coba lagi sebentar.");
+  if (!String(state.nawakGreetingStatus || "").includes("dari NawakAi")) {
+    showToast(`Contoh suara hub gagal: ${state.nawakVoiceError || "hub tidak terjangkau"}.`);
+  }
 }
 function scheduleNawakDock(delayMs = 4500) {
   if (window.__wkNawakPeekTimer) {
@@ -10402,13 +10458,54 @@ function pickBestApkAsset(assets) {
   return apks[0];
 }
 
+
+function getWkNativeBridge() {
+  if (window.WKNative && window.WKNative.available) return window.WKNative;
+  return window.AndroidBridge || null;
+}
+function extractReleaseNotesForVersion(markdown, version) {
+  const cleanVersion = String(version || "").replace(/^v/i, "").trim();
+  if (!cleanVersion || !markdown) return "";
+  const escaped = cleanVersion.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const details = String(markdown).match(new RegExp(
+    `<details[^>]*>\\s*<summary[^>]*>[\\s\\S]*?v${escaped}\\b[\\s\\S]*?</summary>([\\s\\S]*?)</details>`, "i"));
+  let section = details ? details[1] : "";
+  if (!section) {
+    const heading = String(markdown).match(new RegExp(
+      `(?:^|\\n)#{1,3}[^\\n]*\\bv?${escaped}\\b[^\\n]*\\n([\\s\\S]*?)(?=\\n#{1,3}\\s|\\n<details\\b|$)`, "i"));
+    section = heading ? heading[1] : "";
+  }
+  return section.replace(/<[^>]+>/g, "").split(/\r?\n/)
+    .map(line => line.trim()).filter(Boolean).join("\n").trim();
+}
+async function fetchExactReleaseNotes(tag, fallbackBody) {
+  const cleanTag = String(tag || "").trim();
+  if (/^v\d+\.\d+\.\d+$/.test(cleanTag)) {
+    try {
+      const res = await fetch(
+        `https://raw.githubusercontent.com/itsmeferry/WargaKITA/${cleanTag}/CHANGELOG.md`,
+        { cache: "no-store" });
+      if (res.ok) {
+        const exact = extractReleaseNotesForVersion(await res.text(), cleanTag);
+        if (exact) return exact;
+      }
+    } catch (_) {}
+  }
+  // Body GitHub lama pernah hardcoded multi-tenant untuk semua versi.
+  // Jangan tampilkan isi generik itu sebagai catatan versi target.
+  const body = String(fallbackBody || "");
+  if (/Arsitektur Multi-Tenant|Panduan Install Perdana/i.test(body)) return "";
+  return body;
+}
 function startInAppApkUpdate(info) {
   if (!info || !info.downloadUrl) return;
   window.wkApkDlState.assetStamp = info.assetStamp || "";
-  if (window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstallApk === "function") {
+  const nativeBridge = getWkNativeBridge();
+  if (nativeBridge && typeof nativeBridge.downloadAndInstallApk === "function") {
     window.wkOnApkDownloadProgress("starting", 2, 0, 0, "Menyiapkan unduhan APK...");
     try {
-      window.AndroidBridge.downloadAndInstallApk(info.downloadUrl, info.version || APP_VERSION);
+      Promise.resolve(nativeBridge.downloadAndInstallApk(info.downloadUrl, info.version || APP_VERSION))
+        .catch(err => window.wkOnApkDownloadProgress("error", 0, 0, 0, err?.message || "Gagal memulai unduhan APK."));
     } catch (err) {
       window.wkOnApkDownloadProgress("error", 0, 0, 0, err?.message || "Gagal memulai unduhan APK.");
     }
@@ -10495,7 +10592,14 @@ function showUpdateAvailableModal(info) {
 
 window.wkCheckUpdateNow = () => checkAppUpdate(true);
 
+let wkUpdateCheckInFlight = null;
 async function checkAppUpdate(manual = false) {
+  if (wkUpdateCheckInFlight) return wkUpdateCheckInFlight;
+  wkUpdateCheckInFlight = checkAppUpdateOnce(manual)
+    .finally(() => { wkUpdateCheckInFlight = null; });
+  return wkUpdateCheckInFlight;
+}
+async function checkAppUpdateOnce(manual = false) {
   try {
     const res = await fetch(GITHUB_API_LATEST_URL, { headers: { "Accept": "application/vnd.github+json" }, cache: "no-store" });
     if (!res.ok) {
@@ -10525,26 +10629,32 @@ async function checkAppUpdate(manual = false) {
         version: latestTag,
         versionCode: remoteVc,
         name: rel.name || ("WargaKITA " + latestTag),
-        notes: rel.body || "",
+        notes: await fetchExactReleaseNotes(latestTag, rel.body || ""),
         assetStamp,
         downloadUrl: apkAsset ? apkAsset.browser_download_url : (rel.html_url || GITHUB_RELEASE_URL)
       };
       state.updateInfo = info;
       if (typeof render === "function") render();
       const autoKey = `${info.version}:${info.versionCode || 0}:${info.assetStamp || ""}`;
-      const hasNativeUpdater = !!(window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstallApk === "function");
+      const nativeBridge = getWkNativeBridge();
+      const hasNativeUpdater = !!(nativeBridge && typeof nativeBridge.downloadAndInstallApk === "function");
+      const alreadyNotified = window.wkApkDlState.notifiedFor === autoKey;
+      if (!alreadyNotified) {
+        window.wkApkDlState.notifiedFor = autoKey;
+        if (nativeBridge && typeof nativeBridge.showApkUpdateAvailable === "function") {
+          // Satu notifikasi native ID tetap; statusnya berubah in-place
+          // tersedia -> mengunduh -> siap/gagal, tanpa notif generik lain.
+          try { nativeBridge.showApkUpdateAvailable(latestTag); } catch (_) {}
+        } else if (!nativeBridge) {
+          sendPhoneNotif(
+            `Update WargaKITA ${latestTag} Tersedia`,
+            `Versi terpasang ${APP_VERSION}. Ketuk untuk mengunduh & memasang langsung di aplikasi.`
+          );
+        }
+      }
       if (hasNativeUpdater && !(window.wkApkDlState && window.wkApkDlState.active) && window.wkApkDlState.autoStartedFor !== autoKey) {
         window.wkApkDlState.autoStartedFor = autoKey;
-        sendPhoneNotif(
-          `Update WargaKITA ${latestTag} Tersedia`,
-          `Mengunduh otomatis pembaruan ${latestTag} di latar belakang...`
-        );
         startInAppApkUpdate(info);
-      } else {
-        sendPhoneNotif(
-          `Update WargaKITA ${latestTag} Tersedia`,
-          `Versi terpasang ${APP_VERSION}. Ketuk untuk mengunduh & memasang langsung di aplikasi.`
-        );
       }
       const modalRoot = document.getElementById("modalRoot");
       const canAutoPopup = manual || !modalRoot || modalRoot.classList.contains("hidden");
@@ -21045,12 +21155,13 @@ function showEditProfileModal() {
 const sendAndroidNotification = sendPhoneNotif;
 function sendPhoneNotif(title, body) {
   try {
-    if (window.AndroidBridge && typeof window.AndroidBridge.showNotification === "function") {
-      window.AndroidBridge.showNotification(title, body);
+    const nativeBridge = getWkNativeBridge();
+    if (nativeBridge && typeof nativeBridge.showNotification === "function") {
+      nativeBridge.showNotification(title, body);
       return;
     }
     if ("Notification" in window && Notification.permission === "granted") {
-      new Notification(title, { body });
+      new Notification(title, { body, tag: `wk-${title}` });
     }
   } catch (_) {}
 }

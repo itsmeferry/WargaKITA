@@ -126,36 +126,51 @@ class UpdateCheckReceiver : BroadcastReceiver() {
 
     private fun showUpdateNotif(context: Context, latestTag: String, remoteVc: Int, isSubBuild: Boolean) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val ch = NotificationChannel("wargakita_channel", "Notifikasi WargaKITA", NotificationManager.IMPORTANCE_HIGH)
+        nm.cancel(ApkUpdateNotification.LEGACY_NOTIFICATION_ID)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            nm.getNotificationChannel(ApkUpdateNotification.CHANNEL_ID) == null) {
+            val ch = NotificationChannel(
+                ApkUpdateNotification.CHANNEL_ID,
+                "Pembaruan Aplikasi",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Progres unduhan pembaruan APK WargaKITA"
+                setShowBadge(false)
+                enableVibration(false)
+                setSound(null, null)
+            }
             nm.createNotificationChannel(ch)
         }
         val tapIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("open_update", true)
         }
-        val pi = PendingIntent.getActivity(context, 9101, tapIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val pi = PendingIntent.getActivity(context, ApkUpdateNotification.NOTIFICATION_ID, tapIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val dlIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("open_update", true)
         }
-        val dlPi = PendingIntent.getActivity(context, 9102, dlIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val dlPi = PendingIntent.getActivity(context, ApkUpdateNotification.NOTIFICATION_ID + 1, dlIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-        val verLabel = if (remoteVc > 0) "$latestTag (Version Code: $remoteVc)" else latestTag
-        val title = if (isSubBuild) "Pembaruan Terbaru WargaKITA $verLabel" else "Wajib Update WargaKITA $verLabel"
-        val text = "Versi terpasang ${"v" + BuildConfig.VERSION_NAME} (VC ${BuildConfig.VERSION_CODE}). Ketuk untuk unduh & pasang $verLabel langsung di aplikasi."
+        val verLabel = latestTag
+        val title = if (isSubBuild) "Pembaruan Terbaru WargaKITA $verLabel" else "Update WargaKITA $verLabel tersedia"
+        val text = "Versi terpasang ${"v" + BuildConfig.VERSION_NAME}. Ketuk untuk unduh & pasang $verLabel langsung di aplikasi."
 
-        val notif = NotificationCompat.Builder(context, "wargakita_channel")
+        val notif = NotificationCompat.Builder(context, ApkUpdateNotification.CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
+            .setOnlyAlertOnce(true)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setAutoCancel(true)
             .setContentIntent(pi)
             .addAction(0, "Unduh & Pasang", dlPi)
             .build()
-        nm.notify(9100, notif)
+        // ID sama dengan notifikasi progres unduhan MainActivity:
+        // status berikutnya menggantikan kartu ini in-place.
+        nm.notify(ApkUpdateNotification.NOTIFICATION_ID, notif)
     }
 
     companion object {
