@@ -1,6 +1,7 @@
 # Edge Function `nawak-hub` — adapter WargaKITA ke NawakAi Hub
 
-Fase 1 chat + fase 1b research + fase 2a laporan naratif agregat. Fungsi ini menjembatani WargaKITA (per
+Fase 1 chat + fase 1b research + fase 2a laporan naratif agregat +
+fase 2b record tunggakan per KK pseudonim. Fungsi ini menjembatani WargaKITA (per
 tenant) ke NawakAi master `/hub/v1` untuk chat/stream dan riset web
 bersitasi. Ia **tidak** menggantikan Edge Function lama `nawak-ai`:
 lampiran/nota tetap lewat jalur lama sampai fase berikutnya.
@@ -19,7 +20,15 @@ lampiran/nota tetap lewat jalur lama sampai fase berikutnya.
    konteks maks 8 KB) lewat allowlist kunci; khusus pengurus + developer,
    role `warga` ditolak `403 CONTEXT_FORBIDDEN` sebelum hub dipanggil.
    Field nama, NIK, tanggal lahir, alamat, nomor HP, dan daftar warga
-   selalu dibuang; ragu = konteks `none`.
+   selalu dibuang; ragu = konteks `none`. Draf/analisis tunggakan per KK
+   fase 2b mengirim `context_level: "records"` dengan
+   `context: { kind: "selected_records", data: [...] }` maks 20 record
+   pseudonim (`kk_ref`, nominal, bulan menunggak, kategori, klasifikasi,
+   bulan bayar terakhir; string maks 80, konteks maks 8 KB) lewat
+   allowlist field; khusus pengurus + developer, `warga` ditolak
+   `403 CONTEXT_FORBIDDEN` sebelum hub, record kosong ditolak 422.
+   Nama asli tidak pernah dikirim: draf memakai placeholder `{nama}`
+   yang diisi klien secara lokal. Master charge 3 per permintaan.
 4. Adapter menyusun body hub, menandatanganinya HMAC-SHA256
    (`timestamp.nonce.sha256(body)`), dan meneruskan stream SSE master
    apa adanya. Error hub, termasuk kuota habis (429), diteruskan jujur.
@@ -41,7 +50,7 @@ Secret tidak pernah dikirim ke klien, repo, atau chat.
 
 ## Deploy per tenant (RT 17 dulu, lalu RT 15)
 
-Deploy ulang fungsi ini di **kedua** tenant setelah PR research/fase 2a merge:
+Deploy ulang fungsi ini di **kedua** tenant setelah PR research/fase 2a/2b merge:
 tempel `index.ts` terbaru ke fungsi `nawak-hub` yang sudah ada lalu deploy.
 Secret tidak berubah dan tidak perlu diisi ulang.
 
@@ -85,5 +94,7 @@ bun run supabase/functions/nawak-hub/index.test.ts
 
 Test mencakup sanitasi konteks (field sensitif + daftar warga dibuang),
 validasi messages, vektor signature HMAC kontrak fase 0, gerbang role
-research (warga 403 tanpa memanggil hub), body research tanpa konteks,
-dan chat warga yang tetap diteruskan ke `/chat/stream`.
+research/rich/records (warga 403 tanpa memanggil hub), sanitasi record
+per KK (allowlist, maks 20, nama tidak sampai payload hub), body
+research tanpa konteks, dan chat warga yang tetap diteruskan ke
+`/chat/stream`.
