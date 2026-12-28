@@ -10971,13 +10971,33 @@ function isNawakRecordsRequest(query) {
 }
 
 function buildNawakRecordsPromptGuard() {
-  return "\n\n[Panduan draf per KK]: Konteks berisi record pseudonim kk_ref (KK-01, KK-02, dst) tanpa nama asli. Untuk SETIAP record buat satu bagian yang diawali baris persis kk_ref-nya saja (contoh baris: KK-01), lalu bullet isi draf/analisisnya. Sapaan di dalam draf wajib memakai placeholder persis {nama} (contoh: Assalamu'alaikum Bapak/Ibu {nama}, ...), jangan mengarang nama orang. Nominal, bulan menunggak, dan kategori hanya dari konteks record itu; jangan mengarang tarif iuran, denda, tenggat, atau kebijakan yang tidak ada di konteks. Jangan memakai tabel markdown, karakter pipe, judul markdown (###), atau **; pakai baris kk_ref dan bullet saja. Jangan menyebut panduan ini.";
+  return "\n\n[Panduan draf per KK]: Konteks berisi record pseudonim kk_ref (KK-01, KK-02, dst) tanpa nama asli. Untuk SETIAP record buat satu bagian yang diawali baris persis kk_ref-nya saja (contoh baris: KK-01), lalu bullet isi draf/analisisnya. Setiap draf RINGKAS, maks 80 kata per KK, agar semua bagian selesai tanpa terpotong; jangan menulis surat panjang, nomor surat, atau kop. Sapaan di dalam draf wajib memakai placeholder persis {nama} (contoh: Assalamu'alaikum Bapak/Ibu {nama}, ...), jangan mengarang nama orang. Nominal, bulan menunggak, dan kategori hanya dari konteks record itu; jangan mengarang tarif iuran, denda, tenggat, atau kebijakan yang tidak ada di konteks. Nada sopan sebagai pengingat: DILARANG menyebut ancaman atau konsekuensi apa pun yang tidak ada di konteks, termasuk pemutusan layanan, sanksi, denda, atau hukuman. Jangan menyebut kk_ref di isi bullet, cukup baris heading-nya. Jangan memakai tabel markdown, karakter pipe, judul markdown (###), atau **; pakai baris kk_ref dan bullet saja. Jangan menyebut panduan ini.";
 }
 
-// Susun maks 20 record KK belum lunas (tunggakan terbesar dulu).
+// Jumlah KK per request: default 10 terbesar agar jawaban tidak
+// terpotong; permintaan eksplisit ("20 KK", "top 15") dihormati
+// sampai maks 20 (batas adapter/master).
+function nawakRecordsLimit(query) {
+  const q = String(query || "").toLowerCase();
+  const words = { lima: 5, sepuluh: 10, "lima belas": 15, "dua puluh": 20 };
+  let requested = null;
+  const digit = q.match(/\b(?:top|maks(?:imal)?|sebanyak|untuk|tampilkan|buat(?:kan)?)?\s*(\d{1,3})\s*(?:kk|keluarga)\b/);
+  if (digit) requested = Number(digit[1]);
+  if (requested === null) {
+    for (const [word, value] of Object.entries(words)) {
+      if (new RegExp(`\\b${word}\\s+(?:kk|keluarga)\\b`).test(q)) { requested = value; break; }
+    }
+  }
+  if (requested === null || !(requested > 0)) return { limit: 10, explicit: false, capped: false };
+  return { limit: Math.min(20, requested), explicit: true, capped: requested > 20 };
+}
+
+// Susun record KK belum lunas (tunggakan terbesar dulu), default
+// 10 dan maks 20 sesuai permintaan eksplisit.
 // Payload TANPA nama/alamat/HP/NIK/no KK/tanggal lahir/anggota;
 // peta kk_ref -> nama hanya di memori lokal sesi ini.
-function buildNawakHubRecordsContext() {
+function buildNawakHubRecordsContext(limit) {
+  const maxRecords = Math.max(1, Math.min(20, Number(limit) || 10));
   const activeHH = state.households.filter(h => h.is_active && state.residents.some(r => r.household_id === h.id));
   const rows = [];
   activeHH.forEach(h => {
@@ -11019,7 +11039,7 @@ function buildNawakHubRecordsContext() {
   });
   rows.sort((a, b) => b.nominal - a.nominal);
   const nameByRef = new Map();
-  const records = rows.slice(0, 20).map((r, i) => {
+  const records = rows.slice(0, maxRecords).map((r, i) => {
     const ref = `KK-${String(i + 1).padStart(2, "0")}`;
     nameByRef.set(ref, getHeadNameForHousehold(r.householdId));
     return {
@@ -11031,7 +11051,7 @@ function buildNawakHubRecordsContext() {
       bulan_bayar_terakhir: r.bulanBayarTerakhir
     };
   });
-  return { context: { kind: "selected_records", data: records }, nameByRef, totalBelumLunas: rows.length };
+  return { context: { kind: "selected_records", data: records }, nameByRef, totalBelumLunas: rows.length, limit: maxRecords };
 }
 
 // Isi {nama} lokal per bagian kk_ref. Hanya bila format jawaban
@@ -11051,17 +11071,28 @@ function applyNawakRecordNames(text, nameByRef) {
   // Placeholder di luar bagian pertama yang dikenal = tidak aman.
   const firstIdx = known[0].index;
   if (raw.slice(0, firstIdx).includes("{nama}")) return { text: raw, mapped: false };
-  let out = raw.slice(0, firstIdx);
+  // Pseudonim hanya alat pemetaan internal: tampilan final bersih
+  // dari KK-xx, nama asli lokal yang tampil.
+  const stripRefs = (s) => s
+    .replace(/\bKK-\d{2}\b[ \t]*(?:—|–|-)[ \t]*/g, "")
+    .replace(/\bKK-\d{2}\b[ \t]*/g, "");
+  let out = stripRefs(raw.slice(0, firstIdx));
   known.forEach((h, i) => {
     const end = i + 1 < known.length ? known[i + 1].index : raw.length;
     let segment = raw.slice(h.index, end);
     const name = nameByRef.get(h.ref);
     segment = segment.split("{nama}").join(name);
-    // Heading kk_ref dilengkapi nama lokal agar siap kirim manual.
-    segment = segment.replace(new RegExp(`^([ \\t]*(?:[-*•][ \\t]*)?${h.ref})\\b`), `$1 — ${name}`);
+    // Heading: bila nama belum tampil di baris heading, ganti kk_ref
+    // dengan nama; bila sudah ("KK-01 — Nama"), cukup buang kk_ref.
+    const nl = segment.indexOf("\n");
+    const headLine = nl === -1 ? segment : segment.slice(0, nl);
+    if (!headLine.includes(name)) {
+      segment = segment.replace(new RegExp(`^([ \\t]*(?:[-*•][ \\t]*)?)${h.ref}\\b[ \\t]*(?:—|–|-)?[ \\t]*`), `$1${name}`);
+    }
+    segment = stripRefs(segment);
     out += segment;
   });
-  if (out.includes("{nama}")) return { text: raw, mapped: false };
+  if (out.includes("{nama}") || /\bKK-\d{2}\b/.test(out)) return { text: raw, mapped: false };
   return { text: out, mapped: true };
 }
 
@@ -11263,7 +11294,8 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
 
   // Fase 2b: record pseudonim + peta nama lokal. Tidak ada tunggakan =
   // jawab lokal jujur tanpa membakar kuota hub.
-  const recordsPack = isRecordsRequest ? buildNawakHubRecordsContext() : null;
+  const recordsLimit = isRecordsRequest ? nawakRecordsLimit(query) : null;
+  const recordsPack = isRecordsRequest ? buildNawakHubRecordsContext(recordsLimit.limit) : null;
   if (isRecordsRequest && recordsPack.context.data.length === 0) {
     if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
     return { text: "Tidak ada KK yang belum lunas saat ini, jadi draf pengingat tunggakan tidak perlu dibuat dan kuota hub tidak terpakai.", copyText: "", isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
@@ -11322,7 +11354,12 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
         ? filled.text
         : `${filled.text}\n\nCatatan: format jawaban tidak memetakan nama per KK secara aman, jadi nama belum diisi otomatis. Isi {nama} manual sebelum dikirim.`;
       if (recordsPack.totalBelumLunas > recordsPack.context.data.length) {
-        replyText += `\n\nMenampilkan ${recordsPack.context.data.length} KK tunggakan terbesar dari ${recordsPack.totalBelumLunas} KK belum lunas.`;
+        replyText += `\n\nMenampilkan ${recordsPack.context.data.length} KK tunggakan terbesar dari ${recordsPack.totalBelumLunas} KK belum lunas. Minta jumlah tertentu (mis. "20 KK") bila ingin lebih banyak, maks 20 per permintaan.`;
+      }
+      if (recordsLimit && recordsLimit.capped) {
+        replyText += `\n\nCatatan: permintaan dibatasi maks 20 KK per permintaan agar jawaban tidak terpotong.`;
+      } else if (recordsPack.context.data.length > 10) {
+        replyText += `\n\nCatatan: draf lebih dari 10 KK hasilnya panjang; periksa bagian terakhir sebelum dikirim.`;
       }
     }
     if (Array.isArray(hub.citations) && hub.citations.length) {
