@@ -1,11 +1,14 @@
 // Adapter WargaKITA -> NawakAi Hub (/hub/v1), fase 1 chat + 1b research
 // + 2a laporan naratif + 2b record tunggakan per KK pseudonim
-// + 3a usulan agenda create_event berapproval.
+// + 3a usulan agenda create_event berapproval
+// + 3b ekstraksi foto nota menjadi usulan record_cash_tx berapproval.
 //
-// Fungsi ini TIDAK menggantikan Edge Function lama `nawak-ai` (lampiran/nota
-// tetap jalur lama). Tugasnya hanya: verifikasi user Supabase tenant ini,
-// pegang secret hub di server, sanitasi konteks, tanda tangan HMAC, lalu
-// teruskan chat/stream dan riset web bersitasi ke NawakAi master.
+// Fungsi ini TIDAK menggantikan Edge Function lama `nawak-ai` untuk
+// lampiran umum. Tugasnya hanya: verifikasi user Supabase tenant ini,
+// pegang secret hub di server, sanitasi konteks/dokumen, tanda tangan
+// HMAC, lalu teruskan chat/stream, riset web bersitasi, dan ekstraksi
+// nota ke NawakAi master. Master hanya mengusulkan; eksekusi kas tetap
+// RPC WargaKITA setelah preview disetujui user.
 // Research khusus pengurus + developer (gerbang role di sini, server-side);
 // warga tetap bisa chat pintar, tetapi tidak bisa memakai kuota riset.
 //
@@ -83,6 +86,524 @@ export function parseAllowedActions(
     actions: values.includes("create_event") ? ["create_event"] : [],
     invalid,
   };
+}
+
+// Fase 3b: ekstraksi foto nota khusus role yang boleh mencatat kas.
+// Wakil RT boleh approve kas, tetapi tidak membuka ekstraksi nota pada
+// fase ini; sekretaris/warga juga ditolak sebelum hub agar charge 3
+// tidak tersentuh. Eksekusi akhir tetap RPC dengan canCash server-side.
+export const DOCUMENT_ROLES = new Set([
+  "developer_admin",
+  "pak_rt",
+  "bendahara_rt",
+]);
+export function canUseDocuments(role: string): boolean {
+  return DOCUMENT_ROLES.has(role);
+}
+
+export const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;
+export const DOCUMENT_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+
+export interface ReceiptDocument {
+  kind: "receipt";
+  mime_type: string;
+  data_base64: string;
+  file_name: string;
+}
+
+export type ReceiptDocumentValidation =
+  | {
+    ok: true;
+    document: ReceiptDocument;
+    byte_length: number;
+    width: number;
+    height: number;
+  }
+  | { ok: false; error: string };
+
+const BASE64_ALPHABET =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const BASE64_VALUES = new Map(
+  [...BASE64_ALPHABET].map((char, index) => [char, index]),
+);
+
+// Base64 kanonis: tanpa whitespace/data-URL, panjang kelipatan 4,
+// padding hanya di ekor, dan bit sisa pada karakter terakhir nol.
+// Ukuran hasil dibatasi sebelum buffer dialokasikan.
+export function decodeCanonicalBase64(
+  input: unknown,
+  maxBytes: number = MAX_DOCUMENT_BYTES,
+): Uint8Array | null {
+  if (typeof input !== "string" || input.length === 0 || input.length % 4 !== 0) {
+    return null;
+  }
+  const padding = input.endsWith("==") ? 2 : input.endsWith("=") ? 1 : 0;
+  const dataLength = input.length - padding;
+  if (dataLength <= 0) return null;
+  const byteLength = (input.length / 4) * 3 - padding;
+  if (byteLength <= 0 || byteLength > maxBytes) return null;
+
+  const values = new Uint8Array(input.length);
+  for (let i = 0; i < input.length; i += 1) {
+    const char = input[i];
+    if (i >= dataLength) {
+      if (char !== "=") return null;
+      values[i] = 0;
+      continue;
+    }
+    const value = BASE64_VALUES.get(char);
+    if (value === undefined) return null;
+    values[i] = value;
+  }
+  // Tolak encoding non-kanonis seperti AB== yang bit sisanya bukan nol.
+  if (padding === 2 && (values[dataLength - 1] & 0x0f) !== 0) return null;
+  if (padding === 1 && (values[dataLength - 1] & 0x03) !== 0) return null;
+
+  const bytes = new Uint8Array(byteLength);
+  let out = 0;
+  for (let i = 0; i < input.length; i += 4) {
+    const triple = (values[i] << 18) | (values[i + 1] << 12) |
+      (values[i + 2] << 6) | values[i + 3];
+    if (out < byteLength) bytes[out++] = (triple >> 16) & 0xff;
+    if (out < byteLength) bytes[out++] = (triple >> 8) & 0xff;
+    if (out < byteLength) bytes[out++] = triple & 0xff;
+  }
+  return bytes;
+}
+
+function readU16BE(bytes: Uint8Array, offset: number): number {
+  return (bytes[offset] << 8) | bytes[offset + 1];
+}
+function readU32BE(bytes: Uint8Array, offset: number): number {
+  return ((bytes[offset] << 24) | (bytes[offset + 1] << 16) |
+    (bytes[offset + 2] << 8) | bytes[offset + 3]) >>> 0;
+}
+function readU32LE(bytes: Uint8Array, offset: number): number {
+  return (bytes[offset] | (bytes[offset + 1] << 8) |
+    (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+}
+function asciiAt(bytes: Uint8Array, offset: number, length: number): string {
+  return String.fromCharCode(...bytes.subarray(offset, offset + length));
+}
+
+export interface ImageDimensions {
+  width: number;
+  height: number;
+  animated: boolean;
+}
+
+function parsePngDimensions(bytes: Uint8Array): ImageDimensions | null {
+  const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.length < 33 || signature.some((b, i) => bytes[i] !== b)) return null;
+  // Chunk pertama wajib IHDR 13 byte; dimensi ada di awal datanya.
+  if (readU32BE(bytes, 8) !== 13 || asciiAt(bytes, 12, 4) !== "IHDR") return null;
+  return {
+    width: readU32BE(bytes, 16),
+    height: readU32BE(bytes, 20),
+    animated: false,
+  };
+}
+
+function parseJpegDimensions(bytes: Uint8Array): ImageDimensions | null {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  let offset = 2;
+  while (offset < bytes.length) {
+    // Marker JPEG diawali 0xff; byte pengisi 0xff boleh berulang.
+    if (bytes[offset] !== 0xff) return null;
+    while (offset < bytes.length && bytes[offset] === 0xff) offset += 1;
+    if (offset >= bytes.length) return null;
+    const marker = bytes[offset];
+    offset += 1;
+    if (marker === 0xd9 || marker === 0xda) return null; // EOI/SOS sebelum SOF
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+    if (offset + 2 > bytes.length) return null;
+    const segmentLength = readU16BE(bytes, offset);
+    if (segmentLength < 2 || offset + segmentLength > bytes.length) return null;
+    const isSof = marker >= 0xc0 && marker <= 0xcf &&
+      marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+    if (isSof) {
+      if (segmentLength < 7) return null;
+      return {
+        height: readU16BE(bytes, offset + 3),
+        width: readU16BE(bytes, offset + 5),
+        animated: false,
+      };
+    }
+    offset += segmentLength;
+  }
+  return null;
+}
+
+function parseWebpDimensions(bytes: Uint8Array): ImageDimensions | null {
+  if (
+    bytes.length < 21 || asciiAt(bytes, 0, 4) !== "RIFF" ||
+    asciiAt(bytes, 8, 4) !== "WEBP"
+  ) {
+    return null;
+  }
+  const riffEnd = 8 + readU32LE(bytes, 4);
+  if (riffEnd < 20 || riffEnd > bytes.length) return null;
+
+  let dimensions: ImageDimensions | null = null;
+  let animated = false;
+  let offset = 12;
+  while (offset + 8 <= riffEnd) {
+    const chunkType = asciiAt(bytes, offset, 4);
+    const chunkSize = readU32LE(bytes, offset + 4);
+    const dataOffset = offset + 8;
+    const chunkEnd = dataOffset + chunkSize;
+    if (chunkEnd > riffEnd) return null;
+
+    if (chunkType === "ANIM" || chunkType === "ANMF") animated = true;
+    if (chunkType === "VP8X") {
+      if (chunkSize < 10) return null;
+      if ((bytes[dataOffset] & 0x02) !== 0) animated = true;
+      dimensions = {
+        width: 1 + bytes[dataOffset + 4] +
+          (bytes[dataOffset + 5] << 8) + (bytes[dataOffset + 6] << 16),
+        height: 1 + bytes[dataOffset + 7] +
+          (bytes[dataOffset + 8] << 8) + (bytes[dataOffset + 9] << 16),
+        animated,
+      };
+    } else if (chunkType === "VP8 " && !dimensions) {
+      // Lossy: frame tag 3 byte, magic 9d 01 2a, lalu dimensi 14-bit.
+      if (
+        chunkSize < 10 || bytes[dataOffset + 3] !== 0x9d ||
+        bytes[dataOffset + 4] !== 0x01 || bytes[dataOffset + 5] !== 0x2a
+      ) {
+        return null;
+      }
+      // Dimensi VP8 little-endian, masing-masing 14-bit.
+      dimensions = {
+        width: (bytes[dataOffset + 6] |
+          (bytes[dataOffset + 7] << 8)) & 0x3fff,
+        height: (bytes[dataOffset + 8] |
+          (bytes[dataOffset + 9] << 8)) & 0x3fff,
+        animated,
+      };
+    } else if (chunkType === "VP8L" && !dimensions) {
+      if (chunkSize < 5 || bytes[dataOffset] !== 0x2f) return null;
+      const bits = readU32LE(bytes, dataOffset + 1);
+      dimensions = {
+        width: (bits & 0x3fff) + 1,
+        height: ((bits >> 14) & 0x3fff) + 1,
+        animated,
+      };
+    }
+    offset = chunkEnd + (chunkSize % 2);
+  }
+  if (!dimensions) return null;
+  return { ...dimensions, animated };
+}
+
+// Magic bytes harus cocok dengan mime_type yang diklaim; ekstensi dan
+// klaim klien tidak dipercaya. WebP animasi ditolak karena nota harus
+// satu gambar diam yang bisa diaudit sebagai bukti.
+export function parseImageDimensions(
+  bytes: Uint8Array,
+  mimeType: string,
+): ImageDimensions | null {
+  if (mimeType === "image/png") return parsePngDimensions(bytes);
+  if (mimeType === "image/jpeg") return parseJpegDimensions(bytes);
+  if (mimeType === "image/webp") return parseWebpDimensions(bytes);
+  return null;
+}
+
+export function sanitizeReceiptFileName(
+  input: unknown,
+  mimeType: string,
+): string {
+  const extension = mimeType === "image/png"
+    ? "png"
+    : mimeType === "image/webp"
+      ? "webp"
+      : "jpg";
+  const raw = typeof input === "string" ? input : "";
+  const baseName = raw.split(/[\\/]/).pop() ?? "";
+  let clean = baseName
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/[^A-Za-z0-9._ -]+/g, "_")
+    .replace(/\s+/g, " ")
+    .replace(/_+/g, "_")
+    .replace(/^[. _-]+|[. _-]+$/g, "")
+    .trim();
+  clean = clean.replace(/\.(jpe?g|png|webp)$/i, "").replace(/[. _-]+$/g, "");
+  if (!clean) clean = "nota";
+  const maxBaseLength = 120 - extension.length - 1;
+  clean = clean.slice(0, maxBaseLength).replace(/[. _-]+$/g, "") || "nota";
+  return `${clean}.${extension}`;
+}
+
+export function validateReceiptDocument(
+  input: unknown,
+): ReceiptDocumentValidation {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return { ok: false, error: "document wajib berisi foto nota." };
+  }
+  const raw = input as Record<string, unknown>;
+  if (raw.kind !== "receipt") {
+    return { ok: false, error: "document.kind hanya boleh receipt." };
+  }
+  if (typeof raw.mime_type !== "string" || !DOCUMENT_MIME_TYPES.has(raw.mime_type)) {
+    return {
+      ok: false,
+      error: "Foto nota hanya boleh JPEG, PNG, atau WebP.",
+    };
+  }
+  const bytes = decodeCanonicalBase64(raw.data_base64);
+  if (!bytes) {
+    return {
+      ok: false,
+      error: "Foto nota harus base64 kanonis dan maks 4 MB setelah decode.",
+    };
+  }
+  const dimensions = parseImageDimensions(bytes, raw.mime_type);
+  if (!dimensions) {
+    return {
+      ok: false,
+      error: "Isi foto tidak cocok dengan format JPEG/PNG/WebP yang diklaim.",
+    };
+  }
+  if (dimensions.animated) {
+    return { ok: false, error: "WebP animasi tidak boleh dipakai sebagai foto nota." };
+  }
+  const { width, height } = dimensions;
+  if (
+    width < 32 || height < 32 || width > 12000 || height > 12000 ||
+    width * height > 50_000_000
+  ) {
+    return {
+      ok: false,
+      error: "Dimensi foto nota harus 32-12000 piksel per sisi dan maks 50 MP.",
+    };
+  }
+  return {
+    ok: true,
+    document: {
+      kind: "receipt",
+      mime_type: raw.mime_type,
+      data_base64: raw.data_base64 as string,
+      file_name: sanitizeReceiptFileName(raw.file_name, raw.mime_type),
+    },
+    byte_length: bytes.length,
+    width,
+    height,
+  };
+}
+
+function cleanDocumentText(value: string): string {
+  return value
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+interface CashActionParams {
+  transaction_type: "income" | "expense";
+  amount: number;
+  transaction_date: string;
+  category: string;
+  description: string;
+  confidence: number;
+}
+
+function sanitizeCashParams(
+  input: unknown,
+  nowMs: number,
+): CashActionParams | null {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const raw = input as Record<string, unknown>;
+  const transactionType = raw.transaction_type;
+  const amount = raw.amount;
+  const transactionDate = typeof raw.transaction_date === "string"
+    ? raw.transaction_date.trim()
+    : "";
+  const category = typeof raw.category === "string"
+    ? cleanDocumentText(raw.category)
+    : null;
+  const description = typeof raw.description === "string"
+    ? cleanDocumentText(raw.description)
+    : null;
+  const confidence = raw.confidence;
+  if (
+    (transactionType !== "income" && transactionType !== "expense") ||
+    typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0 ||
+    !validDateString(transactionDate) ||
+    transactionDate < "2000-01-01" ||
+    transactionDate > jakartaToday(nowMs + 86400000) ||
+    category === null || category.length > 80 ||
+    description === null || description.length > 300 ||
+    typeof confidence !== "number" || !Number.isFinite(confidence) ||
+    confidence < 0.35 || confidence > 1
+  ) {
+    return null;
+  }
+  return {
+    transaction_type: transactionType,
+    amount,
+    transaction_date: transactionDate,
+    category,
+    description,
+    confidence,
+  };
+}
+
+// Hanya satu record_cash_tx valid yang boleh sampai klien. Tipe lain
+// dan field ekstra dibuang; bila tidak ada usulan kas yang utuh,
+// hasilnya null agar handle() menjawab 502, bukan meneruskan usulan
+// rusak untuk dieksekusi.
+export function sanitizeRecordCashActions(
+  input: unknown,
+  nowMs: number = Date.now(),
+): Record<string, unknown>[] {
+  if (!Array.isArray(input)) return [];
+  for (const item of input) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const action = item as Record<string, unknown>;
+    if (action.type !== "record_cash_tx") continue;
+    const params = sanitizeCashParams(action.params, nowMs);
+    const actionId = typeof action.action_id === "string"
+      ? action.action_id.trim()
+      : "";
+    const summary = typeof action.summary === "string"
+      ? cleanDocumentText(action.summary)
+      : "";
+    const expiresAt = typeof action.expires_at === "string"
+      ? action.expires_at.trim()
+      : "";
+    const expiresMs = Date.parse(expiresAt);
+    if (
+      action.version !== 1 ||
+      action.risk !== "medium" ||
+      action.requires_approval !== true ||
+      !UUID_RE.test(actionId) ||
+      !params ||
+      (action.summary !== undefined && typeof action.summary !== "string") ||
+      summary.length > 240 ||
+      !Number.isFinite(expiresMs) ||
+      expiresMs <= nowMs ||
+      expiresMs > nowMs + 20 * 60_000
+    ) {
+      continue;
+    }
+    return [{
+      version: 1,
+      action_id: actionId,
+      type: "record_cash_tx",
+      summary: summary ||
+        `Catat ${params.transaction_type === "income" ? "pemasukan" : "pengeluaran"} nota Rp${params.amount}`,
+      params,
+      risk: "medium",
+      requires_approval: true,
+      expires_at: new Date(expiresMs).toISOString(),
+    }];
+  }
+  return [];
+}
+
+// Sanitasi respons sukses master secara allowlist. Extraction harus
+// readable, usage harus charge 3, dan field inti extraction (bila
+// dikirim master) tidak boleh bertentangan dengan params usulan.
+export function sanitizeDocumentExtractResponse(
+  input: unknown,
+  nowMs: number = Date.now(),
+): Record<string, unknown> | null {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const raw = input as Record<string, unknown>;
+  const extractionRaw = raw.extraction;
+  const usageRaw = raw.usage;
+  if (
+    !extractionRaw || typeof extractionRaw !== "object" ||
+    Array.isArray(extractionRaw) ||
+    !usageRaw || typeof usageRaw !== "object" || Array.isArray(usageRaw) ||
+    (usageRaw as Record<string, unknown>).charged !== 3
+  ) {
+    return null;
+  }
+  const actions = sanitizeRecordCashActions(raw.proposed_actions, nowMs);
+  if (actions.length !== 1) return null;
+  const params = actions[0].params as CashActionParams;
+  const source = extractionRaw as Record<string, unknown>;
+  if (source.status !== "readable") return null;
+
+  const extraction: Record<string, unknown> = { status: "readable" };
+  const coreFields = [
+    "transaction_type",
+    "amount",
+    "transaction_date",
+    "category",
+    "description",
+    "confidence",
+  ] as const;
+  for (const field of coreFields) {
+    if (!(field in source)) continue;
+    const value = source[field];
+    if (field === "category" || field === "description") {
+      if (typeof value !== "string" || cleanDocumentText(value) !== params[field]) {
+        return null;
+      }
+      extraction[field] = params[field];
+    } else {
+      if (value !== params[field]) return null;
+      extraction[field] = params[field];
+    }
+  }
+  // Info nota non-eksekusi yang aman untuk preview. Teks mentah OCR,
+  // prompt, URL, dan field lain dari master tidak diteruskan.
+  for (const [field, maxLength] of [
+    ["merchant", 120],
+    ["summary", 300],
+    ["receipt_number", 80],
+    ["payment_method", 40],
+  ] as const) {
+    if (!(field in source)) continue;
+    if (typeof source[field] !== "string") return null;
+    const value = cleanDocumentText(source[field] as string);
+    if (value.length > maxLength) return null;
+    extraction[field] = value;
+  }
+  if ("currency" in source) {
+    if (source.currency !== "IDR") return null;
+    extraction.currency = "IDR";
+  }
+  return {
+    extraction,
+    proposed_actions: actions,
+    usage: { charged: 3 },
+  };
+}
+
+// Error hub diteruskan statusnya, tetapi hanya code/message aman yang
+// boleh sampai klien; field debug/secret/HTML dari upstream dibuang.
+export function sanitizeHubErrorResponse(
+  input: unknown,
+  status: number,
+): { error: { code: string; message: string } } {
+  const fallback = {
+    error: {
+      code: "HUB_ERROR",
+      message: "NawakAi master mengembalikan error, coba lagi sebentar.",
+    },
+  };
+  if (!input || typeof input !== "object" || Array.isArray(input)) return fallback;
+  const error = (input as Record<string, unknown>).error;
+  if (!error || typeof error !== "object" || Array.isArray(error)) return fallback;
+  const raw = error as Record<string, unknown>;
+  const code = typeof raw.code === "string" ? raw.code.trim() : "";
+  const message = typeof raw.message === "string"
+    ? cleanDocumentText(raw.message)
+    : "";
+  if (!/^[A-Z][A-Z0-9_]{0,63}$/.test(code) || !message || message.length > 300) {
+    return fallback;
+  }
+  // Status tetap milik hub; parameter ini menjaga pemanggil tidak
+  // mengubah error upstream menjadi sukses secara tidak sengaja.
+  if (status < 400 || status > 599) return fallback;
+  return { error: { code, message } };
 }
 
 const UUID_RE =
@@ -261,6 +782,9 @@ const SENSITIVE_KEY =
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_CHARS = 8000;
 const MAX_CONTEXT_BYTES = 8192;
+// Base64 foto 4 MB menjadi sekitar 5,6 MB JSON; batas 6 MiB memberi
+// ruang overhead tanpa membiarkan body raksasa masuk memori adapter.
+const MAX_REQUEST_BYTES = 6 * 1024 * 1024;
 const HUB_TIMEOUT_MS = 90_000;
 
 function env(name: string): string | undefined {
@@ -525,9 +1049,12 @@ async function verifyUser(
   return { profile };
 }
 
-export function parseAdapterSurface(input: unknown): "chat" | "research" | null {
+export function parseAdapterSurface(
+  input: unknown,
+): "chat" | "research" | "documents" | null {
   if (input === undefined || input === null || input === "" || input === "chat") return "chat";
   if (input === "research") return "research";
+  if (input === "documents") return "documents";
   return null;
 }
 
@@ -553,13 +1080,14 @@ interface HubBodyInput {
   tenantId: string;
   profile: Profile;
   sessionId: string;
-  surface: "chat" | "research";
+  surface: "chat" | "research" | "documents";
   skill: string;
   messages: { role: string; content: string }[];
   query: string | null;
   context: unknown;
   contextLevel?: "basic" | "rich" | "records";
   allowedActions?: string[];
+  document?: ReceiptDocument;
 }
 
 // Body hub persis kontrak docs/hub-contract.md master. Research TANPA
@@ -583,6 +1111,17 @@ export function buildHubBody(input: HubBodyInput): Record<string, unknown> {
       surface: "research",
       skill: "riset-web",
       query: input.query ?? "",
+    };
+  }
+  if (input.surface === "documents") {
+    // Kontrak master fase 3b persis: tanpa messages/context/tools dan
+    // tanpa allowed_actions chat. Scope documents ditegakkan master
+    // dari kredensial tenant; adapter menegakkan role canCash di sini.
+    return {
+      ...base,
+      surface: "documents",
+      skill: "dokumen-nota",
+      document: input.document,
     };
   }
   return {
@@ -622,14 +1161,41 @@ export async function handle(req: Request): Promise<Response> {
 
   let payload: Record<string, unknown>;
   try {
-    payload = (await req.json()) as Record<string, unknown>;
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).length > MAX_REQUEST_BYTES) {
+      return jsonError(
+        req,
+        413,
+        "DOCUMENT_TOO_LARGE",
+        "Body terlalu besar. Foto nota maks 4 MB setelah decode.",
+      );
+    }
+    payload = JSON.parse(rawBody) as Record<string, unknown>;
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      throw new Error("payload bukan object");
+    }
   } catch {
     return jsonError(req, 422, "VALIDATION_ERROR", "Body harus JSON.");
   }
 
   const surface = parseAdapterSurface(payload.surface);
   if (!surface) {
-    return jsonError(req, 422, "VALIDATION_ERROR", "surface hanya chat atau research.");
+    return jsonError(
+      req,
+      422,
+      "VALIDATION_ERROR",
+      "surface hanya chat, research, atau documents.",
+    );
+  }
+  // Gerbang role dokumen sebelum validasi gambar/hub: role tanpa
+  // canCash ditolak di sini dan charge ekstraksi 3 tidak tersentuh.
+  if (surface === "documents" && !canUseDocuments(profile.role)) {
+    return jsonError(
+      req,
+      403,
+      "DOCUMENT_FORBIDDEN",
+      "Foto nota lewat NawakAi khusus Developer, Pak RT, dan Bendahara RT. Pencatatan kas manual tetap bisa dipakai sesuai izin.",
+    );
   }
   // Gerbang role research sebelum apa pun diteruskan ke hub: warga ditolak
   // di sini dan kuota riset tidak tersentuh.
@@ -675,7 +1241,12 @@ export async function handle(req: Request): Promise<Response> {
   }
   const allowed = parseAllowedActions(payload.allowed_actions);
   if (surface !== "chat" && allowed.actions.length > 0) {
-    return jsonError(req, 422, "VALIDATION_ERROR", "allowed_actions hanya untuk chat agenda.");
+    return jsonError(
+      req,
+      422,
+      "VALIDATION_ERROR",
+      "allowed_actions hanya create_event untuk chat agenda.",
+    );
   }
   if (allowed.invalid) {
     return jsonError(req, 422, "VALIDATION_ERROR", "allowed_actions hanya boleh create_event.");
@@ -698,6 +1269,12 @@ export async function handle(req: Request): Promise<Response> {
   if (surface === "chat" && !messages) {
     return jsonError(req, 422, "VALIDATION_ERROR", "messages wajib berisi percakapan teks.");
   }
+  const documentValidation = surface === "documents"
+    ? validateReceiptDocument(payload.document)
+    : null;
+  if (documentValidation && !documentValidation.ok) {
+    return jsonError(req, 422, "DOCUMENT_INVALID", documentValidation.error);
+  }
   const skill =
     typeof payload.skill === "string" && ALLOWED_SKILLS.has(payload.skill)
       ? payload.skill
@@ -719,6 +1296,7 @@ export async function handle(req: Request): Promise<Response> {
     context: payload.context,
     contextLevel,
     allowedActions: allowed.actions,
+    document: documentValidation?.ok ? documentValidation.document : undefined,
   }));
 
   const timestamp = String(Math.floor(Date.now() / 1000));
@@ -731,7 +1309,12 @@ export async function handle(req: Request): Promise<Response> {
 
   let hubRes: Response;
   try {
-    hubRes = await fetch(`${hubUrl}/${surface === "research" ? "research" : "chat/stream"}`, {
+    const hubPath = surface === "research"
+      ? "research"
+      : surface === "documents"
+        ? "documents/extract"
+        : "chat/stream";
+    hubRes = await fetch(`${hubUrl}/${hubPath}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer nhk_${keyId}`,
@@ -764,6 +1347,37 @@ export async function handle(req: Request): Promise<Response> {
     "Cache-Control": "no-store",
   };
   const allowActions = allowed.actions.length > 0 && canUseActions(profile.role);
+  if (surface === "documents") {
+    const documentHeaders = {
+      ...corsHeaders(req),
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+    };
+    const text = await hubRes.text();
+    let data: unknown = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+    if (!hubRes.ok) {
+      // 422 nota tidak terbaca dan 502 provider dari master diteruskan
+      // status/code/message amannya; keduanya tanpa charge di master.
+      return new Response(
+        JSON.stringify(sanitizeHubErrorResponse(data, hubRes.status)),
+        { status: hubRes.status, headers: documentHeaders },
+      );
+    }
+    const clean = sanitizeDocumentExtractResponse(data);
+    if (!clean) {
+      return jsonError(
+        req,
+        502,
+        "DOCUMENT_INVALID_RESPONSE",
+        "Hasil baca nota dari NawakAi tidak valid, coba foto ulang yang lebih jelas.",
+      );
+    }
+    return new Response(JSON.stringify(clean), {
+      status: hubRes.status,
+      headers: documentHeaders,
+    });
+  }
   if (hubRes.body && contentType.toLowerCase().includes("text/event-stream")) {
     return new Response(
       hubRes.body.pipeThrough(createProposedActionsSseSanitizer(allowActions)),

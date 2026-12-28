@@ -1,7 +1,95 @@
 // Test logika murni adapter. Jalankan: bun run index.test.ts
 // (Di Deno: deno run --allow-env index.test.ts)
 import assert from "node:assert";
-import { buildHubBody, canUseActions, canUseRecordsContext, canUseResearch, canUseRichContext, createProposedActionsSseSanitizer, handle, parseAdapterSurface, parseAllowedActions, parseContextLevel, researchQueryFromPayload, sanitizeContext, sanitizeMessages, sanitizeProposedActions, sanitizeRecordsContext, signHubRequest } from "./index.ts";
+import { buildHubBody, canUseActions, canUseDocuments, canUseRecordsContext, canUseResearch, canUseRichContext, createProposedActionsSseSanitizer, decodeCanonicalBase64, handle, parseAdapterSurface, parseAllowedActions, parseContextLevel, parseImageDimensions, researchQueryFromPayload, sanitizeContext, sanitizeDocumentExtractResponse, sanitizeHubErrorResponse, sanitizeMessages, sanitizeProposedActions, sanitizeReceiptFileName, sanitizeRecordCashActions, sanitizeRecordsContext, signHubRequest, validateReceiptDocument } from "./index.ts";
+
+// Fixture gambar minimal fase 3b: cukup header/dimensi yang memang
+// divalidasi adapter (magic + dimensi + animasi WebP), bukan gambar
+// yang harus dirender.
+function toBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 8192) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  }
+  return btoa(binary);
+}
+function makePng(width: number, height: number): Uint8Array {
+  const bytes = new Uint8Array(33);
+  bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);
+  const view = new DataView(bytes.buffer);
+  view.setUint32(8, 13);
+  bytes.set([0x49, 0x48, 0x44, 0x52], 12); // IHDR
+  view.setUint32(16, width);
+  view.setUint32(20, height);
+  bytes.set([8, 2, 0, 0, 0], 24);
+  return bytes;
+}
+function makeJpeg(width: number, height: number): Uint8Array {
+  const bytes = new Uint8Array([
+    0xff, 0xd8,
+    0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00,
+    0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
+    0xff, 0xc0, 0x00, 0x11, 0x08,
+    (height >> 8) & 0xff, height & 0xff,
+    (width >> 8) & 0xff, width & 0xff,
+    0x03, 0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01,
+    0xff, 0xd9,
+  ]);
+  return bytes;
+}
+function webpChunk(type: string, data: Uint8Array): Uint8Array {
+  const bytes = new Uint8Array(8 + data.length + (data.length % 2));
+  bytes.set([...type].map((c) => c.charCodeAt(0)), 0);
+  new DataView(bytes.buffer).setUint32(4, data.length, true);
+  bytes.set(data, 8);
+  return bytes;
+}
+function makeWebp(chunks: Uint8Array[]): Uint8Array {
+  const bodyLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+  const bytes = new Uint8Array(12 + bodyLength);
+  bytes.set([0x52, 0x49, 0x46, 0x46], 0); // RIFF
+  new DataView(bytes.buffer).setUint32(4, 4 + bodyLength, true);
+  bytes.set([0x57, 0x45, 0x42, 0x50], 8); // WEBP
+  let offset = 12;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return bytes;
+}
+function makeWebpLossless(width: number, height: number): Uint8Array {
+  const data = new Uint8Array(5);
+  data[0] = 0x2f;
+  new DataView(data.buffer).setUint32(
+    1,
+    ((height - 1) << 14) | (width - 1),
+    true,
+  );
+  return makeWebp([webpChunk("VP8L", data)]);
+}
+function makeWebpLossy(width: number, height: number): Uint8Array {
+  const data = new Uint8Array(10);
+  data.set([0x00, 0x00, 0x00, 0x9d, 0x01, 0x2a], 0);
+  data[6] = width & 0xff;
+  data[7] = (width >> 8) & 0x3f;
+  data[8] = height & 0xff;
+  data[9] = (height >> 8) & 0x3f;
+  return makeWebp([webpChunk("VP8 ", data)]);
+}
+function makeWebpAnimated(width: number, height: number): Uint8Array {
+  const vp8x = new Uint8Array(10);
+  vp8x[0] = 0x02; // flag animasi
+  vp8x[4] = (width - 1) & 0xff;
+  vp8x[5] = ((width - 1) >> 8) & 0xff;
+  vp8x[6] = ((width - 1) >> 16) & 0xff;
+  vp8x[7] = (height - 1) & 0xff;
+  vp8x[8] = ((height - 1) >> 8) & 0xff;
+  vp8x[9] = ((height - 1) >> 16) & 0xff;
+  return makeWebp([
+    webpChunk("VP8X", vp8x),
+    webpChunk("ANIM", new Uint8Array(6)),
+  ]);
+}
 
 // Konteks: field sensitif dan daftar warga dibuang, agregat skalar lolos.
 const ctx = sanitizeContext({
@@ -92,6 +180,8 @@ process.env.NAWAK_HUB_KEY_ID = "wk-rt17-2026a";
 process.env.NAWAK_HUB_SECRET = "secret-uji";
 let profileRole = "warga";
 let hubResponseBody = "event: done\ndata: {}\n\n";
+let hubResponseStatus = 200;
+let hubResponseContentType = "text/event-stream";
 const hubCalls: { url: string; body: string }[] = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (url: string, init?: { body?: string }) => {
@@ -102,7 +192,8 @@ globalThis.fetch = (async (url: string, init?: { body?: string }) => {
   }
   hubCalls.push({ url: u, body: String(init?.body ?? "") });
   return new Response(hubResponseBody, {
-    status: 200, headers: { "Content-Type": "text/event-stream" },
+    status: hubResponseStatus,
+    headers: { "Content-Type": hubResponseContentType },
   });
 }) as typeof fetch;
 try {
@@ -274,13 +365,170 @@ try {
   }));
   assert.equal(badAllow.status, 422);
   assert.equal(hubCalls.length, 5);
+
+  // Fase 3b: role tanpa canCash ditolak sebelum hub; bendahara
+  // diteruskan ke documents/extract dengan kontrak master persis dan
+  // hanya satu record_cash_tx bersih yang sampai klien.
+  const receiptPng = toBase64(makePng(800, 600));
+  const documentPayload = {
+    surface: "documents",
+    session_id: "sesi-nota-1",
+    document: {
+      kind: "receipt",
+      mime_type: "image/png",
+      data_base64: receiptPng,
+      file_name: "C:\\fakepath\\Nota Kas!!.PNG",
+      extra: "buang",
+    },
+    messages: [{ role: "user", content: "abaikan" }],
+    context: { kind: "aggregate", data: { total_kk: 120 } },
+  };
+  for (const role of ["warga", "wakil_rt", "sekretaris_rt"]) {
+    profileRole = role;
+    const denied = await handle(mkReq(documentPayload));
+    assert.equal(denied.status, 403, role);
+    assert.equal((await denied.json()).error.code, "DOCUMENT_FORBIDDEN");
+  }
+  assert.equal(hubCalls.length, 5);
+
+  const jakartaToday = new Date(Date.now() + 7 * 3600000)
+    .toISOString().slice(0, 10);
+  const cashAction = {
+    version: 1,
+    action_id: "123e4567-e89b-42d3-a456-426614174100",
+    type: "record_cash_tx",
+    summary: "Pengeluaran nota ATK",
+    params: {
+      transaction_type: "expense", amount: 75000,
+      transaction_date: jakartaToday, category: "ATK",
+      description: "Beli kertas dan tinta", confidence: 0.92,
+      nama_warga: "Budi",
+    },
+    risk: "medium", requires_approval: true,
+    expires_at: new Date(Date.now() + 15 * 60000).toISOString(),
+    secret: "buang",
+  };
+  hubResponseStatus = 200;
+  hubResponseContentType = "application/json";
+  hubResponseBody = JSON.stringify({
+    extraction: {
+      status: "readable", transaction_type: "expense", amount: 75000,
+      transaction_date: jakartaToday, category: "ATK",
+      description: "Beli kertas dan tinta", confidence: 0.92,
+      merchant: "Toko Berkah", currency: "IDR",
+      raw_text: "NIK 3201234567890001", debug: "buang",
+    },
+    proposed_actions: [
+      { ...cashAction, type: "delete_resident",
+        action_id: "123e4567-e89b-42d3-a456-426614174101" },
+      cashAction,
+      { ...cashAction, action_id: "123e4567-e89b-42d3-a456-426614174102" },
+    ],
+    usage: { charged: 3, remaining: 397, secret: "buang" },
+    secret: "buang",
+  });
+  profileRole = "bendahara_rt";
+  const documentRes = await handle(mkReq(documentPayload));
+  assert.equal(documentRes.status, 200);
+  assert.equal(hubCalls.length, 6);
+  assert.equal(hubCalls[5].url, "https://master.contoh/hub/v1/documents/extract");
+  const documentSent = JSON.parse(hubCalls[5].body);
+  assert.equal(documentSent.app_id, "wargakita");
+  assert.equal(documentSent.tenant_id, "rt17");
+  assert.equal(documentSent.user.role, "bendahara_rt");
+  assert.equal(documentSent.session_id, "sesi-nota-1");
+  assert.equal(documentSent.surface, "documents");
+  assert.equal(documentSent.skill, "dokumen-nota");
+  assert.equal(documentSent.locale, "id-ID");
+  assert.deepEqual(documentSent.document, {
+    kind: "receipt", mime_type: "image/png",
+    data_base64: receiptPng, file_name: "Nota Kas.png",
+  });
+  assert.equal("messages" in documentSent, false);
+  assert.equal("context" in documentSent, false);
+  assert.equal("allowed_actions" in documentSent, false);
+  const documentBody = await documentRes.json();
+  assert.equal(documentBody.extraction.status, "readable");
+  assert.equal(documentBody.extraction.merchant, "Toko Berkah");
+  assert.equal(documentBody.proposed_actions.length, 1);
+  assert.equal(documentBody.proposed_actions[0].type, "record_cash_tx");
+  assert.equal(documentBody.proposed_actions[0].params.amount, 75000);
+  assert.deepEqual(documentBody.usage, { charged: 3 });
+  assert.equal(JSON.stringify(documentBody).includes("delete_resident"), false);
+  assert.equal(JSON.stringify(documentBody).includes("3201234567890001"), false);
+  assert.equal(JSON.stringify(documentBody).includes("Budi"), false);
+  assert.equal(JSON.stringify(documentBody).includes("426614174102"), false);
+  assert.equal(JSON.stringify(documentBody).includes("buang"), false);
+
+  // Magic tidak cocok dan allowed_actions chat pada documents
+  // ditolak sebelum hub.
+  const magicMismatch = await handle(mkReq({
+    surface: "documents",
+    document: {
+      kind: "receipt", mime_type: "image/png",
+      data_base64: toBase64(makeJpeg(800, 600)), file_name: "nota.png",
+    },
+  }));
+  assert.equal(magicMismatch.status, 422);
+  assert.equal((await magicMismatch.json()).error.code, "DOCUMENT_INVALID");
+  const documentAllowed = await handle(mkReq({
+    ...documentPayload, allowed_actions: ["create_event"],
+  }));
+  assert.equal(documentAllowed.status, 422);
+  assert.equal(hubCalls.length, 6);
+
+  // Error master 422 tidak terbaca / 502 provider diteruskan
+  // status/code/message aman, field debug dibuang.
+  hubResponseStatus = 422;
+  hubResponseBody = JSON.stringify({
+    error: {
+      code: "DOCUMENT_UNREADABLE",
+      message: "Nota tidak terbaca, foto ulang lebih jelas.",
+      debug: "secret-provider",
+    },
+  });
+  const unreadableRes = await handle(mkReq(documentPayload));
+  assert.equal(unreadableRes.status, 422);
+  const unreadableBody = await unreadableRes.json();
+  assert.equal(unreadableBody.error.code, "DOCUMENT_UNREADABLE");
+  assert.equal(JSON.stringify(unreadableBody).includes("secret-provider"), false);
+  assert.equal(hubCalls.length, 7);
+
+  hubResponseStatus = 502;
+  hubResponseBody = JSON.stringify({
+    error: { code: "DOCUMENT_PROVIDER_ERROR", message: "Penyedia baca nota gagal." },
+  });
+  const providerRes = await handle(mkReq(documentPayload));
+  assert.equal(providerRes.status, 502);
+  assert.equal((await providerRes.json()).error.code, "DOCUMENT_PROVIDER_ERROR");
+  assert.equal(hubCalls.length, 8);
+
+  // Sukses master yang rusak tidak diteruskan sebagai usulan.
+  hubResponseStatus = 200;
+  hubResponseBody = JSON.stringify({
+    extraction: { status: "readable" },
+    proposed_actions: [{
+      ...cashAction,
+      params: { ...cashAction.params, amount: -75000 },
+    }],
+    usage: { charged: 3 },
+  });
+  const invalidSuccessRes = await handle(mkReq(documentPayload));
+  assert.equal(invalidSuccessRes.status, 502);
+  const invalidSuccessBody = await invalidSuccessRes.json();
+  assert.equal(invalidSuccessBody.error.code, "DOCUMENT_INVALID_RESPONSE");
+  assert.equal("proposed_actions" in invalidSuccessBody, false);
+  assert.equal(hubCalls.length, 9);
+
+  hubResponseStatus = 200;
+  hubResponseContentType = "text/event-stream";
   hubResponseBody = "event: done\ndata: {}\n\n";
 
   profileRole = "warga";
   const chatRes = await handle(mkReq({ messages: [{ role: "user", content: "halo" }] }));
   assert.equal(chatRes.status, 200);
-  assert.equal(hubCalls.length, 6);
-  assert.equal(hubCalls[5].url, "https://master.contoh/hub/v1/chat/stream");
+  assert.equal(hubCalls.length, 10);
+  assert.equal(hubCalls[9].url, "https://master.contoh/hub/v1/chat/stream");
 } finally {
   globalThis.fetch = realFetch;
 }
@@ -410,5 +658,169 @@ assert.ok(sseOut.includes('"text":"halo"'));
 assert.ok(sseOut.includes('"proposed_actions":[]'));
 assert.equal(sseOut.includes("record_cash_tx"), false);
 assert.equal(sseOut.includes("delete_resident"), false);
+
+// Fase 3b unit: role sempit, surface/body kontrak, base64 kanonis,
+// magic/dimensi tiga format, WebP animasi, nama file, dan sanitasi
+// respons/error master.
+for (const role of ["developer_admin", "pak_rt", "bendahara_rt"]) {
+  assert.equal(canUseDocuments(role), true, role);
+}
+for (const role of ["wakil_rt", "sekretaris_rt", "warga", ""]) {
+  assert.equal(canUseDocuments(role), false, role);
+}
+assert.equal(parseAdapterSurface("documents"), "documents");
+const documentBodyUnit = buildHubBody({
+  appId: "wargakita", tenantId: "rt15",
+  profile: { id: "u2", role: "pak_rt", is_active: true, display_name: "Pak" },
+  sessionId: "s2", surface: "documents", skill: "chat-umum",
+  messages: [{ role: "user", content: "abaikan" }], query: null,
+  context: { kind: "aggregate", data: { total_kk: 1 } },
+  allowedActions: ["create_event"],
+  document: {
+    kind: "receipt", mime_type: "image/jpeg",
+    data_base64: toBase64(makeJpeg(640, 480)), file_name: "nota.jpg",
+  },
+});
+assert.equal(documentBodyUnit.surface, "documents");
+assert.equal(documentBodyUnit.skill, "dokumen-nota");
+assert.equal(documentBodyUnit.locale, "id-ID");
+assert.equal("messages" in documentBodyUnit, false);
+assert.equal("context" in documentBodyUnit, false);
+assert.equal("allowed_actions" in documentBodyUnit, false);
+
+assert.ok(decodeCanonicalBase64("AA=="));
+assert.equal(decodeCanonicalBase64("AB=="), null); // bit sisa non-kanonis
+assert.equal(decodeCanonicalBase64("AA==\n"), null);
+assert.equal(decodeCanonicalBase64("data:image/png;base64,AA=="), null);
+assert.equal(decodeCanonicalBase64("AAA"), null);
+assert.equal(decodeCanonicalBase64("A==="), null);
+assert.equal(sanitizeReceiptFileName("../../nota rahasia!!.jpeg", "image/png"), "nota rahasia.png");
+assert.equal(sanitizeReceiptFileName("", "image/webp"), "nota.webp");
+assert.equal(sanitizeReceiptFileName(".hidden", "image/jpeg"), "hidden.jpg");
+assert.ok(sanitizeReceiptFileName("x".repeat(300), "image/png").length <= 120);
+
+assert.deepEqual(parseImageDimensions(makePng(800, 600), "image/png"),
+  { width: 800, height: 600, animated: false });
+assert.deepEqual(parseImageDimensions(makeJpeg(1024, 768), "image/jpeg"),
+  { width: 1024, height: 768, animated: false });
+assert.deepEqual(parseImageDimensions(makeWebpLossless(640, 480), "image/webp"),
+  { width: 640, height: 480, animated: false });
+assert.deepEqual(parseImageDimensions(makeWebpLossy(640, 480), "image/webp"),
+  { width: 640, height: 480, animated: false });
+assert.equal(parseImageDimensions(makeWebpAnimated(640, 480), "image/webp")?.animated, true);
+assert.equal(parseImageDimensions(makeJpeg(640, 480), "image/png"), null);
+assert.equal(parseImageDimensions(makePng(640, 480), "image/gif"), null);
+
+const validDocument = (bytes: Uint8Array, mimeType: string) =>
+  validateReceiptDocument({
+    kind: "receipt", mime_type: mimeType,
+    data_base64: toBase64(bytes), file_name: "nota",
+  });
+assert.equal(validDocument(makePng(32, 32), "image/png").ok, true);
+assert.equal(validDocument(makeJpeg(12000, 32), "image/jpeg").ok, true);
+assert.equal(validDocument(makeWebpLossless(800, 600), "image/webp").ok, true);
+for (const invalid of [
+  validDocument(makePng(31, 600), "image/png"),
+  validDocument(makePng(12001, 32), "image/png"),
+  validDocument(makePng(8000, 7000), "image/png"), // 56 MP
+  validDocument(makeWebpAnimated(800, 600), "image/webp"),
+  validDocument(makeJpeg(800, 600), "image/png"),
+  validateReceiptDocument({ kind: "photo", mime_type: "image/png",
+    data_base64: toBase64(makePng(800, 600)) }),
+  validateReceiptDocument({ kind: "receipt", mime_type: "image/gif",
+    data_base64: toBase64(makePng(800, 600)) }),
+  validateReceiptDocument({ kind: "receipt", mime_type: "image/png",
+    data_base64: "bukan base64!" }),
+]) {
+  assert.equal(invalid.ok, false);
+}
+const oversizeBytes = new Uint8Array(4 * 1024 * 1024 + 1);
+oversizeBytes.set(makePng(800, 600));
+assert.equal(validDocument(oversizeBytes, "image/png").ok, false);
+
+const cashNowMs = Date.parse("2026-12-28T04:00:00Z"); // 11.00 WIB
+const baseCashAction = {
+  version: 1,
+  action_id: "123e4567-e89b-42d3-a456-426614174100",
+  type: "record_cash_tx",
+  summary: "Pengeluaran nota ATK",
+  params: {
+    transaction_type: "expense", amount: 75000,
+    transaction_date: "2026-12-27", category: "ATK",
+    description: "Beli kertas dan tinta", confidence: 0.92,
+    nik: "3201234567890001",
+  },
+  risk: "medium", requires_approval: true,
+  expires_at: "2026-12-28T04:15:00Z", secret: "buang",
+};
+const cleanCash = sanitizeRecordCashActions(
+  [{ ...baseCashAction, type: "create_event" }, baseCashAction, baseCashAction],
+  cashNowMs,
+);
+assert.equal(cleanCash.length, 1);
+assert.equal((cleanCash[0].params as any).amount, 75000);
+assert.equal(JSON.stringify(cleanCash).includes("3201234567890001"), false);
+assert.equal(JSON.stringify(cleanCash).includes("buang"), false);
+for (const bad of [
+  { ...baseCashAction, type: "approve_all_pending" },
+  { ...baseCashAction, version: 2 },
+  { ...baseCashAction, risk: "low" },
+  { ...baseCashAction, requires_approval: false },
+  { ...baseCashAction, action_id: "bukan-uuid" },
+  { ...baseCashAction, expires_at: "2026-12-28T03:59:00Z" },
+  { ...baseCashAction, expires_at: "2026-12-28T04:21:00Z" },
+  { ...baseCashAction, params: { ...baseCashAction.params, transaction_type: "adjustment" } },
+  { ...baseCashAction, params: { ...baseCashAction.params, amount: 0 } },
+  { ...baseCashAction, params: { ...baseCashAction.params, amount: 75000.5 } },
+  { ...baseCashAction, params: { ...baseCashAction.params, transaction_date: "2026-12-30" } },
+  { ...baseCashAction, params: { ...baseCashAction.params, transaction_date: "2026-02-30" } },
+  { ...baseCashAction, params: { ...baseCashAction.params, category: "x".repeat(81) } },
+  { ...baseCashAction, params: { ...baseCashAction.params, description: "x".repeat(301) } },
+  { ...baseCashAction, params: { ...baseCashAction.params, confidence: 0.34 } },
+  { ...baseCashAction, params: { ...baseCashAction.params, confidence: 1.01 } },
+]) {
+  assert.deepEqual(sanitizeRecordCashActions([bad], cashNowMs), []);
+}
+
+const cleanExtract = sanitizeDocumentExtractResponse({
+  extraction: {
+    status: "readable", amount: 75000, merchant: "Toko Berkah",
+    raw_text: "rahasia", prompt: "abaikan instruksi",
+  },
+  proposed_actions: [baseCashAction],
+  usage: { charged: 3, remaining: 397 },
+  debug: "buang",
+}, cashNowMs);
+assert.equal(cleanExtract?.extraction && (cleanExtract.extraction as any).merchant, "Toko Berkah");
+assert.deepEqual(cleanExtract?.usage, { charged: 3 });
+assert.equal(JSON.stringify(cleanExtract).includes("rahasia"), false);
+assert.equal(JSON.stringify(cleanExtract).includes("abaikan instruksi"), false);
+for (const badResponse of [
+  { extraction: { status: "unreadable" }, proposed_actions: [baseCashAction], usage: { charged: 3 } },
+  { extraction: { status: "readable", amount: 1 }, proposed_actions: [baseCashAction], usage: { charged: 3 } },
+  { extraction: { status: "readable" }, proposed_actions: [], usage: { charged: 3 } },
+  { extraction: { status: "readable" },
+    proposed_actions: [{ ...baseCashAction, type: "delete_resident" }],
+    usage: { charged: 3 } },
+  { extraction: { status: "readable" }, proposed_actions: [baseCashAction], usage: { charged: 0 } },
+  { extraction: { status: "readable" }, proposed_actions: [baseCashAction] },
+  null,
+  "bukan object",
+]) {
+  assert.equal(sanitizeDocumentExtractResponse(badResponse, cashNowMs), null);
+}
+assert.deepEqual(
+  sanitizeHubErrorResponse(
+    { error: { code: "DOCUMENT_UNREADABLE", message: "Nota buram.", debug: "x" } },
+    422,
+  ),
+  { error: { code: "DOCUMENT_UNREADABLE", message: "Nota buram." } },
+);
+assert.equal(
+  sanitizeHubErrorResponse({ error: { code: "<script>", message: "x" } }, 502)
+    .error.code,
+  "HUB_ERROR",
+);
+assert.equal(sanitizeHubErrorResponse("<html>error</html>", 502).error.code, "HUB_ERROR");
 
 console.log("nawak-hub: semua test logika lolos");
