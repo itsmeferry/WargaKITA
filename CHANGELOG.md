@@ -9,6 +9,14 @@
 > Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
 <details open>
+  <summary><strong>v2.1.6 (VC 67) — Notifikasi Update Dinamis, Notes Versi Persis & Suara Hub APK</strong></summary>
+
+  - **Notifikasi Update Dinamis:** Status pembaruan tersedia, mengunduh, siap dipasang, dan gagal kini memakai satu notifikasi yang diperbarui di tempat, tanpa notifikasi bertumpuk; cek update didedupe dan notifikasi legacy dibatalkan.
+  - **Info Pembaruan Persis:** Catatan rilis yang ditampilkan diambil dari section `CHANGELOG.md` pada tag versi target, sehingga isi pembaruan selalu sesuai versi yang ditawarkan dan body rilis lama tidak lagi dipakai sebagai fallback.
+  - **Suara Hub di APK:** Contoh suara Nadia, Arga, dan Sena memakai token Supabase segar dengan refresh proaktif, retry sekali setelah 401, dan retry cold start; kegagalan menampilkan error spesifik dan preview tidak lagi jatuh ke suara lokal.
+</details>
+
+<details>
   <summary><strong>v2.1.5 (VC 66) — Pilihan Suara Greeting, Markdown Laporan & Maskot Web</strong></summary>
 
   - **Menu Pilihan Suara NawakAI:** Bergantian Nadia → Arga → Sena atau pilih manual Nadia, Arga, dan Sena dengan tombol dengarkan contoh suara hub; pilihan tersimpan per tenant, user, dan perangkat.
