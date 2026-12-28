@@ -13,6 +13,18 @@
 -- dobel klik / dua perangkat mengembalikan hasil lama.
 -- Permission server-side sempit: developer_admin/pak_rt/wakil_rt
 -- + canAddWarga. Audit hanya hitungan, tanpa NIK/nama.
+--
+-- Hotfix adaptif skema lama: tenant yang sudah menjalankan
+-- 001_schema.sql punya import_jobs(id, source_name,
+-- status preview/confirmed/cancelled/failed, total_records,
+-- accepted_records, rejected_records, created_by), sedangkan
+-- fase 3c memakai job_id/actor_id/source/status running/completed/
+-- partial/failed + hitungan per KK. File ini menyatukan keduanya
+-- dengan ADD COLUMN IF NOT EXISTS + backfill dua arah SEBELUM
+-- unique index/FK receipt/RPC. Tidak ada DROP TABLE/data; constraint
+-- status lama diganti constraint gabungan. Aman untuk tabel belum
+-- ada, skema lama 001, skema 019 yang sudah sukses, dan rerun
+-- setelah transaksi gagal (jalankan ulang file utuh ini).
 
 BEGIN;
 
@@ -29,23 +41,207 @@ CREATE TABLE IF NOT EXISTS public.audit_logs (
   metadata JSONB DEFAULT '{}'::jsonb
 );
 ALTER TABLE public.audit_logs
-  ADD COLUMN IF NOT EXISTS metadata JSONB DEFAULT '{}'::jsonb;
+  ADD COLUMN IF NOT EXISTS actor_id UUID,
+  ADD COLUMN IF NOT EXISTS action TEXT,
+  ADD COLUMN IF NOT EXISTS entity_type TEXT,
+  ADD COLUMN IF NOT EXISTS entity_id UUID,
+  ADD COLUMN IF NOT EXISTS reason TEXT,
+  ADD COLUMN IF NOT EXISTS metadata JSONB DEFAULT '{}'::jsonb,
+  ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW();
 
+-- Tabel baru langsung memakai skema gabungan lama+baru. Bila tabel
+-- lama 001 sudah ada, CREATE ini no-op dan ALTER di bawah yang
+-- menambahkan kolom fase 3c sebelum apa pun mereferensikan job_id.
 CREATE TABLE IF NOT EXISTS public.import_jobs (
-  job_id UUID PRIMARY KEY,
-  actor_id UUID NOT NULL REFERENCES public.profiles(id),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id UUID NOT NULL UNIQUE,
+  actor_id UUID REFERENCES public.profiles(id),
+  created_by UUID REFERENCES public.profiles(id),
   source TEXT NOT NULL DEFAULT 'lokal',
+  source_name TEXT NOT NULL DEFAULT 'lokal',
   status TEXT NOT NULL DEFAULT 'running'
-    CHECK (status IN ('running', 'completed', 'partial', 'failed')),
+    CHECK (status IN ('preview', 'confirmed', 'cancelled', 'failed',
+                      'running', 'completed', 'partial')),
   total_households INTEGER NOT NULL DEFAULT 0,
   inserted_residents INTEGER NOT NULL DEFAULT 0,
   created_households INTEGER NOT NULL DEFAULT 0,
   failed_households INTEGER NOT NULL DEFAULT 0,
+  total_records INTEGER NOT NULL DEFAULT 0,
+  accepted_records INTEGER NOT NULL DEFAULT 0,
+  rejected_records INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   completed_at TIMESTAMPTZ
 );
 
+ALTER TABLE public.import_jobs
+  ADD COLUMN IF NOT EXISTS id UUID,
+  ADD COLUMN IF NOT EXISTS job_id UUID,
+  ADD COLUMN IF NOT EXISTS actor_id UUID,
+  ADD COLUMN IF NOT EXISTS created_by UUID,
+  ADD COLUMN IF NOT EXISTS source TEXT,
+  ADD COLUMN IF NOT EXISTS source_name TEXT,
+  ADD COLUMN IF NOT EXISTS status TEXT,
+  ADD COLUMN IF NOT EXISTS total_households INTEGER,
+  ADD COLUMN IF NOT EXISTS inserted_residents INTEGER,
+  ADD COLUMN IF NOT EXISTS created_households INTEGER,
+  ADD COLUMN IF NOT EXISTS failed_households INTEGER,
+  ADD COLUMN IF NOT EXISTS total_records INTEGER,
+  ADD COLUMN IF NOT EXISTS accepted_records INTEGER,
+  ADD COLUMN IF NOT EXISTS rejected_records INTEGER,
+  ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ;
+
+-- Backfill dua arah tanpa menimpa nilai yang sudah ada. Dua UPDATE
+-- karena RHS UPDATE membaca nilai baris lama.
+UPDATE public.import_jobs SET
+  job_id = COALESCE(job_id, id, gen_random_uuid()),
+  actor_id = COALESCE(actor_id, created_by),
+  source = COALESCE(NULLIF(TRIM(source), ''),
+                    NULLIF(TRIM(source_name), ''), 'lokal'),
+  source_name = COALESCE(NULLIF(TRIM(source_name), ''),
+                         NULLIF(TRIM(source), ''), 'lokal'),
+  status = COALESCE(NULLIF(TRIM(status), ''), 'failed'),
+  total_households = COALESCE(total_households, total_records, 0),
+  inserted_residents = COALESCE(inserted_residents, accepted_records, 0),
+  created_households = COALESCE(created_households, 0),
+  failed_households = COALESCE(failed_households, rejected_records, 0),
+  total_records = COALESCE(total_records, total_households, 0),
+  accepted_records = COALESCE(accepted_records, inserted_residents, 0),
+  rejected_records = COALESCE(rejected_records, failed_households, 0),
+  created_at = COALESCE(created_at, updated_at, completed_at, NOW()),
+  updated_at = COALESCE(updated_at, completed_at, created_at, NOW());
+UPDATE public.import_jobs SET
+  id = COALESCE(id, job_id),
+  created_by = COALESCE(created_by, actor_id),
+  created_at = COALESCE(created_at, NOW()),
+  updated_at = COALESCE(updated_at, created_at, NOW());
+
+-- Check status lama 001 menolak running/completed/partial. Ganti
+-- semua check status yang belum mengenal status fase 3c dengan satu
+-- constraint gabungan; status lama tetap sah. NOT VALID agar baris
+-- legacy berstatus tak dikenal tidak menggagalkan migration, baris
+-- baru/berubah tetap diperiksa.
+DO $$
+DECLARE
+  c RECORD;
+BEGIN
+  FOR c IN
+    SELECT conname
+    FROM pg_constraint
+    WHERE conrelid = 'public.import_jobs'::regclass
+      AND contype = 'c'
+      AND pg_get_constraintdef(oid) ILIKE '%status%'
+      AND NOT (pg_get_constraintdef(oid) ILIKE '%running%'
+               AND pg_get_constraintdef(oid) ILIKE '%partial%')
+  LOOP
+    EXECUTE format(
+      'ALTER TABLE public.import_jobs DROP CONSTRAINT %I', c.conname);
+  END LOOP;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.import_jobs'::regclass
+      AND conname = 'import_jobs_status_check_v2'
+  ) THEN
+    ALTER TABLE public.import_jobs
+      ADD CONSTRAINT import_jobs_status_check_v2
+      CHECK (status IN ('preview', 'confirmed', 'cancelled', 'failed',
+                        'running', 'completed', 'partial'))
+      NOT VALID;
+  END IF;
+END $$;
+
+ALTER TABLE public.import_jobs
+  ALTER COLUMN id SET DEFAULT gen_random_uuid(),
+  ALTER COLUMN source SET DEFAULT 'lokal',
+  ALTER COLUMN source_name SET DEFAULT 'lokal',
+  ALTER COLUMN status SET DEFAULT 'running',
+  ALTER COLUMN total_households SET DEFAULT 0,
+  ALTER COLUMN inserted_residents SET DEFAULT 0,
+  ALTER COLUMN created_households SET DEFAULT 0,
+  ALTER COLUMN failed_households SET DEFAULT 0,
+  ALTER COLUMN total_records SET DEFAULT 0,
+  ALTER COLUMN accepted_records SET DEFAULT 0,
+  ALTER COLUMN rejected_records SET DEFAULT 0,
+  ALTER COLUMN created_at SET DEFAULT NOW(),
+  ALTER COLUMN updated_at SET DEFAULT NOW();
+
+-- NOT NULL hanya bila backfill memang lengkap; baris legacy tanpa
+-- actor tidak dihapus dan tidak menggagalkan migration.
+DO $$
+DECLARE
+  col TEXT;
+  has_null BOOLEAN;
+BEGIN
+  FOREACH col IN ARRAY ARRAY[
+    'job_id', 'actor_id', 'created_by', 'source', 'source_name',
+    'status', 'total_households', 'inserted_residents',
+    'created_households', 'failed_households', 'total_records',
+    'accepted_records', 'rejected_records', 'created_at', 'updated_at'
+  ] LOOP
+    EXECUTE format(
+      'SELECT EXISTS (SELECT 1 FROM public.import_jobs WHERE %I IS NULL)',
+      col) INTO has_null;
+    IF NOT has_null THEN
+      EXECUTE format(
+        'ALTER TABLE public.import_jobs ALTER COLUMN %I SET NOT NULL', col);
+    END IF;
+  END LOOP;
+END $$;
+
+-- ON CONFLICT (job_id) dan FK receipt butuh job_id unik. Duplikat
+-- lama tidak dihapus diam-diam: berhenti dengan pesan jelas.
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM public.import_jobs
+    WHERE job_id IS NOT NULL
+    GROUP BY job_id HAVING COUNT(*) > 1
+  ) THEN
+    RAISE EXCEPTION
+      'import_jobs.job_id duplikat; rapikan manual sebelum migration 019.';
+  END IF;
+END $$;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_import_jobs_job_id_unique
+  ON public.import_jobs (job_id);
+
+-- FK actor/created_by bila kolom baru ditambahkan ke tabel lama.
+-- NOT VALID: baris legacy yatim tidak menggagalkan migration,
+-- insert/update baru tetap dijaga FK.
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.import_jobs'::regclass
+      AND conname = 'import_jobs_actor_id_fkey'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.import_jobs'::regclass
+      AND contype = 'f'
+      AND pg_get_constraintdef(oid) ILIKE '%actor_id%profiles%'
+  ) THEN
+    ALTER TABLE public.import_jobs
+      ADD CONSTRAINT import_jobs_actor_id_fkey
+      FOREIGN KEY (actor_id) REFERENCES public.profiles(id) NOT VALID;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.import_jobs'::regclass
+      AND conname = 'import_jobs_created_by_fkey'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.import_jobs'::regclass
+      AND contype = 'f'
+      AND pg_get_constraintdef(oid) ILIKE '%created_by%profiles%'
+  ) THEN
+    ALTER TABLE public.import_jobs
+      ADD CONSTRAINT import_jobs_created_by_fkey
+      FOREIGN KEY (created_by) REFERENCES public.profiles(id) NOT VALID;
+  END IF;
+END $$;
+
+-- Receipt baru setelah job_id terbukti ada + unik.
 CREATE TABLE IF NOT EXISTS public.import_job_households (
   job_id UUID NOT NULL REFERENCES public.import_jobs(job_id) ON DELETE CASCADE,
   household_number TEXT NOT NULL CHECK (household_number ~ '^[0-9]{16}$'),
@@ -60,6 +256,52 @@ CREATE TABLE IF NOT EXISTS public.import_job_households (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (job_id, household_number)
 );
+
+ALTER TABLE public.import_job_households
+  ADD COLUMN IF NOT EXISTS job_id UUID,
+  ADD COLUMN IF NOT EXISTS household_number TEXT,
+  ADD COLUMN IF NOT EXISTS actor_id UUID,
+  ADD COLUMN IF NOT EXISTS payload_hash TEXT,
+  ADD COLUMN IF NOT EXISTS status TEXT,
+  ADD COLUMN IF NOT EXISTS household_id UUID,
+  ADD COLUMN IF NOT EXISTS household_created BOOLEAN,
+  ADD COLUMN IF NOT EXISTS inserted_count INTEGER,
+  ADD COLUMN IF NOT EXISTS error_message TEXT,
+  ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ;
+
+UPDATE public.import_job_households SET
+  payload_hash = COALESCE(NULLIF(TRIM(payload_hash), ''), 'legacy'),
+  status = COALESCE(NULLIF(TRIM(status), ''), 'failed'),
+  household_created = COALESCE(household_created, FALSE),
+  inserted_count = COALESCE(inserted_count, 0),
+  created_at = COALESCE(created_at, updated_at, NOW()),
+  updated_at = COALESCE(updated_at, created_at, NOW());
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM public.import_job_households
+    WHERE job_id IS NOT NULL AND household_number IS NOT NULL
+    GROUP BY job_id, household_number HAVING COUNT(*) > 1
+  ) THEN
+    RAISE EXCEPTION
+      'import_job_households job_id+household_number duplikat; rapikan manual sebelum migration 019.';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.import_job_households'::regclass
+      AND contype = 'f'
+      AND pg_get_constraintdef(oid) ILIKE '%job_id%import_jobs%'
+  ) THEN
+    ALTER TABLE public.import_job_households
+      ADD CONSTRAINT import_job_households_job_id_fkey
+      FOREIGN KEY (job_id) REFERENCES public.import_jobs(job_id)
+      ON DELETE CASCADE NOT VALID;
+  END IF;
+END $$;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_import_job_households_job_kk_unique
+  ON public.import_job_households (job_id, household_number);
 
 CREATE INDEX IF NOT EXISTS idx_import_jobs_actor_created
   ON public.import_jobs (actor_id, created_at DESC);
@@ -132,6 +374,7 @@ DECLARE
   v_source TEXT := LEFT(TRIM(COALESCE(p_source, 'lokal')), 40);
   v_hash TEXT;
   v_receipt public.import_job_households%ROWTYPE;
+  v_job_actor UUID;
   v_household_id UUID;
   v_created BOOLEAN := FALSE;
   v_inserted INTEGER := 0;
@@ -167,9 +410,31 @@ BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended(p_job_id::text || ':' || v_kk, 0));
   PERFORM pg_advisory_xact_lock(hashtextextended('kk:' || v_kk, 0));
 
-  INSERT INTO public.import_jobs(job_id, actor_id, source)
-  VALUES (p_job_id, v_actor, COALESCE(NULLIF(v_source, ''), 'lokal'))
-  ON CONFLICT (job_id) DO NOTHING;
+  -- Isi kolom lama+baru sekaligus agar NOT NULL skema 001
+  -- (source_name/created_by/status) dan fase 3c sama-sama terpenuhi.
+  INSERT INTO public.import_jobs(
+    job_id, id, actor_id, created_by, source, source_name, status)
+  VALUES (
+    p_job_id, p_job_id, v_actor, v_actor,
+    COALESCE(NULLIF(v_source, ''), 'lokal'),
+    COALESCE(NULLIF(v_source, ''), 'lokal'),
+    'running')
+  ON CONFLICT (job_id) DO UPDATE SET
+    actor_id = COALESCE(import_jobs.actor_id, EXCLUDED.actor_id),
+    created_by = COALESCE(import_jobs.created_by, EXCLUDED.created_by),
+    source = COALESCE(NULLIF(TRIM(import_jobs.source), ''),
+                      EXCLUDED.source),
+    source_name = COALESCE(NULLIF(TRIM(import_jobs.source_name), ''),
+                           EXCLUDED.source_name),
+    updated_at = NOW();
+
+  SELECT COALESCE(actor_id, created_by) INTO v_job_actor
+  FROM public.import_jobs WHERE job_id = p_job_id;
+  IF v_job_actor IS NOT NULL AND v_job_actor <> v_actor
+     AND public.current_user_role() <> 'developer_admin' THEN
+    RAISE EXCEPTION 'Job impor ini milik pengguna lain.'
+      USING ERRCODE = '42501';
+  END IF;
 
   SELECT * INTO v_receipt
   FROM public.import_job_households
@@ -276,6 +541,8 @@ BEGIN
     total_households = (SELECT COUNT(*) FROM public.import_job_households WHERE job_id = p_job_id),
     inserted_residents = (SELECT COALESCE(SUM(inserted_count), 0) FROM public.import_job_households WHERE job_id = p_job_id AND status = 'executed'),
     created_households = (SELECT COUNT(*) FROM public.import_job_households WHERE job_id = p_job_id AND household_created),
+    total_records = (SELECT COUNT(*) FROM public.import_job_households WHERE job_id = p_job_id),
+    accepted_records = (SELECT COALESCE(SUM(inserted_count), 0) FROM public.import_job_households WHERE job_id = p_job_id AND status = 'executed'),
     updated_at = NOW()
   WHERE job_id = p_job_id;
 
@@ -312,12 +579,19 @@ BEGIN
   IF NOT FOUND THEN
     RETURN jsonb_build_object('status', 'not_found', 'job_id', p_job_id);
   END IF;
-  IF v_job.actor_id <> v_actor
+  IF COALESCE(v_job.actor_id, v_job.created_by) IS NOT NULL
+     AND COALESCE(v_job.actor_id, v_job.created_by) <> v_actor
      AND public.current_user_role() <> 'developer_admin' THEN
     RAISE EXCEPTION 'Job impor ini milik pengguna lain.' USING ERRCODE = '42501';
   END IF;
   UPDATE public.import_jobs SET
     failed_households = GREATEST(failed_households, COALESCE(p_failed_households, 0)),
+    rejected_records = GREATEST(rejected_records, COALESCE(p_failed_households, 0)),
+    total_households = (SELECT COUNT(*) FROM public.import_job_households WHERE job_id = p_job_id),
+    total_records = (SELECT COUNT(*) FROM public.import_job_households WHERE job_id = p_job_id),
+    inserted_residents = (SELECT COALESCE(SUM(inserted_count), 0) FROM public.import_job_households WHERE job_id = p_job_id AND status = 'executed'),
+    accepted_records = (SELECT COALESCE(SUM(inserted_count), 0) FROM public.import_job_households WHERE job_id = p_job_id AND status = 'executed'),
+    created_households = (SELECT COUNT(*) FROM public.import_job_households WHERE job_id = p_job_id AND household_created),
     status = CASE WHEN GREATEST(failed_households, COALESCE(p_failed_households, 0)) > 0 THEN 'partial' ELSE 'completed' END,
     completed_at = NOW(), updated_at = NOW()
   WHERE job_id = p_job_id
@@ -341,6 +615,13 @@ COMMIT;
 -- Verifikasi (jalankan terpisah, hasil diharapkan):
 --   SELECT to_regclass('public.import_jobs') AS jobs,
 --          to_regclass('public.import_job_households') AS receipts;
+--   SELECT column_name FROM information_schema.columns
+--    WHERE table_schema = 'public' AND table_name = 'import_jobs'
+--      AND column_name IN ('id', 'job_id', 'actor_id', 'created_by',
+--                          'source', 'source_name', 'status')
+--    ORDER BY column_name; -- 7 kolom lama+baru
+--   SELECT COUNT(*) AS job_id_kosong FROM public.import_jobs
+--    WHERE job_id IS NULL; -- harus 0
 --   SELECT relrowsecurity FROM pg_class
 --    WHERE oid IN ('public.import_jobs'::regclass,
 --                  'public.import_job_households'::regclass); -- true, true
