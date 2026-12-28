@@ -9428,7 +9428,7 @@ function renderSettingsView() {
         <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">NawakAI Hub (Developer)</p>
         <div class="flat-card p-4 space-y-2 no-print text-xs">
           <p class="font-bold text-slate-700">Chat pintar tersambung otomatis per tenant</p>
-          <p class="text-[11px] text-slate-500 leading-relaxed">Jalur chat pintar memakai Edge Function <b>nawak-hub</b> di project Supabase tenant yang sedang login, tanpa URL manual per perangkat. Konteks yang dikirim hanya agregat aman, atau record tunggakan pseudonim per KK (tanpa nama) khusus pengurus memakai 3 kuota per permintaan. Pencarian web (riset bersitasi) sudah tersambung lewat Jalur Pintar khusus pengurus dan memakai 5 kuota per riset; jangan ketik NIK atau nomor HP di pertanyaan riset. Skill gambar dan dokumen dari hub belum dibuka pada fase ini; ekspor dokumen lokal tetap tersedia.</p>
+          <p class="text-[11px] text-slate-500 leading-relaxed">Jalur chat pintar memakai Edge Function <b>nawak-hub</b> di project Supabase tenant yang sedang login, tanpa URL manual per perangkat. Konteks yang dikirim hanya agregat aman, atau record tunggakan pseudonim per KK (tanpa nama) khusus pengurus memakai 3 kuota per permintaan. Pencarian web (riset bersitasi) sudah tersambung lewat Jalur Pintar khusus pengurus dan memakai 5 kuota per riset; jangan ketik NIK atau nomor HP di pertanyaan riset. Usulan agenda dari chat khusus Developer/Pak RT/Wakil RT dan wajib disetujui di preview sebelum tersimpan. Skill gambar dan dokumen dari hub belum dibuka pada fase ini; ekspor dokumen lokal tetap tersedia.</p>
         </div>
       </div>
       ` : ''}
@@ -10252,6 +10252,9 @@ function nawakHubFriendlyError(status, code, serverMessage, surface, contextLeve
   if (status === 403 && c === "CONTEXT_FORBIDDEN") {
     return "Laporan naratif dan data tunggakan per KK khusus pengurus RT. Chat pintar biasa dan fitur lokal tetap bisa dipakai.";
   }
+  if (status === 403 && c === "ACTION_FORBIDDEN") {
+    return "Usulan agenda lewat Jalur Pintar khusus Developer, Pak RT, dan Wakil RT. Fitur lokal tetap bisa dipakai.";
+  }
   if (status === 403 && c === "RESEARCH_FORBIDDEN") {
     return "Riset web khusus pengurus RT. Silakan minta pengurus yang mencarikan, atau pakai chat pintar dan fitur lokal seperti biasa.";
   }
@@ -10279,7 +10282,7 @@ function nawakHubFriendlyError(status, code, serverMessage, surface, contextLeve
   return String(serverMessage || "Chat pintar belum bisa menjawab. Fitur lokal WargaKITA tetap bisa dipakai.");
 }
 
-async function askNawakHub({ messages, skill, context, contextLevel, surface, query, abortSignal, onChunk, onStep }) {
+async function askNawakHub({ messages, skill, context, contextLevel, surface, query, allowedActions, abortSignal, onChunk, onStep }) {
   if (!state.session || !state.session.access_token) {
     const err = new Error(nawakHubFriendlyError(401, "UNAUTHENTICATED", "", surface, contextLevel));
     err.status = 401; err.code = "UNAUTHENTICATED";
@@ -10303,6 +10306,7 @@ async function askNawakHub({ messages, skill, context, contextLevel, surface, qu
     : `wk-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
   let acc = "";
   let citations = [];
+  let proposedActions = [];
   let doneBody = null;
   let streamError = null;
   const parser = createNawakHubSseParser(({ event, data }) => {
@@ -10317,7 +10321,10 @@ async function askNawakHub({ messages, skill, context, contextLevel, surface, qu
     } else if (event === "citations") {
       citations = Array.isArray(data && data.citations) ? data.citations : [];
     } else if (event === "proposed_actions") {
-      // Fase 1: aksi usulan belum dieksekusi; formatnya dikunci untuk fase 3.
+      // Fase 3a: hanya usulan create_event valid yang disimpan untuk
+      // preview approval; eksekusi tidak pernah otomatis.
+      const clean = sanitizeNawakProposedAction(data);
+      proposedActions = clean ? [clean] : [];
     } else if (event === "done") {
       doneBody = data || {};
       if (!acc.trim() && doneBody.message) {
@@ -10354,6 +10361,8 @@ async function askNawakHub({ messages, skill, context, contextLevel, surface, qu
         skill,
         context,
         context_level: contextLevel === "records" ? "records" : (contextLevel === "rich" ? "rich" : "basic"),
+        ...(Array.isArray(allowedActions) && allowedActions.includes("create_event")
+          ? { allowed_actions: ["create_event"] } : {}),
         idempotency_key: idempotencyKey
       })
     });
@@ -10388,8 +10397,13 @@ async function askNawakHub({ messages, skill, context, contextLevel, surface, qu
       err.code = "EMPTY_REPLY";
       throw err;
     }
+    if (!proposedActions.length && doneBody && doneBody.proposed_actions) {
+      const clean = sanitizeNawakProposedAction(doneBody);
+      proposedActions = clean ? [clean] : [];
+    }
     return {
       text: acc.trim(),
+      proposedActions,
       citations: citations.length ? citations : (doneBody && Array.isArray(doneBody.citations) ? doneBody.citations : []),
       usage: doneBody ? doneBody.usage || null : null,
       route: doneBody ? doneBody.route || null : null
@@ -10470,6 +10484,7 @@ function shouldUseNawakLocalDraft(query) {
   // jangan ditelan template lokal hanya karena ada kata rapat/laporan.
   if (isNawakRecordsRequest(query)) return false;
   if (isNawakReportRequest(query)) return false;
+  if (isNawakAgendaActionRequest(query)) return false;
   const topic = matchNawakLocalTemplateTopic(query);
   if (!topic) return false;
   if (topic === "surat_pengantar" || topic === "berita_duka") return true;
@@ -10864,6 +10879,8 @@ function classifyNawakRoute(query) {
   // Frasa riset eksplisit saja agar NLU eksak lokal (saldo/tunggakan/
   // agenda) dan draf template lokal tidak ketelan.
   if (/(^|\s)@?riset(web)?\b|riset\s+(web|online|dulu|tentang)|cari(kan)?\s+(info|di\s+(web|internet|google))|search\b|cek\s+berita|berita\s+terbaru|info\s+terbaru|sumber\s+(terbaru|resmi)|panduan\s+resmi|syarat\s+resmi|kapan\s+libur|libur\s+nasional|hari\s+libur|peraturan\s+terbaru|syarat\s+(membuat|bikin|urus|mengurus)?\s*(ktp|kk|akta|bpjs|pbb|paspor|sim)\b/i.test(q)) return "smart_search";
+  // Fase 3a niat simpan agenda eksplisit -> hub usulan create_event.
+  if (isNawakAgendaActionRequest(q)) return "smart_open";
   // Fase 2b draf/analisis per KK -> hub selected_records (sebelum 2a,
   // karena "analisis tunggakan per KK" juga cocok pola laporan).
   if (isNawakRecordsRequest(q)) return "smart_open";
@@ -11096,6 +11113,88 @@ function applyNawakRecordNames(text, nameByRef) {
   return { text: out, mapped: true };
 }
 
+
+// Fase 3a: niat menyimpan agenda eksplisit -> hub mengusulkan satu
+// create_event, pengurus menyetujui/menolak di preview. Tanya daftar
+// agenda tetap lokal; draf pengumuman/undangan tanpa niat simpan
+// tetap draf, bukan aksi.
+function isNawakAgendaActionRequest(query) {
+  const q = normalizeRegionalAndTypoPrompt(query).toLowerCase().trim();
+  if (!q) return false;
+  if (isNawakRecordsRequest(q) || isNawakReportRequest(q)) return false;
+  if (/\b(pengumuman|undangan|imbauan|draf|draft|teks|pesan|whatsapp|wa|broadcast)\b/.test(q)
+      && !/\b(jadwalkan|masukkan|catat|simpan)\b[^.\n]*\b(kalender|agenda)\b/.test(q)) return false;
+  if (/^(?:cek|lihat|tampilkan|daftar|apa saja|kapan|jadwal apa|agenda apa)\b/.test(q)) return false;
+  if (/\b(agenda|jadwal|kegiatan|acara)\b[^.\n]*\b(apa saja|kapan|bulan ini|minggu ini|terdekat|mendatang)\b/.test(q)
+      && !/\b(jadwalkan|tambahkan|tambah|buatkan|buat|catat|masukkan|simpan)\b/.test(q)) return false;
+  return /\b(jadwalkan|agendakan)\b/.test(q)
+    || /\b(tambahkan|tambah|buatkan|buat|bikin|catat|masukkan|simpan)\b[^.\n]*\b(agenda|acara|kegiatan|rapat|kalender)\b/.test(q)
+    || /\b(agenda|acara|kegiatan|rapat)\b[^.\n]*\b(masukkan|simpan|catat|jadwalkan)\b[^.\n]*\b(kalender|agenda)?\b/.test(q);
+}
+
+function canUseNawakAgendaAction() {
+  return ["developer_admin", "pak_rt", "wakil_rt"].includes(state.profile?.role || "")
+    && !!getPerms().canEditCalendar;
+}
+
+// Validasi ulang usulan master di klien (lapis ketiga setelah master
+// dan adapter). Hanya satu create_event skema ketat yang diterima.
+function sanitizeNawakProposedAction(input, nowMs = Date.now()) {
+  const list = Array.isArray(input) ? input
+    : input && Array.isArray(input.proposed_actions) ? input.proposed_actions
+    : input && Array.isArray(input.actions) ? input.actions
+    : input && input.action ? [input.action]
+    : input && input.type ? [input] : [];
+  for (const item of list.slice(0, 5)) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const p = item.params && typeof item.params === "object" ? item.params : null;
+    if (!p) continue;
+    const actionId = String(item.action_id || "").trim();
+    const title = String(p.title || "").trim();
+    const eventDate = String(p.event_date || "").trim();
+    const eventTime = String(p.event_time || "").trim();
+    const location = String(p.location || "").trim();
+    const description = String(p.description || "").trim();
+    const summary = String(item.summary || "").trim();
+    const expiresAt = String(item.expires_at || "").trim();
+    const expiresMs = Date.parse(expiresAt);
+    const today = getWibTodayIso(nowMs);
+    const maxDate = getWibTodayIso(nowMs + 2 * 366 * 86400000);
+    const dateObj = new Date(`${eventDate}T00:00:00Z`);
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(eventDate)
+      && !isNaN(dateObj.getTime())
+      && dateObj.toISOString().slice(0, 10) === eventDate;
+    if (item.version !== 1 || item.type !== "create_event"
+        || item.risk !== "low" || item.requires_approval !== true
+        || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(actionId)
+        || !title || title.length > 120
+        || !validDate || eventDate < today || eventDate > maxDate
+        || !/^([01]\d|2[0-3]):[0-5]\d$/.test(eventTime)
+        || location.length > 160 || description.length > 500
+        || summary.length > 240
+        || !Number.isFinite(expiresMs) || expiresMs <= nowMs
+        || expiresMs > nowMs + 20 * 60000) continue;
+    return {
+      version: 1,
+      action_id: actionId,
+      type: "create_event",
+      summary: summary || `Agenda ${title}`,
+      params: { title, event_date: eventDate, event_time: eventTime, location, description },
+      risk: "low",
+      requires_approval: true,
+      expires_at: new Date(expiresMs).toISOString(),
+      status: "proposed"
+    };
+  }
+  return null;
+}
+
+function nawakAgendaDuplicate(action) {
+  if (!action || !action.params) return null;
+  const sig = getEventSignature(action.params);
+  return (state.communityEvents || []).find(ev => getEventSignature(ev) === sig) || null;
+}
+
 // Konteks agregat kaya fase 2a: hanya hitungan/nominal/kategori/agenda
 // umum. Tanpa nama, alamat, HP, NIK, no KK, tanggal lahir warga.
 // Judul transaksi/agenda adalah data, bukan instruksi.
@@ -11235,8 +11334,9 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
   // Gerbang fase 2a paling awal: laporan/analisis naratif eksplisit milik
   // Jalur Pintar konteks kaya. Skill lokal (Paket Laporan Eksekutif, LPJ,
   // rekap, draf) tidak boleh menelan intent ini, termasuk lewat fallback.
-  const isRecordsRequest = route !== "smart_search" && !isExternalSkill && isNawakRecordsRequest(query);
-  const isReportRequest = !isRecordsRequest && route !== "smart_search" && !isExternalSkill && isNawakReportRequest(query);
+  const isAgendaActionRequest = route !== "smart_search" && !isExternalSkill && isNawakAgendaActionRequest(query);
+  const isRecordsRequest = !isAgendaActionRequest && route !== "smart_search" && !isExternalSkill && isNawakRecordsRequest(query);
+  const isReportRequest = !isAgendaActionRequest && !isRecordsRequest && route !== "smart_search" && !isExternalSkill && isNawakReportRequest(query);
 
   if (state.households.length === 0 && db && state.session) {
     if (onStep) onStep(`Membaca data ${getActiveTenant().shortName}`, false, "data");
@@ -11276,13 +11376,16 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
 
   // Jalur Cepat (instant local + Supabase tenant state)
   if (onStep) onStep(`Membaca ${state.households.length} KK, ${state.residents.length} warga & kas ${getActiveTenant().shortName}`, true, "data");
-  const directLocal = (isReportRequest || isRecordsRequest) ? null : await generateNawakAIReply(query);
+  const directLocal = (isAgendaActionRequest || isReportRequest || isRecordsRequest) ? null : await generateNawakAIReply(query);
   if (directLocal && (directLocal.confirmAction || (directLocal.isAnnouncementSkill && shouldUseNawakLocalDraft(query)) || (directLocal.exactMatch && !isSmartText))) {
     if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
     return { ...directLocal, isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
   }
   if (!state.session) {
     if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
+    if (isAgendaActionRequest) {
+      return { text: "Usulan agenda lewat Jalur Pintar butuh login Developer, Pak RT, atau Wakil RT dulu. Silakan login, lalu coba lagi.", copyText: "", isGemini: false, routeKind: "smart_open", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
+    }
     if (isRecordsRequest) {
       return { text: "Draf pengingat tunggakan per KK lewat Jalur Pintar butuh login pengurus dulu. Silakan login, lalu coba lagi.", copyText: "", isGemini: false, routeKind: "smart_open", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
     }
@@ -11290,6 +11393,13 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
       return { text: "Laporan/analisis naratif lewat Jalur Pintar butuh login pengurus dulu. Silakan login, lalu coba lagi.", copyText: "", isGemini: false, routeKind: "smart_open", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
     }
     return { ...(await generateNawakAIReply(query)), isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
+  }
+
+  // Fase 3a: role di luar Developer/Pak RT/Wakil RT tidak mengirim
+  // allowed_actions dan kuota tidak terpakai.
+  if (isAgendaActionRequest && !canUseNawakAgendaAction()) {
+    if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
+    return { text: "Usulan agenda lewat Jalur Pintar khusus Developer, Pak RT, dan Wakil RT. Minta salah satu pengurus itu yang menjadwalkannya, atau pakai fitur Kalender bila akun Anda berhak.", copyText: "", isGemini: false, routeKind: "fast_local", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
   }
 
   // Fase 2b: record pseudonim + peta nama lokal. Tidak ada tunggakan =
@@ -11302,14 +11412,14 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
   }
 
   // Jalur Pintar: match template + sanitize history + verbatim rule + opt-in memory
-  const matchedTpl = route === "smart_draft" && !isRecordsRequest ? matchNawakRtTemplate(query) : null;
+  const matchedTpl = route === "smart_draft" && !isRecordsRequest && !isAgendaActionRequest ? matchNawakRtTemplate(query) : null;
   const planMeta = planUserRequest({ prompt: query, history: state.nawakMessages });
   const optInMems = retrieveOptInMemories(state.profile?.id, query, 4);
   const memBlock = optInMems.length ? `\n\n[Preferensi Pengguna Opt-In]: ${optInMems.map(x => x.content).join(" | ")}` : "";
   const verbatimBlock = planMeta.intent === "reformat" ? `\n\n${VERBATIM_REFORMAT_SYSTEM_RULE}` : "";
   // Per KK: tanpa riwayat/memori (bisa memuat nama dari jawaban lokal
   // sebelumnya); hanya prompt saat ini + panduan placeholder.
-  const enrichedObj = isRecordsRequest
+  const enrichedObj = (isRecordsRequest || isAgendaActionRequest)
     ? { systemInstruction: String(query || "") }
     : matchedTpl
       ? { systemInstruction: `${query}\n\n[Panduan Template RT — ${matchedTpl.id}]: ${matchedTpl.prompt}${memBlock}${verbatimBlock}` }
@@ -11321,7 +11431,7 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
 
   // Jalur pintar teks: adapter nawak-hub tenant aktif -> NawakAi master.
   // Lampiran/nota tidak lewat sini (tetap Edge Function lama nawak-ai).
-  const hubMessages = isRecordsRequest ? [] : safeHistory.map(h => ({ role: h.role, content: h.content }));
+  const hubMessages = (isRecordsRequest || isAgendaActionRequest) ? [] : safeHistory.map(h => ({ role: h.role, content: h.content }));
   let lastUserIdx = -1;
   for (let i = hubMessages.length - 1; i >= 0; i -= 1) {
     if (hubMessages[i].role === "user") { lastUserIdx = i; break; }
@@ -11338,6 +11448,7 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
       contextLevel: isRecordsRequest ? "records" : (isReport ? "rich" : "basic"),
       surface: isResearch ? "research" : "chat",
       query: isResearch ? String(query || "").trim() : "",
+      allowedActions: isAgendaActionRequest ? ["create_event"] : [],
       abortSignal,
       // Streaming ditahan untuk per KK: {nama} diisi lokal pada teks
       // final agar placeholder/nama tidak tampil setengah atau salah.
@@ -11362,6 +11473,14 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
         replyText += `\n\nCatatan: draf lebih dari 10 KK hasilnya panjang; periksa bagian terakhir sebelum dikirim.`;
       }
     }
+    const proposedAction = isAgendaActionRequest
+      ? sanitizeNawakProposedAction(hub.proposedActions || [])
+      : null;
+    if (proposedAction) proposedAction.tenant_id = getActiveTenant().id;
+    if (isAgendaActionRequest && proposedAction) {
+      const dup = nawakAgendaDuplicate(proposedAction);
+      replyText += `\n\nUsulan agenda siap diperiksa di bawah. Belum tersimpan sampai Anda menekan Setujui.${dup ? "\nCatatan: agenda dengan judul, tanggal, dan jam yang sama sudah ada di kalender." : ""}`;
+    }
     if (Array.isArray(hub.citations) && hub.citations.length) {
       const links = hub.citations
         .map(c => {
@@ -11371,16 +11490,16 @@ async function askNawakGemini(query, onStep, abortSignal, onChunk) {
         .filter(x => /^https?:\/\//i.test(x.url));
       if (links.length) replyText += `\n\nSumber:\n${links.map(x => x.title ? `- ${x.title}: ${x.url}` : `- ${x.url}`).join("\n")}`;
     }
-    return { text: replyText, copyText: "", isGemini: true, routeKind: route, routeLabel: "Jalur Pintar", openBdayCard: wantsCard };
+    return { text: replyText, copyText: "", isGemini: true, routeKind: route, routeLabel: "Jalur Pintar", openBdayCard: wantsCard, proposedAction };
   } catch (hubErr) {
     if (hubErr && hubErr.code === "ABORTED" && abortSignal && abortSignal.aborted) throw hubErr;
     state.nawakEngineStatus = `Asisten Pintar ${getActiveTenant().shortName}`;
     if (onStep) onStep("Mengirim ke Jalur Pintar (stream)...", true, "route");
-    if (isRecordsRequest || isReportRequest) {
+    if (isAgendaActionRequest || isRecordsRequest || isReportRequest) {
       // Jangan menyamarkan kegagalan hub sebagai template lokal: yang
       // diminta tidak jadi, katakan jujur dan minta coba lagi.
       const note = hubErr && hubErr.message ? String(hubErr.message) : "Chat pintar belum bisa menjawab.";
-      const what = isRecordsRequest ? "Draf/analisis tunggakan per KK-nya" : "Laporan/analisis naratifnya";
+      const what = isAgendaActionRequest ? "Usulan agendanya" : (isRecordsRequest ? "Draf/analisis tunggakan per KK-nya" : "Laporan/analisis naratifnya");
       if (onStep) onStep(`Merangkai jawaban lokal ${getActiveTenant().shortName}`, true, "format");
       return { text: `${note}\n\n${what} belum jadi dan tidak diganti template lokal. Coba lagi sebentar lagi.`, copyText: "", isGemini: false, routeKind: "smart_open", routeLabel: "Lokal • Instan", openBdayCard: wantsCard };
     }
@@ -12197,7 +12316,7 @@ async function generateNawakAIReply(query) {
   }
 
   // [Skill 16] Tambah Agenda Kalender dari Chat
-  const evAddMatch = rawOrigQ.match(/(?:tambah(?:kan)?|buat(?:kan)?|jadwalkan)\s+(?:agenda|acara|rapat|kegiatan)\s+([A-Za-z0-9\s.,\-]+?)\s+(?:tanggal|tgl)\s+(\d{4}-\d{2}-\d{2})(?:\s+(?:jam|pukul)\s+([0-9]{1,2}[.:][0-9]{2}))?/i);
+  const evAddMatch = isNawakAgendaActionRequest(rawOrigQ) ? null : rawOrigQ.match(/(?:tambah(?:kan)?|buat(?:kan)?|jadwalkan)\s+(?:agenda|acara|rapat|kegiatan)\s+([A-Za-z0-9\s.,\-]+?)\s+(?:tanggal|tgl)\s+(\d{4}-\d{2}-\d{2})(?:\s+(?:jam|pukul)\s+([0-9]{1,2}[.:][0-9]{2}))?/i);
   if (evAddMatch) {
     if (!getPerms().canEditCalendar) {
       return {
@@ -13730,6 +13849,59 @@ function showNawakAIModal(originX = 0, originY = 120) {
     return "Selamat Malam";
   }
 
+
+  function renderNawakProposedAction(m, idx) {
+    const action = m && m.proposedAction;
+    if (!action || action.type !== "create_event" || !action.params) return "";
+    const p = action.params;
+    const status = String(action.status || "proposed");
+    const wrongTenant = !!action.tenant_id && action.tenant_id !== getActiveTenant().id;
+    const expiresMs = Date.parse(action.expires_at || "");
+    const expired = status === "proposed" && (!Number.isFinite(expiresMs) || expiresMs <= Date.now());
+    const minsLeft = Number.isFinite(expiresMs)
+      ? Math.max(0, Math.ceil((expiresMs - Date.now()) / 60000)) : 0;
+    const dup = status === "proposed" ? nawakAgendaDuplicate(action) : null;
+    const inputCls = "w-full rounded-xl border px-2.5 py-2 text-[12px] outline-none";
+    const inputStyle = "background: var(--ng-user-bubble); border-color: var(--ng-border); color: var(--ng-text);";
+    const statusText = wrongTenant ? "Usulan ini dibuat untuk tenant lain dan tidak bisa diproses di tenant aktif."
+      : status === "executed" ? "Agenda sudah tersimpan."
+      : status === "rejected" ? "Usulan agenda ditolak."
+      : status === "expired" || expired ? "Usulan agenda kedaluwarsa. Minta jadwalkan ulang bila masih perlu."
+      : status === "failed" ? "Usulan agenda gagal diproses. Periksa lalu coba lagi."
+      : `Belum tersimpan. Periksa/edit lalu Setujui atau Tolak. Berlaku ${minsLeft} menit lagi.`;
+    if (status !== "proposed" || expired || wrongTenant) {
+      return `<div class="w-full p-3 rounded-2xl border space-y-1.5" style="background: var(--ng-bg); border-color: var(--ng-border);">
+        <div class="text-[11px] font-bold" style="color: var(--ng-text);">Usulan Agenda</div>
+        <div class="text-[12px]" style="color: var(--ng-text);">${escHtml(p.title || "")} • ${escHtml(p.event_date || "")} ${escHtml(p.event_time || "")} WIB${p.location ? ` • ${escHtml(p.location)}` : ""}</div>
+        <div class="text-[11px]" style="color: var(--ng-done-step);">${escHtml(statusText)}</div>
+      </div>`;
+    }
+    return `<div class="w-full p-3 rounded-2xl border space-y-2.5" style="background: var(--ng-bg); border-color: var(--ng-border);">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold" style="color: var(--ng-text);">Usulan Agenda — perlu persetujuan</span>
+        <span class="text-[10px] font-semibold" style="color: var(--ng-done-step);">${minsLeft} menit</span>
+      </div>
+      <label class="block space-y-1"><span class="text-[10px] font-semibold" style="color: var(--ng-done-step);">Judul</span>
+        <input type="text" maxlength="120" data-nawak-action-field="${idx}:title" value="${escHtml(p.title || "")}" class="${inputCls}" style="${inputStyle}" /></label>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block space-y-1"><span class="text-[10px] font-semibold" style="color: var(--ng-done-step);">Tanggal</span>
+          <input type="date" data-nawak-action-field="${idx}:event_date" value="${escHtml(p.event_date || "")}" class="${inputCls}" style="${inputStyle}" /></label>
+        <label class="block space-y-1"><span class="text-[10px] font-semibold" style="color: var(--ng-done-step);">Jam WIB</span>
+          <input type="time" data-nawak-action-field="${idx}:event_time" value="${escHtml(p.event_time || "")}" class="${inputCls}" style="${inputStyle}" /></label>
+      </div>
+      <label class="block space-y-1"><span class="text-[10px] font-semibold" style="color: var(--ng-done-step);">Lokasi</span>
+        <input type="text" maxlength="160" data-nawak-action-field="${idx}:location" value="${escHtml(p.location || "")}" class="${inputCls}" style="${inputStyle}" /></label>
+      <label class="block space-y-1"><span class="text-[10px] font-semibold" style="color: var(--ng-done-step);">Deskripsi</span>
+        <textarea rows="2" maxlength="500" data-nawak-action-field="${idx}:description" class="${inputCls}" style="${inputStyle}">${escHtml(p.description || "")}</textarea></label>
+      ${dup ? `<div class="text-[11px] font-semibold text-amber-600">Agenda dengan judul, tanggal, dan jam yang sama sudah ada. Menyetujui tidak akan membuat duplikat.</div>` : ""}
+      <div class="text-[11px]" style="color: var(--ng-done-step);">${escHtml(statusText)}</div>
+      <div class="flex flex-wrap gap-1.5 pt-0.5">
+        <button type="button" data-nawak-action-approve="${idx}" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1">${IC.check("w-3 h-3")} Setujui &amp; Simpan</button>
+        <button type="button" data-nawak-action-reject="${idx}" class="px-3.5 py-1.5 rounded-full border text-[11px] font-semibold" style="background: var(--ng-user-bubble); border-color: var(--ng-border); color: var(--ng-text);">Tolak</button>
+      </div>
+    </div>`;
+  }
+
   function renderNawakBody() {
     const msgs = state.nawakMessages || [];
     const prevInpEl = document.getElementById("nawakInput");
@@ -13834,7 +14006,7 @@ function showNawakAIModal(originX = 0, originY = 120) {
             ${(!m.isLoading || (m.text && m.text.trim())) ? `
               <div class="nawak-step-enter nawak-bot-unboxed w-full text-[13.5px] leading-relaxed space-y-2.5">
                 <div class="whitespace-pre-line m-0">${formatNawakMarkdown(m.text)}</div>
-                ${(m.docArtifact || m.copyText || m.openBdayCard || m.openExport || m.confirmImport || m.confirmAction || (m.quickNav && m.quickNav.length) || (m.followUps && m.followUps.length)) ? `
+                ${(m.docArtifact || m.copyText || m.openBdayCard || m.openExport || m.confirmImport || m.confirmAction || m.proposedAction || (m.quickNav && m.quickNav.length) || (m.followUps && m.followUps.length)) ? `
                   <div class="flex flex-wrap gap-1.5 pt-1">
                     ${m.docArtifact ? `
                       <div class="nawak-doc-card">
@@ -13846,6 +14018,7 @@ function showNawakAIModal(originX = 0, originY = 120) {
                         <button type="button" data-nawak-doc-dl="${escHtml(m.docArtifact.id)}" class="nawak-doc-dl-btn">Unduh</button>
                       </div>
                     ` : ''}
+                    ${m.proposedAction ? renderNawakProposedAction(m, idx) : ''}
                     ${m.confirmImport ? `<button type="button" data-nawak-do-import="1" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1">${IC.check("w-3 h-3")} Jalankan Impor Sekarang</button>` : ''}
                     ${m.confirmAction ? `<button type="button" data-nawak-exec="${idx}" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1">${IC.check("w-3 h-3")} ${escHtml(m.confirmAction.label)}</button>` : ''}
                     ${m.openExport ? `
@@ -14686,6 +14859,7 @@ function showNawakAIModal(originX = 0, originY = 120) {
           openBdayCard: !!ans.openBdayCard,
           openExport: !!ans.openExport,
           confirmAction: ans.confirmAction || null,
+          proposedAction: ans.proposedAction || null,
           followUps: ans.followUps || null,
           quickNav: ans.quickNav || null
         };
@@ -15529,6 +15703,90 @@ function showNawakAIModal(originX = 0, originY = 120) {
       } catch (err) {
         showToast("Gagal eksekusi: " + (err?.message || "Coba lagi"));
         btn.disabled = false; btn.textContent = act.label;
+      }
+    });
+
+    document.querySelectorAll("[data-nawak-action-approve], [data-nawak-action-reject]").forEach(btn => btn.onclick = async () => {
+      const approve = btn.hasAttribute("data-nawak-action-approve");
+      const idx = Number(btn.getAttribute(approve ? "data-nawak-action-approve" : "data-nawak-action-reject"));
+      const msg = state.nawakMessages[idx];
+      const action = msg && msg.proposedAction;
+      if (!action || action.type !== "create_event") return;
+      if (action.tenant_id && action.tenant_id !== getActiveTenant().id) return showToast("Usulan agenda ini untuk tenant lain.");
+      if (!canUseNawakAgendaAction()) return showToast("Akun Anda tidak berhak menyetujui usulan agenda.");
+      if (!db || !state.session) return showToast("Login diperlukan untuk memproses usulan agenda.");
+      const field = (name) => {
+        const el = document.querySelector(`[data-nawak-action-field="${idx}:${name}"]`);
+        return el ? String(el.value || "").trim() : String(action.params?.[name] || "").trim();
+      };
+      const edited = {
+        ...action,
+        params: {
+          title: field("title"),
+          event_date: field("event_date"),
+          event_time: field("event_time"),
+          location: field("location"),
+          description: field("description")
+        }
+      };
+      const clean = approve ? sanitizeNawakProposedAction(edited) : action;
+      if (approve && !clean) {
+        return showToast("Periksa judul, tanggal, dan jam agenda. Usulan mungkin kedaluwarsa atau tanggalnya sudah lewat.");
+      }
+      const buttons = document.querySelectorAll(`[data-nawak-action-approve="${idx}"], [data-nawak-action-reject="${idx}"]`);
+      buttons.forEach(b => { b.disabled = true; });
+      btn.textContent = "Memproses...";
+      try {
+        const rpcName = approve ? "execute_hub_create_event" : "reject_hub_create_event";
+        const rpcArgs = approve ? {
+          p_action_id: clean.action_id,
+          p_title: clean.params.title,
+          p_event_date: clean.params.event_date,
+          p_event_time: clean.params.event_time,
+          p_location: clean.params.location,
+          p_description: clean.params.description,
+          p_expires_at: clean.expires_at,
+          p_summary: clean.summary
+        } : {
+          p_action_id: action.action_id,
+          p_expires_at: action.expires_at,
+          p_summary: action.summary || ""
+        };
+        const { data, error } = await db.rpc(rpcName, rpcArgs);
+        if (error) {
+          if (/42883|could not find the function|schema cache/i.test(error.message || "")) {
+            throw new Error("Migration 017 hub_action_receipts belum dijalankan di tenant ini.");
+          }
+          throw new Error(formatDbActionError(error));
+        }
+        const result = data || {};
+        const status = String(result.status || (approve ? "executed" : "rejected"));
+        msg.proposedAction = {
+          ...(clean || action),
+          status,
+          entity_id: result.entity_id || null
+        };
+        if (status === "executed") {
+          await loadAllData(true);
+          state.nawakMessages.push({
+            role: "assistant",
+            text: result.duplicate
+              ? `Agenda **${clean.params.title}** (${clean.params.event_date} pukul ${clean.params.event_time} WIB) sudah ada di Kalender ${getActiveTenant().shortName}, jadi tidak dibuat duplikat.`
+              : `✅ Agenda **${clean.params.title}** (${clean.params.event_date} pukul ${clean.params.event_time} WIB) berhasil disimpan ke Kalender ${getActiveTenant().shortName}.`
+          });
+        } else if (status === "rejected") {
+          state.nawakMessages.push({ role: "assistant", text: "Usulan agenda ditolak dan tidak disimpan." });
+        } else if (status === "expired") {
+          state.nawakMessages.push({ role: "assistant", text: "Usulan agenda sudah kedaluwarsa dan tidak disimpan. Minta jadwalkan ulang bila masih perlu." });
+        } else {
+          state.nawakMessages.push({ role: "assistant", text: `Usulan agenda berstatus ${status}.` });
+        }
+        saveNawakHistory(state.profile?.id, state.nawakMessages);
+        renderNawakBody();
+        render();
+      } catch (err) {
+        showToast("Gagal memproses usulan agenda: " + (err?.message || "Coba lagi"));
+        renderNawakBody();
       }
     });
     document.querySelectorAll("[data-nawak-do-import]").forEach(b => b.onclick = async () => {
