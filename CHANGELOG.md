@@ -9,6 +9,15 @@
 > Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
 <details open>
+  <summary><strong>v2.1.5 (VC 66) — Pilihan Suara Greeting, Markdown Laporan & Maskot Web</strong></summary>
+
+  - **Menu Pilihan Suara NawakAI:** Bergantian Nadia → Arga → Sena atau pilih manual Nadia, Arga, dan Sena dengan tombol dengarkan contoh suara hub; pilihan tersimpan per tenant, user, dan perangkat.
+  - **Greeting Hub Lebih Andal:** Timeout greeting diperpanjang agar cold start tidak mudah jatuh ke sapaan lokal, dengan label sumber suara yang jujur dan fallback lokal hanya saat hub benar-benar gagal, muted, atau offline.
+  - **Markdown Laporan:** Laporan naratif kini merender heading, penekanan, list, tabel, garis pemisah, dan code block secara aman dengan HTML mentah di-escape.
+  - **Maskot Web:** Aset NawakAI disalin ke `dist/assets` dan dilayani server produksi, fallback gambar mata ditambahkan, dan posisi peek dikurangi.
+</details>
+
+<details>
   <summary><strong>v2.1.4 (VC 65) — NawakAI Hub Fase 1–4 Lengkap</strong></summary>
 
   - **Fase 1–2:** Chat Jalur Pintar dua tenant, riset web bersitasi, laporan naratif agregat, dan draf pengingat per KK pseudonim.
