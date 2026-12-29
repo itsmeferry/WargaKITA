@@ -124,14 +124,20 @@ abstract class GenerateLauncherIconsTask : DefaultTask() {
     }
 }
 
-val generateLauncherIcons = tasks.register<GenerateLauncherIconsTask>("generateLauncherIcons") {
-    sourceDir.set(layout.projectDirectory.dir("src/main/launcher-icons"))
-    outputDir.set(layout.buildDirectory.dir("generated/launcherRes"))
-}
 androidComponents {
     onVariants(selector().all()) { variant ->
-        variant.sources.res?.addGeneratedSourceDirectory(generateLauncherIcons) {
-            it.outputDir
+        val suffix = variant.name.replaceFirstChar { it.uppercaseChar() }
+        val generateLauncherIcons = tasks.register<GenerateLauncherIconsTask>(
+            "generateLauncherIcons$suffix"
+        ) {
+            sourceDir.set(layout.projectDirectory.dir("src/main/launcher-icons"))
+            outputDir.set(
+                layout.buildDirectory.dir("generated/launcherRes/${variant.name}")
+            )
         }
+        variant.sources.res?.addGeneratedSourceDirectory(
+            generateLauncherIcons,
+            GenerateLauncherIconsTask::outputDir
+        )
     }
 }
