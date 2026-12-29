@@ -75,7 +75,7 @@ dependencies {
 // dari pack HD Ferry) agar repo tetap bisa dipush sebagai teks dan resource
 // @mipmap/ic_launcher_<palet>_<mode> selalu tersedia untuk activity-alias.
 val launcherIconResDir = layout.buildDirectory.dir("generated/launcherRes").get().asFile
-val generateLauncherIcons by tasks.registering {
+val generateLauncherIcons = tasks.register<DefaultTask>("generateLauncherIcons") {
     val sourceDir = layout.projectDirectory.dir("src/main/launcher-icons").asFile
     inputs.dir(sourceDir)
     outputs.dir(launcherIconResDir)
@@ -117,13 +117,10 @@ val generateLauncherIcons by tasks.registering {
         }
     }
 }
-android {
-    sourceSets {
-        getByName("main") {
-            res.srcDir(launcherIconResDir)
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.res?.addGeneratedSourceDirectory(generateLauncherIcons) {
+            launcherIconResDir
         }
     }
-}
-tasks.named("preBuild") {
-    dependsOn(generateLauncherIcons)
 }
