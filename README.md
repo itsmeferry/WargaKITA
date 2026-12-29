@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSION-v2.1.6%20%7C%20VC%2067-1d4ed8?style=for-the-badge&amp;labelColor=0F172A" alt="Version v2.1.6 (VC 67)" />
+  <img src="https://img.shields.io/badge/VERSION-v2.1.7%20%7C%20VC%2068-1d4ed8?style=for-the-badge&amp;labelColor=0F172A" alt="Version v2.1.7 (VC 68)" />
   <img src="https://img.shields.io/badge/ANDROID-17%20%7C%20API%2037-1d3d61?style=for-the-badge&amp;labelColor=0F172A" alt="Android 17 API 37" />
   <img src="https://img.shields.io/badge/DESIGN-MATERIAL%203%20%E2%80%A2%2010%20PALET-0284c7?style=for-the-badge&amp;labelColor=0F172A" alt="Material 3 Expressive 10 Palet" />
   <img src="https://img.shields.io/badge/PLATFORM-ANDROID%20%2B%20WEB%20PWA-2563eb?style=for-the-badge&amp;labelColor=0F172A" alt="Android and Web PWA" />
@@ -40,13 +40,15 @@
 
 <p align="center"><img src="docs/branding/readme/tagline-card.svg" alt="4 Pilar WargaKITA" width="100%" /></p>
 
-### Rilis Terbaru — v2.1.6 (VC 67)
-- **Notifikasi Update Dinamis:** Satu notifikasi diperbarui di tempat dari tersedia, mengunduh, siap dipasang, hingga gagal, tanpa notifikasi update dan download yang bertumpuk.
-- **Info Pembaruan Persis:** Catatan rilis diambil dari section `CHANGELOG.md` pada tag versi target, jadi isi pembaruan selalu sesuai versi yang ditawarkan.
-- **Suara Hub APK:** Contoh suara Nadia, Arga, dan Sena memakai token segar, refresh proaktif, retry 401 dan cold start, dengan error spesifik bila hub gagal.
+### Rilis Terbaru — v2.1.7 (VC 68)
+- **Dynamic Launcher Icon:** Ikon aplikasi di layar utama otomatis mengikuti palet warna dan mode Gelap/Terang yang dipilih, dengan 10 palet resmi varian dark/light dan ikon monochrome Android 13+.
+- **Satu Ikon Launcher:** Dua puluh activity-alias terdaftar dengan hanya satu alias aktif pada satu waktu, tanpa ikon aplikasi ganda.
+- **Sinkron Tema:** Pemilihan palet dan toggle mode memperbarui ikon melalui bridge native terallowlist, disertai toast ringkas.
 
 <details>
-<summary><strong>Lihat ringkasan rilis sebelumnya (v2.0.0 – v2.1.5)</strong></summary>
+<summary><strong>Lihat ringkasan rilis sebelumnya (v2.0.0 – v2.1.6)</strong></summary>
+
+- **v2.1.6 (VC 67):** Notifikasi update satu dinamis in-place, info pembaruan persis dari changelog tag target, dan contoh suara hub Nadia, Arga, dan Sena di APK dengan token segar serta retry 401/cold start.
 
 - **v2.1.5 (VC 66):** Menu Pilihan Suara NawakAI Bergantian/manual Nadia, Arga, dan Sena, greeting hub lebih andal, markdown laporan naratif, dan perbaikan aset maskot web.
 
@@ -253,7 +255,7 @@
 2. **Backend Express &amp; WebSocket (`server.ts` + Supabase Realtime):** Kanal WebSocket `/ws` dan saluran `wk_realtime_dashboard_<tenantId>_v1` untuk siaran info lingkungan serta sinyal pembaruan APK real-time.
 3. **WebView Origin Bridge &amp; Updater APK Native:** `WebViewAssetLoader` + jembatan pesan terketik `WKNative` (`speak_text`, `stop_speak`, unduh APK dengan notifikasi progres), serta vendor lokal terverifikasi SHA-256.
 4. **Asisten AI Hibrida &amp; Offline Assets:** Edge Function `nawak-ai` + *silent fallback* NLU 5 lapis lokal, OCR &amp; pembaca dokumen lokal (*Tesseract.js, PDF.js, Mammoth.js, SheetJS, jsPDF*), dan aset audio/WebP offline.
-5. **Build, Pengujian &amp; Rilis APK Otomatis:** GitHub Actions membangun APK Android (`versionCode = 67`, `versionName = "2.1.6"`) untuk dipublikasikan ke **GitHub Releases**.
+5. **Build, Pengujian &amp; Rilis APK Otomatis:** GitHub Actions membangun APK Android (`versionCode = 68`, `versionName = "2.1.7"`) untuk dipublikasikan ke **GitHub Releases**.
 
 ---
 

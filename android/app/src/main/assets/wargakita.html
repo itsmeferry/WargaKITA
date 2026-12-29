@@ -4089,12 +4089,12 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.1.6";
-const APP_VERSION_CODE = 67;
+const APP_VERSION = "v2.1.7";
+const APP_VERSION_CODE = 68;
 const APP_RELEASE_NOTES = [
-  "Notifikasi update kini satu dan dinamis: tersedia, mengunduh, siap dipasang, atau gagal diperbarui di tempat tanpa bertumpuk.",
-  "Info pembaruan kini persis sesuai versi target, diambil dari changelog pada tag rilis tersebut.",
-  "Contoh suara Nadia, Arga, dan Sena di APK memakai suara hub dengan token segar serta retry saat cold start."
+  "Ikon aplikasi di layar utama kini otomatis mengikuti palet warna dan mode Gelap/Terang yang dipilih.",
+  "Tersedia 10 palet resmi dalam varian dark dan light, plus ikon monochrome untuk ikon tematik Android 13+.",
+  "Hanya satu ikon launcher yang aktif pada satu waktu, sehingga tidak ada ikon aplikasi ganda."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";

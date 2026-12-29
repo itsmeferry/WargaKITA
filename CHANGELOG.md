@@ -9,6 +9,14 @@
 > Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
 <details open>
+  <summary><strong>v2.1.7 (VC 68) — Dynamic Launcher Icon Mengikuti Palet & Mode Tema</strong></summary>
+
+  - **Dynamic Launcher Icon:** Ikon aplikasi di layar utama kini otomatis mengikuti palet warna dan mode Gelap/Terang yang dipilih, dengan 10 palet resmi dalam varian dark dan light serta ikon monochrome untuk ikon tematik Android 13+.
+  - **Satu Ikon Launcher:** Dua puluh activity-alias terdaftar dengan hanya satu alias aktif pada satu waktu, sehingga perubahan ikon tidak membuat ikon aplikasi ganda di layar utama.
+  - **Sinkron Tema:** Pemilihan palet dan toggle mode memperbarui ikon melalui bridge native terallowlist, disertai toast ringkas bahwa perubahan terlihat di layar utama.
+</details>
+
+<details>
   <summary><strong>v2.1.6 (VC 67) — Notifikasi Update Dinamis, Notes Versi Persis & Suara Hub APK</strong></summary>
 
   - **Notifikasi Update Dinamis:** Status pembaruan tersedia, mengunduh, siap dipasang, dan gagal kini memakai satu notifikasi yang diperbarui di tempat, tanpa notifikasi bertumpuk; cek update didedupe dan notifikasi legacy dibatalkan.
