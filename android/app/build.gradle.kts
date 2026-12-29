@@ -1,3 +1,10 @@
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.util.Base64
+import javax.imageio.ImageIO
+
 plugins {
     id("com.android.application")
 }
@@ -98,27 +105,27 @@ abstract class GenerateLauncherIconsTask : DefaultTask() {
         }
         for (source in sources) {
             val name = source.name.removeSuffix(".png.b64")
-            val bytes = java.util.Base64.getMimeDecoder().decode(source.readText())
-            val image = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes))
+            val bytes = Base64.getMimeDecoder().decode(source.readText())
+            val image = ImageIO.read(ByteArrayInputStream(bytes))
                 ?: error("Gagal membaca ikon $name")
             for ((folder, size) in densities) {
-                val outDir = java.io.File(outputDir.asFile.get(), folder)
+                val outDir = File(outputDir.asFile.get(), folder)
                 outDir.mkdirs()
-                val scaled = java.awt.image.BufferedImage(
-                    size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB
+                val scaled = BufferedImage(
+                    size, size, BufferedImage.TYPE_INT_ARGB
                 )
                 val g = scaled.createGraphics()
                 g.setRenderingHint(
-                    java.awt.RenderingHints.KEY_INTERPOLATION,
-                    java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR
+                    RenderingHints.KEY_INTERPOLATION,
+                    RenderingHints.VALUE_INTERPOLATION_BILINEAR
                 )
                 g.setRenderingHint(
-                    java.awt.RenderingHints.KEY_RENDERING,
-                    java.awt.RenderingHints.VALUE_RENDER_QUALITY
+                    RenderingHints.KEY_RENDERING,
+                    RenderingHints.VALUE_RENDER_QUALITY
                 )
                 g.drawImage(image, 0, 0, size, size, null)
                 g.dispose()
-                javax.imageio.ImageIO.write(scaled, "png", java.io.File(outDir, "$name.png"))
+                ImageIO.write(scaled, "png", File(outDir, "$name.png"))
             }
         }
     }
