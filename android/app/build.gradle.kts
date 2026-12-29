@@ -1,3 +1,10 @@
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.util.Base64
+import javax.imageio.ImageIO
+
 plugins {
     id("com.android.application")
 }
@@ -68,4 +75,76 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test:core:1.6.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
+}
+
+// Dynamic Launcher Icon: mipmap per palet/mode digenerate saat build dari
+// source pack teks base64 (src/main/launcher-icons/*.png.b64, sumber 384px
+// dari pack HD Ferry) agar repo tetap bisa dipush sebagai teks dan resource
+// @mipmap/ic_launcher_<palet>_<mode> selalu tersedia untuk activity-alias.
+abstract class GenerateLauncherIconsTask : DefaultTask() {
+    @get:InputDirectory
+    abstract val sourceDir: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val densities = linkedMapOf(
+            "mipmap-mdpi" to 48,
+            "mipmap-hdpi" to 72,
+            "mipmap-xhdpi" to 96,
+            "mipmap-xxhdpi" to 144,
+            "mipmap-xxxhdpi" to 192
+        )
+        val sources = sourceDir.asFile.get()
+            .listFiles { f -> f.name.endsWith(".png.b64") }
+            ?.sortedBy { it.name } ?: emptyList()
+        check(sources.size == 21) {
+            "Launcher icon source pack tidak lengkap: ${sources.size}/21"
+        }
+        for (source in sources) {
+            val name = source.name.removeSuffix(".png.b64")
+            val bytes = Base64.getMimeDecoder().decode(source.readText())
+            val image = ImageIO.read(ByteArrayInputStream(bytes))
+                ?: error("Gagal membaca ikon $name")
+            for ((folder, size) in densities) {
+                val outDir = File(outputDir.asFile.get(), folder)
+                outDir.mkdirs()
+                val scaled = BufferedImage(
+                    size, size, BufferedImage.TYPE_INT_ARGB
+                )
+                val g = scaled.createGraphics()
+                g.setRenderingHint(
+                    RenderingHints.KEY_INTERPOLATION,
+                    RenderingHints.VALUE_INTERPOLATION_BILINEAR
+                )
+                g.setRenderingHint(
+                    RenderingHints.KEY_RENDERING,
+                    RenderingHints.VALUE_RENDER_QUALITY
+                )
+                g.drawImage(image, 0, 0, size, size, null)
+                g.dispose()
+                ImageIO.write(scaled, "png", File(outDir, "$name.png"))
+            }
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        val suffix = variant.name.replaceFirstChar { it.uppercaseChar() }
+        val generateLauncherIcons = tasks.register<GenerateLauncherIconsTask>(
+            "generateLauncherIcons$suffix"
+        ) {
+            sourceDir.set(layout.projectDirectory.dir("src/main/launcher-icons"))
+            outputDir.set(
+                layout.buildDirectory.dir("generated/launcherRes/${variant.name}")
+            )
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(
+            generateLauncherIcons,
+            GenerateLauncherIconsTask::outputDir
+        )
+    }
 }

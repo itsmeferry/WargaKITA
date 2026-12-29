@@ -3239,7 +3239,8 @@
     openGoogleDrivePicker: () => fire("openGoogleDrivePicker"),
     fetchGoogleDriveLink: rawUrl => call("fetchGoogleDriveLink", { rawUrl }),
     openDirectCamera: () => call("openDirectCamera"),
-    setMaxScreenBrightness: enable => fire("setMaxScreenBrightness", { enable })
+    setMaxScreenBrightness: enable => fire("setMaxScreenBrightness", { enable }),
+    setLauncherIcon: (paletteId, mode) => fire("set_launcher_icon", { paletteId, mode })
   };
   window.WKNative = api;
   if (host) {
@@ -5449,7 +5450,7 @@ function formatDbActionError(err, fallback = "Terjadi kesalahan") {
   return msg;
 }
 
-function applyTheme(mode, paletteId) {
+function applyTheme(mode, paletteId, announceLauncherIcon) {
   const m = mode || state.themeMode || "system";
   const p = normalizePaletteId(paletteId || state.themePalette);
   state.themeMode = m;
@@ -5478,6 +5479,12 @@ function applyTheme(mode, paletteId) {
   try {
     if (window.WKNative && window.WKNative.available && typeof window.WKNative.setSystemBarAppearance === "function") {
       window.WKNative.setSystemBarAppearance(dark);
+    }
+  } catch (_) {}
+  try {
+    if (window.WKNative && window.WKNative.available && typeof window.WKNative.setLauncherIcon === "function") {
+      window.WKNative.setLauncherIcon(p, dark ? "dark" : "light");
+      if (announceLauncherIcon) showToast("Ikon aplikasi diperbarui — perubahan terlihat di layar utama.");
     }
   } catch (_) {}
 }
@@ -20455,7 +20462,7 @@ function bindScreenEvents() {
     quickToggleThemeBtn.onclick = () => {
       const isDarkNow = document.documentElement.classList.contains("wk-dark");
       const next = isDarkNow ? "light" : "dark";
-      applyTheme(next, state.themePalette);
+      applyTheme(next, state.themePalette, true);
       render();
     };
   }
@@ -20963,14 +20970,14 @@ function bindScreenEvents() {
     cycThemeBtn.onclick = () => {
       const order = ["light", "dark", "system"];
       const next = order[(order.indexOf(state.themeMode || "system") + 1) % order.length];
-      applyTheme(next, state.themePalette);
+      applyTheme(next, state.themePalette, true);
       render();
       showToast(`${tr("toast_mode")}: ${next === "dark" ? tr("mode_dark") : (next === "light" ? tr("mode_light") : tr("mode_system"))}`);
     };
   }
   document.querySelectorAll("[data-theme-mode]").forEach(btn => {
     btn.onclick = () => {
-      applyTheme(btn.getAttribute("data-theme-mode"), state.themePalette);
+      applyTheme(btn.getAttribute("data-theme-mode"), state.themePalette, true);
       render();
     };
   });
@@ -20978,7 +20985,7 @@ function bindScreenEvents() {
     btn.onclick = () => {
       state.dynamicColor = "off";
       try { localStorage.setItem("wk_dynamic_color", "off"); } catch (_) {}
-      applyTheme(state.themeMode, btn.getAttribute("data-theme-palette"));
+      applyTheme(state.themeMode, btn.getAttribute("data-theme-palette"), true);
       render();
     };
   });
