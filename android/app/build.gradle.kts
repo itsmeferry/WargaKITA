@@ -74,12 +74,15 @@ dependencies {
 // source pack teks base64 (src/main/launcher-icons/*.png.b64, sumber 384px
 // dari pack HD Ferry) agar repo tetap bisa dipush sebagai teks dan resource
 // @mipmap/ic_launcher_<palet>_<mode> selalu tersedia untuk activity-alias.
-val launcherIconResDir = layout.buildDirectory.dir("generated/launcherRes").get().asFile
-val generateLauncherIcons = tasks.register<DefaultTask>("generateLauncherIcons") {
-    val sourceDir = layout.projectDirectory.dir("src/main/launcher-icons").asFile
-    inputs.dir(sourceDir)
-    outputs.dir(launcherIconResDir)
-    doLast {
+abstract class GenerateLauncherIconsTask : DefaultTask() {
+    @get:InputDirectory
+    abstract val sourceDir: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
         val densities = linkedMapOf(
             "mipmap-mdpi" to 48,
             "mipmap-hdpi" to 72,
@@ -87,16 +90,19 @@ val generateLauncherIcons = tasks.register<DefaultTask>("generateLauncherIcons")
             "mipmap-xxhdpi" to 144,
             "mipmap-xxxhdpi" to 192
         )
-        val sources = sourceDir.listFiles { f -> f.name.endsWith(".png.b64") }
+        val sources = sourceDir.asFile.get()
+            .listFiles { f -> f.name.endsWith(".png.b64") }
             ?.sortedBy { it.name } ?: emptyList()
-        check(sources.size == 21) { "Launcher icon source pack tidak lengkap: ${sources.size}/21" }
+        check(sources.size == 21) {
+            "Launcher icon source pack tidak lengkap: ${sources.size}/21"
+        }
         for (source in sources) {
             val name = source.name.removeSuffix(".png.b64")
             val bytes = java.util.Base64.getMimeDecoder().decode(source.readText())
             val image = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes))
                 ?: error("Gagal membaca ikon $name")
             for ((folder, size) in densities) {
-                val outDir = java.io.File(launcherIconResDir, folder)
+                val outDir = java.io.File(outputDir.asFile.get(), folder)
                 outDir.mkdirs()
                 val scaled = java.awt.image.BufferedImage(
                     size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB
@@ -117,10 +123,15 @@ val generateLauncherIcons = tasks.register<DefaultTask>("generateLauncherIcons")
         }
     }
 }
+
+val generateLauncherIcons = tasks.register<GenerateLauncherIconsTask>("generateLauncherIcons") {
+    sourceDir.set(layout.projectDirectory.dir("src/main/launcher-icons"))
+    outputDir.set(layout.buildDirectory.dir("generated/launcherRes"))
+}
 androidComponents {
     onVariants(selector().all()) { variant ->
         variant.sources.res?.addGeneratedSourceDirectory(generateLauncherIcons) {
-            launcherIconResDir
+            it.outputDir
         }
     }
 }

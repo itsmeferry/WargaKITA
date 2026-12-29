@@ -7,6 +7,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.content.pm.PackageManager
@@ -936,7 +937,7 @@ class MainActivity : AppCompatActivity() {
             if (paletteId !in palettes || (mode != "dark" && mode != "light")) return false
             return try {
                 val target = "alias_${paletteId}_$mode"
-                val prefs = getSharedPreferences("wk_launcher_icon", MODE_PRIVATE)
+                val prefs = getSharedPreferences("wk_launcher_icon", Context.MODE_PRIVATE)
                 if (prefs.getString("active_alias", null) == target) return false
                 val pm = packageManager
                 fun component(alias: String) =
