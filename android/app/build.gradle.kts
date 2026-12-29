@@ -69,3 +69,61 @@ dependencies {
     androidTestImplementation("androidx.test:core:1.6.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }
+
+// Dynamic Launcher Icon: mipmap per palet/mode digenerate saat build dari
+// source pack teks base64 (src/main/launcher-icons/*.png.b64, sumber 384px
+// dari pack HD Ferry) agar repo tetap bisa dipush sebagai teks dan resource
+// @mipmap/ic_launcher_<palet>_<mode> selalu tersedia untuk activity-alias.
+val launcherIconResDir = layout.buildDirectory.dir("generated/launcherRes").get().asFile
+val generateLauncherIcons by tasks.registering {
+    val sourceDir = layout.projectDirectory.dir("src/main/launcher-icons").asFile
+    inputs.dir(sourceDir)
+    outputs.dir(launcherIconResDir)
+    doLast {
+        val densities = linkedMapOf(
+            "mipmap-mdpi" to 48,
+            "mipmap-hdpi" to 72,
+            "mipmap-xhdpi" to 96,
+            "mipmap-xxhdpi" to 144,
+            "mipmap-xxxhdpi" to 192
+        )
+        val sources = sourceDir.listFiles { f -> f.name.endsWith(".png.b64") }
+            ?.sortedBy { it.name } ?: emptyList()
+        check(sources.size == 21) { "Launcher icon source pack tidak lengkap: ${sources.size}/21" }
+        for (source in sources) {
+            val name = source.name.removeSuffix(".png.b64")
+            val bytes = java.util.Base64.getMimeDecoder().decode(source.readText())
+            val image = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes))
+                ?: error("Gagal membaca ikon $name")
+            for ((folder, size) in densities) {
+                val outDir = java.io.File(launcherIconResDir, folder)
+                outDir.mkdirs()
+                val scaled = java.awt.image.BufferedImage(
+                    size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB
+                )
+                val g = scaled.createGraphics()
+                g.setRenderingHint(
+                    java.awt.RenderingHints.KEY_INTERPOLATION,
+                    java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR
+                )
+                g.setRenderingHint(
+                    java.awt.RenderingHints.KEY_RENDERING,
+                    java.awt.RenderingHints.VALUE_RENDER_QUALITY
+                )
+                g.drawImage(image, 0, 0, size, size, null)
+                g.dispose()
+                javax.imageio.ImageIO.write(scaled, "png", java.io.File(outDir, "$name.png"))
+            }
+        }
+    }
+}
+android {
+    sourceSets {
+        getByName("main") {
+            res.srcDir(launcherIconResDir)
+        }
+    }
+}
+tasks.named("preBuild") {
+    dependsOn(generateLauncherIcons)
+}

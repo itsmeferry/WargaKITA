@@ -30,6 +30,17 @@ class NativeMessageProtocolTest {
     }
 
     @Test
+    fun acceptsSetLauncherIconMethod() {
+        val request = NativeMessageProtocol.parse(
+            """{"id":"wk-3","method":"set_launcher_icon","args":{"paletteId":"samudra","mode":"dark"}}""",
+            trustedOrigin,
+            true
+        )
+        assertEquals("set_launcher_icon", request.method)
+        assertEquals("samudra", request.args.getString("paletteId"))
+    }
+
+    @Test
     fun rejectsMalformedJsonAndUnexpectedEnvelopeKeys() {
         assertThrows(IllegalArgumentException::class.java) {
             NativeMessageProtocol.parse("{broken", trustedOrigin, true)

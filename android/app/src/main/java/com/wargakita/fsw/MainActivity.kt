@@ -927,6 +927,44 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        fun setLauncherIcon(paletteId: String, mode: String): Boolean {
+            val palettes = setOf(
+                "samudra", "wargakita_green", "mint_lavender", "lavender_violet",
+                "lime_citrus", "krem_hangat", "koral_senja", "teal_nusantara",
+                "slate_minimal", "burgundy_klasik"
+            )
+            if (paletteId !in palettes || (mode != "dark" && mode != "light")) return false
+            return try {
+                val target = "alias_${paletteId}_$mode"
+                val prefs = getSharedPreferences("wk_launcher_icon", MODE_PRIVATE)
+                if (prefs.getString("active_alias", null) == target) return false
+                val pm = packageManager
+                fun component(alias: String) =
+                    android.content.ComponentName(packageName, "$packageName.$alias")
+                pm.setComponentEnabledSetting(
+                    component(target),
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                    PackageManager.DONT_KILL_APP
+                )
+                for (palette in palettes) {
+                    for (m in listOf("dark", "light")) {
+                        val alias = "alias_${palette}_$m"
+                        if (alias != target) {
+                            pm.setComponentEnabledSetting(
+                                component(alias),
+                                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                                PackageManager.DONT_KILL_APP
+                            )
+                        }
+                    }
+                }
+                prefs.edit().putString("active_alias", target).apply()
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+
         fun setCanHandleBack(canHandle: Boolean) {
             runOnUiThread {
                 backCallback.isEnabled = canHandle
@@ -1665,6 +1703,10 @@ class MainActivity : AppCompatActivity() {
                     string("filesJson", 16 * 1024 * 1024), string("mimeType", 120)
                 )
                 null
+            }
+            "set_launcher_icon" -> {
+                requireKeys("paletteId", "mode")
+                native.setLauncherIcon(string("paletteId", 40), string("mode", 10))
             }
             else -> throw SecurityException("Native method is not allowlisted")
         }

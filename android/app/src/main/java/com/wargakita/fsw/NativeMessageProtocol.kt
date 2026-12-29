@@ -35,7 +35,8 @@ internal object NativeMessageProtocol {
         "syncWargaKITAEvents",
         "scheduleRondaReminders",
         "saveAndShareBase64",
-        "saveAndShareMultipleBase64"
+        "saveAndShareMultipleBase64",
+        "set_launcher_icon"
     )
 
     data class Request(
