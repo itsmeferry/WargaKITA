@@ -9,6 +9,14 @@
 > Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
 <details open>
+  <summary><strong>v2.2.1 (VC 72) — Navbar Ramping, Good Shadow & Fading Header</strong></summary>
+
+  - **Navbar Ramping:** Pill menu aktif navbar dinamis kini selebar isi ikon dan label saja dengan posisi rata kiri, tidak lagi kelebaran memenuhi sisa bar; empat menu lain tampil ikon saja tersebar proporsional.
+  - **Good Shadow Menyeluruh:** Shadow tinted mengikuti aksen palet diterapkan ke semua kartu, pill, tombol aksen, FAB, header, navbar, sheet, dan modal tanpa border atau blur berat.
+  - **Fading Header Transparan:** Header tanpa latar, shadow, dan blur dengan fade sempit transparan, serta scrim bawah dipersempit agar efek lebarnya tidak terlihat.
+</details>
+
+<details>
   <summary><strong>v2.2.0 (VC 71) — Navbar Dinamis & Visual Ramping</strong></summary>
 
   - **Navbar Dinamis:** Menu aktif pada navbar bawah melebar horizontal menampilkan ikon dan label, empat menu lain tampil ikon saja, dengan transisi spring halus dan dukungan reduced-motion.
