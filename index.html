@@ -21,7 +21,7 @@
       --wk-inset-left: env(safe-area-inset-left, 0px);
       --wk-inset-right: env(safe-area-inset-right, 0px);
       --wk-ime-bottom: 0px;
-      --wk-nav-clearance: calc(60px + 14px + var(--wk-inset-bottom) + 18px);
+      --wk-nav-clearance: calc(68px + 14px + var(--wk-inset-bottom) + 18px);
 
       --md-sys-color-primary: #1d4ed8;
       --md-sys-color-on-primary: #ffffff;
@@ -100,22 +100,22 @@
     .wk-sticky-header::after {
       content: "";
       position: absolute;
-      left: 0; right: 0; bottom: -14px; height: 14px;
+      left: 0; right: 0; bottom: -36px; height: 36px;
       pointer-events: none;
-      background: linear-gradient(to bottom, var(--wk-glass-bar-bg) 0%, transparent 100%);
-      opacity: 0.45;
+      background: linear-gradient(to bottom, var(--wk-fade-mid, var(--color-bg)) 0%, var(--wk-fade-clear, transparent) 100%);
+      opacity: 1;
       transition: opacity 180ms var(--motion-ease);
     }
     .wk-sticky-header.is-scrolled {
-      background: var(--wk-glass-bar-bg);
-      backdrop-filter: blur(20px) saturate(1.4);
-      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      background: linear-gradient(to bottom, var(--wk-fade-solid, var(--color-bg)) 0%, var(--wk-fade-mid, var(--color-bg)) 100%);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.10);
     }
     html.wk-dark .wk-sticky-header.is-scrolled {
       box-shadow: 0 6px 22px -6px rgba(0, 0, 0, 0.42);
     }
-    .wk-sticky-header.is-scrolled::after { opacity: 0.92; }
+    .wk-sticky-header.is-scrolled::after { opacity: 1; }
     .wk-header-pill {
       display: inline-flex;
       align-items: center;
@@ -207,7 +207,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: calc(84px + var(--wk-inset-bottom));
+      height: calc(118px + var(--wk-inset-bottom));
       pointer-events: none;
       z-index: 28;
       background: var(--wk-nav-scrim-bg, linear-gradient(
@@ -216,10 +216,8 @@
         rgba(243, 246, 252, 0.56) 58%,
         rgba(243, 246, 252, 0.86) 100%
       ));
-      backdrop-filter: blur(12px) saturate(1.25);
-      -webkit-backdrop-filter: blur(12px) saturate(1.25);
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.82) 44%, black 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.82) 44%, black 100%);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
     html.wk-dark .wk-bottom-scrim {
       background: var(--wk-nav-scrim-bg, linear-gradient(
@@ -238,12 +236,12 @@
       left: 14px;
       right: 14px;
       bottom: calc(12px + var(--wk-inset-bottom));
-      height: 62px;
-      padding: 6px 10px;
+      height: 68px;
+      padding: 6px;
       border-radius: 9999px;
       background: #040404;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      box-shadow: none;
+      border: 0;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32), 0 3px 10px rgba(0, 0, 0, 0.18);
       z-index: 30;
     }
     html.wk-dark .wk-bottom-nav {
@@ -254,13 +252,14 @@
     .wk-bottom-nav .wk-nav-item {
       flex: 1 1 0%;
       min-width: 40px;
-      height: 46px;
+      height: 56px;
+      flex-direction: column;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0;
-      padding: 0 4px;
+      gap: 2px;
+      padding: 6px 2px 5px;
       color: rgba(255, 255, 255, 0.88);
       opacity: 1;
       background: transparent;
@@ -285,22 +284,22 @@
       height: 20px;
     }
     .wk-bottom-nav .wk-nav-label {
-      display: none;
-      font-size: 12px;
+      display: inline-flex;
+      font-size: 10.5px;
       font-weight: 700;
       line-height: 1;
       white-space: nowrap;
       letter-spacing: 0.01em;
     }
     .wk-bottom-nav .wk-nav-item.active {
-      flex: 0 0 auto;
-      height: 46px;
-      padding: 0 16px 0 13px;
-      gap: 8px;
+      flex: 1 1 0%;
+      height: 56px;
+      padding: 6px 2px 5px;
+      gap: 2px;
       border-radius: 9999px;
       opacity: 1;
-      background: #1e1e20;
-      color: #ffffff;
+      background: #ffffff;
+      color: #111111;
       box-shadow: none;
     }
     .wk-bottom-nav .wk-nav-item.active .wk-nav-label {
@@ -314,20 +313,20 @@
       background: transparent;
     }
     html.wk-nav-follow-theme .wk-bottom-nav {
-      background: var(--md-sys-color-surface-container-high);
-      border: 1px solid var(--md-sys-color-outline-variant);
-      box-shadow: none;
+      background: var(--wk-nav, var(--md-sys-color-surface-container-highest));
+      border: 0;
+      box-shadow: var(--wk-nav-shadow, 0 14px 34px rgba(15, 23, 42, 0.28));
     }
     html.wk-nav-follow-theme .wk-bottom-nav .wk-nav-item {
-      color: var(--md-sys-color-on-surface-variant);
+      color: var(--wk-nav-inactive, var(--md-sys-color-on-surface));
     }
     html.wk-nav-follow-theme .wk-bottom-nav .wk-nav-item:not(.active):hover {
-      color: var(--md-sys-color-on-surface);
+      color: var(--wk-nav-inactive, var(--md-sys-color-on-surface));
     }
     html.wk-nav-follow-theme .wk-bottom-nav .wk-nav-item.active {
-      background: var(--md-primary-container);
-      color: var(--md-on-primary-container);
-      box-shadow: none;
+      background: var(--wk-nav-active, var(--md-sys-color-primary));
+      color: var(--wk-nav-active-text, var(--md-sys-color-on-primary));
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
     }
     /* Flat Header RT Pill, Login Version Pill, Dev Panel Header & Changelog Box */
     .wk-rt-header-pill {
@@ -1296,12 +1295,12 @@
       animation: wkNavActiveIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     @media (max-width: 359px) {
-      .wk-bottom-nav { left: 10px; right: 10px; padding: 5px 8px; gap: 1px; height: 58px; }
-      .wk-bottom-nav .wk-nav-item { min-width: 34px; height: 44px; padding: 0 2px; }
+      .wk-bottom-nav { left: 10px; right: 10px; padding: 5px; gap: 1px; height: 64px; }
+      .wk-bottom-nav .wk-nav-item { min-width: 34px; height: 54px; padding: 5px 1px 4px; }
       .wk-bottom-nav .wk-nav-item svg { width: 20px; height: 20px; }
-      .wk-bottom-nav .wk-nav-item.active { height: 44px; padding: 0 12px 0 10px; gap: 6px; }
+      .wk-bottom-nav .wk-nav-item.active { height: 54px; padding: 5px 1px 4px; gap: 2px; }
       .wk-bottom-nav .wk-nav-item.active svg { width: 18px; height: 18px; }
-      .wk-bottom-nav .wk-nav-label { font-size: 11px; }
+      .wk-bottom-nav .wk-nav-label { font-size: 10px; }
     }
     @media (min-width: 768px) {
       .app-shell:not(.mobile-mode) .wk-nav-rail {
@@ -1398,6 +1397,21 @@
     html.wk-dark .wk-nav-rail { background-color: var(--wk-glass-bar-bg) !important; border-color: var(--md-sys-color-outline-variant) !important; }
     html.wk-dark .hover\:bg-slate-50:hover, html.wk-dark .hover\:bg-slate-100:hover { background-color: var(--md-sys-color-surface-container-high) !important; }
     html.wk-dark .hover\:bg-blue-100:hover { background-color: var(--md-primary-container) !important; }
+    /* Tema global tahap 1: class hardcoded kritis dipetakan ke token palet (Terang+Gelap) */
+    html .text-slate-900, html .text-slate-800, html .text-slate-700, html .text-slate-600 { color: var(--color-text) !important; }
+    html .text-slate-500, html .text-slate-400 { color: var(--color-muted) !important; }
+    html .text-slate-200 { color: var(--color-muted) !important; }
+    html .bg-white { background-color: var(--md-sys-color-surface-container-lowest) !important; }
+    html .bg-white\/80 { background-color: var(--md-sys-color-surface-container) !important; }
+    html .bg-slate-50, html .bg-slate-100 { background-color: var(--md-sys-color-surface-container) !important; }
+    html .bg-slate-200, html .bg-slate-300 { background-color: var(--md-sys-color-surface-container-high) !important; }
+    html .bg-blue-50, html .bg-blue-100 { background-color: var(--md-primary-container) !important; color: var(--md-on-primary-container) !important; }
+    html .border-slate-100, html .border-slate-200, html .border-slate-300, html .border-slate-400, html .border-blue-100, html .border-blue-200, html .border-blue-300 { border-color: var(--md-sys-color-outline-variant) !important; }
+    html .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--md-sys-color-outline-variant) !important; }
+    html.wk-dark .text-rose-500 { color: #fda4af !important; }
+    html.wk-dark .text-emerald-500 { color: #6ee7b7 !important; }
+    html.wk-dark .ring-rose-200, html.wk-dark .ring-rose-300 { --tw-ring-color: rgba(251, 113, 133, 0.45) !important; }
+    html.wk-dark .border-rose-500, html.wk-dark .border-emerald-500 { border-color: var(--md-sys-color-outline) !important; }
     .flat-card { background: var(--md-sys-color-surface-container-low); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 24px; box-shadow: var(--shadow-card); transition: transform 180ms var(--motion-spring), border-color 160ms ease, background-color 160ms ease; }
     .flat-card-sm { background: var(--md-sys-color-surface-container-lowest); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 18px; }
     .m3-tonal-surface { background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 20px; }
@@ -1534,7 +1548,7 @@
     html.wk-reduced-glass .wk-sticky-header.is-scrolled,
     html.wk-reduced-glass .wk-nav-rail { background: var(--md-sys-color-surface-container-low) !important; }
     html.wk-reduced-glass .wk-bottom-nav { background: #040404 !important; border-color: rgba(255, 255, 255, 0.06) !important; }
-    html.wk-reduced-glass.wk-nav-follow-theme .wk-bottom-nav { background: var(--md-sys-color-surface-container-high) !important; border-color: var(--md-sys-color-outline-variant) !important; }
+    html.wk-reduced-glass.wk-nav-follow-theme .wk-bottom-nav { background: var(--wk-nav) !important; border: 0 !important; }
     html.wk-reduced-glass .wk-bottom-sheet,
     html.wk-reduced-glass .wk-blur-sheet { background: var(--md-sys-color-surface-container-low) !important; }
     @media (prefers-reduced-transparency: reduce) {
@@ -1548,7 +1562,7 @@
         -webkit-backdrop-filter: none !important;
       }
       .wk-bottom-nav { background: #040404 !important; border-color: rgba(255, 255, 255, 0.06) !important; }
-      html.wk-nav-follow-theme .wk-bottom-nav { background: var(--md-sys-color-surface-container-high) !important; border-color: var(--md-sys-color-outline-variant) !important; }
+      html.wk-nav-follow-theme .wk-bottom-nav { background: var(--wk-nav) !important; border: 0 !important; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -4495,10 +4509,11 @@ const MATERIAL_PALETTES = {
     light: {
       bg: "#f3f6fc", surface: "#ffffff", surfaceLowest: "#ffffff", surfaceLow: "#f8fafe",
       surfaceSubtle: "#eaf0fa", surfaceHigh: "#dfe8f6", surfaceHighest: "#d3e0f2",
-      border: "#d5e0f2", outline: "#94a3b8", text: "#0f172a", muted: "#64748b", accent: "#1d4ed8",
+      border: "#d5e0f2", outline: "#94a3b8", text: "#0f172a", muted: "#4b6079", accent: "#1d4ed8",
       onPrimary: "#ffffff", primaryContainer: "#dbeafe", onPrimaryContainer: "#1e3a8a",
       secondary: "#0284c7", secondaryContainer: "#e0f2fe", tertiary: "#4f46e5", tertiaryContainer: "#e0e7ff",
-      barMuted: "#93c5fd", barActive: "#1d4ed8"
+      barMuted: "#93c5fd", barActive: "#1d4ed8",
+      nav: "#bdceef", navInactive: "#2a384e", navActive: "#1d4ed8", navActiveText: "#ffffff"
     },
     dark: {
       bg: "#0b1120", surface: "#111a2e", surfaceLowest: "#080d1a", surfaceLow: "#121c30",
@@ -4506,7 +4521,8 @@ const MATERIAL_PALETTES = {
       border: "#263654", outline: "#475569", text: "#f8fafc", muted: "#94a3b8", accent: "#60a5fa",
       onPrimary: "#062147", primaryContainer: "#1e3a8a", onPrimaryContainer: "#dbeafe",
       secondary: "#38bdf8", secondaryContainer: "#0c4a6e", tertiary: "#818cf8", tertiaryContainer: "#312e81",
-      barMuted: "#2563eb", barActive: "#facc15"
+      barMuted: "#2563eb", barActive: "#facc15",
+      nav: "#2e4875", navInactive: "#d5dce4", navActive: "#60a5fa", navActiveText: "#062147"
     }
   },
   wargakita_green: {
@@ -4523,7 +4539,8 @@ const MATERIAL_PALETTES = {
       border: "#cce2d6", outline: "#84a596", text: "#0b1f17", muted: "#527164", accent: "#047857",
       onPrimary: "#ffffff", primaryContainer: "#d1fae5", onPrimaryContainer: "#064e3b",
       secondary: "#0d9488", secondaryContainer: "#ccfbf1", tertiary: "#0284c7", tertiaryContainer: "#e0f2fe",
-      barMuted: "#6ee7b7", barActive: "#047857"
+      barMuted: "#6ee7b7", barActive: "#047857",
+      nav: "#b1d4c4", navInactive: "#2b443a", navActive: "#047857", navActiveText: "#ffffff"
     },
     dark: {
       bg: "#081511", surface: "#0e1d17", surfaceLowest: "#05100c", surfaceLow: "#10211b",
@@ -4531,7 +4548,8 @@ const MATERIAL_PALETTES = {
       border: "#224438", outline: "#3f6b5b", text: "#f0fdf4", muted: "#94b8a8", accent: "#34d399",
       onPrimary: "#022c22", primaryContainer: "#065f46", onPrimaryContainer: "#d1fae5",
       secondary: "#2dd4bf", secondaryContainer: "#115e59", tertiary: "#38bdf8", tertiaryContainer: "#075985",
-      barMuted: "#047857", barActive: "#facc15"
+      barMuted: "#047857", barActive: "#facc15",
+      nav: "#275946", navInactive: "#d0e5d9", navActive: "#34d399", navActiveText: "#022c22"
     }
   },
   mint_lavender: {
@@ -4548,7 +4566,8 @@ const MATERIAL_PALETTES = {
       border: "#cfe0de", outline: "#839fa0", text: "#141d22", muted: "#53686f", accent: "#0f766e",
       onPrimary: "#ffffff", primaryContainer: "#ccfbf1", onPrimaryContainer: "#115e59",
       secondary: "#6366f1", secondaryContainer: "#e0e7ff", tertiary: "#9333ea", tertiaryContainer: "#f3e8ff",
-      barMuted: "#99f6e4", barActive: "#0f766e"
+      barMuted: "#99f6e4", barActive: "#0f766e",
+      nav: "#b8d3d1", navInactive: "#303f45", navActive: "#0f766e", navActiveText: "#ffffff"
     },
     dark: {
       bg: "#0b1114", surface: "#121a1f", surfaceLowest: "#080d0f", surfaceLow: "#141e23",
@@ -4556,7 +4575,8 @@ const MATERIAL_PALETTES = {
       border: "#293d45", outline: "#4e6770", text: "#f1f5f9", muted: "#98acb5", accent: "#6ee7b7",
       onPrimary: "#062b22", primaryContainer: "#134e4a", onPrimaryContainer: "#ccfbf1",
       secondary: "#a5b4fc", secondaryContainer: "#312e81", tertiary: "#d8b4fe", tertiaryContainer: "#581c87",
-      barMuted: "#0f766e", barActive: "#c4b5fd"
+      barMuted: "#0f766e", barActive: "#c4b5fd",
+      nav: "#325154", navInactive: "#d2dbe1", navActive: "#6ee7b7", navActiveText: "#062b22"
     }
   },
   lavender_violet: {
@@ -4573,7 +4593,8 @@ const MATERIAL_PALETTES = {
       border: "#dcd1f7", outline: "#9e92be", text: "#161029", muted: "#645b7d", accent: "#6d28d9",
       onPrimary: "#ffffff", primaryContainer: "#ede9fe", onPrimaryContainer: "#4c1d95",
       secondary: "#6366f1", secondaryContainer: "#e0e7ff", tertiary: "#db2777", tertiaryContainer: "#fce7f3",
-      barMuted: "#c4b5fd", barActive: "#6d28d9"
+      barMuted: "#c4b5fd", barActive: "#6d28d9",
+      nav: "#cab7f4", navInactive: "#39324f", navActive: "#6d28d9", navActiveText: "#ffffff"
     },
     dark: {
       bg: "#100c1e", surface: "#161128", surfaceLowest: "#0b0816", surfaceLow: "#18132c",
@@ -4581,7 +4602,8 @@ const MATERIAL_PALETTES = {
       border: "#332959", outline: "#5a4b8c", text: "#f5f3ff", muted: "#a89fc4", accent: "#a78bfa",
       onPrimary: "#250e4d", primaryContainer: "#4c1d95", onPrimaryContainer: "#ede9fe",
       secondary: "#818cf8", secondaryContainer: "#312e81", tertiary: "#f472b6", tertiaryContainer: "#831843",
-      barMuted: "#6d28d9", barActive: "#f472b6"
+      barMuted: "#6d28d9", barActive: "#f472b6",
+      nav: "#423671", navInactive: "#dad6ea", navActive: "#a78bfa", navActiveText: "#250e4d"
     }
   },
   lime_citrus: {
@@ -4598,7 +4620,8 @@ const MATERIAL_PALETTES = {
       border: "#d5e2be", outline: "#95a874", text: "#1a2210", muted: "#5c6a49", accent: "#4d7c0f",
       onPrimary: "#ffffff", primaryContainer: "#ecfccb", onPrimaryContainer: "#365314",
       secondary: "#15803d", secondaryContainer: "#dcfce7", tertiary: "#ca8a04", tertiaryContainer: "#fef9c3",
-      barMuted: "#bef264", barActive: "#4d7c0f"
+      barMuted: "#bef264", barActive: "#4d7c0f",
+      nav: "#c3d6a2", navInactive: "#38422a", navActive: "#4d7c0f", navActiveText: "#ffffff"
     },
     dark: {
       bg: "#0e1209", surface: "#141a0d", surfaceLowest: "#090c06", surfaceLow: "#171e10",
@@ -4606,7 +4629,8 @@ const MATERIAL_PALETTES = {
       border: "#344425", outline: "#596e43", text: "#f4f8ec", muted: "#a4b38f", accent: "#bef264",
       onPrimary: "#1f3006", primaryContainer: "#365314", onPrimaryContainer: "#ecfccb",
       secondary: "#86efac", secondaryContainer: "#14532d", tertiary: "#fde047", tertiaryContainer: "#713f12",
-      barMuted: "#4d7c0f", barActive: "#fde047"
+      barMuted: "#4d7c0f", barActive: "#fde047",
+      nav: "#44592d", navInactive: "#d8e0cb", navActive: "#bef264", navActiveText: "#1f3006"
     }
   },
   krem_hangat: {
@@ -4623,7 +4647,8 @@ const MATERIAL_PALETTES = {
       border: "#e5d5bc", outline: "#b49c7c", text: "#241910", muted: "#75604b", accent: "#b45309",
       onPrimary: "#ffffff", primaryContainer: "#fef3c7", onPrimaryContainer: "#78350f",
       secondary: "#78716c", secondaryContainer: "#f5f5f4", tertiary: "#059669", tertiaryContainer: "#d1fae5",
-      barMuted: "#fcd34d", barActive: "#b45309"
+      barMuted: "#fcd34d", barActive: "#b45309",
+      nav: "#dec4a3", navInactive: "#48392b", navActive: "#b45309", navActiveText: "#ffffff"
     },
     dark: {
       bg: "#14100c", surface: "#1c1711", surfaceLowest: "#0e0b08", surfaceLow: "#1f1913",
@@ -4631,7 +4656,8 @@ const MATERIAL_PALETTES = {
       border: "#3f3327", outline: "#6e5c4a", text: "#faf4ec", muted: "#b7a593", accent: "#fdba74",
       onPrimary: "#3b1c04", primaryContainer: "#78350f", onPrimaryContainer: "#fef3c7",
       secondary: "#d6d3d1", secondaryContainer: "#44403c", tertiary: "#6ee7b7", tertiaryContainer: "#064e3b",
-      barMuted: "#b45309", barActive: "#fde047"
+      barMuted: "#b45309", barActive: "#fde047",
+      nav: "#574634", navInactive: "#e3d8cd", navActive: "#fdba74", navActiveText: "#3b1c04"
     }
   },
   koral_senja: {
@@ -4648,7 +4674,8 @@ const MATERIAL_PALETTES = {
       border: "#ead4c2", outline: "#b39684", text: "#221610", muted: "#785f51", accent: "#c2410c",
       onPrimary: "#ffffff", primaryContainer: "#ffedd5", onPrimaryContainer: "#7c2d12",
       secondary: "#d97706", secondaryContainer: "#fef3c7", tertiary: "#e11d48", tertiaryContainer: "#ffe4e6",
-      barMuted: "#fdba74", barActive: "#c2410c"
+      barMuted: "#fdba74", barActive: "#c2410c",
+      nav: "#e3bfa8", navInactive: "#49372d", navActive: "#c2410c", navActiveText: "#ffffff"
     },
     dark: {
       bg: "#151011", surface: "#1d1618", surfaceLowest: "#0f0b0c", surfaceLow: "#21191b",
@@ -4656,7 +4683,8 @@ const MATERIAL_PALETTES = {
       border: "#423035", outline: "#6e5258", text: "#fff5f5", muted: "#bfa5a8", accent: "#fb923c",
       onPrimary: "#3b1704", primaryContainer: "#7c2d12", onPrimaryContainer: "#ffedd5",
       secondary: "#fbbf24", secondaryContainer: "#78350f", tertiary: "#fb7185", tertiaryContainer: "#881337",
-      barMuted: "#9a3412", barActive: "#fde047"
+      barMuted: "#9a3412", barActive: "#fde047",
+      nav: "#593e3a", navInactive: "#e9d9da", navActive: "#fb923c", navActiveText: "#3b1704"
     }
   },
   teal_nusantara: {
@@ -4673,7 +4701,8 @@ const MATERIAL_PALETTES = {
       border: "#c8e1e4", outline: "#7fa5aa", text: "#0c2024", muted: "#4b6f75", accent: "#0f766e",
       onPrimary: "#ffffff", primaryContainer: "#ccfbf1", onPrimaryContainer: "#115e59",
       secondary: "#0891b2", secondaryContainer: "#cffafe", tertiary: "#0284c7", tertiaryContainer: "#e0f2fe",
-      barMuted: "#5eead4", barActive: "#0f766e"
+      barMuted: "#5eead4", barActive: "#0f766e",
+      nav: "#add3d6", navInactive: "#284448", navActive: "#0f766e", navActiveText: "#ffffff"
     },
     dark: {
       bg: "#071416", surface: "#0d1d20", surfaceLowest: "#040e10", surfaceLow: "#102226",
@@ -4681,7 +4710,8 @@ const MATERIAL_PALETTES = {
       border: "#22464d", outline: "#406f78", text: "#ecfeff", muted: "#8eb5bc", accent: "#2dd4bf",
       onPrimary: "#042f2e", primaryContainer: "#115e59", onPrimaryContainer: "#ccfbf1",
       secondary: "#22d3ee", secondaryContainer: "#164e63", tertiary: "#38bdf8", tertiaryContainer: "#075985",
-      barMuted: "#0f766e", barActive: "#67e8f9"
+      barMuted: "#0f766e", barActive: "#67e8f9",
+      nav: "#275b60", navInactive: "#cbe4e8", navActive: "#2dd4bf", navActiveText: "#042f2e"
     }
   },
   slate_minimal: {
@@ -4698,7 +4728,8 @@ const MATERIAL_PALETTES = {
       border: "#d7dde4", outline: "#94a0ad", text: "#111827", muted: "#5b6675", accent: "#334155",
       onPrimary: "#ffffff", primaryContainer: "#e2e8f0", onPrimaryContainer: "#0f172a",
       secondary: "#475569", secondaryContainer: "#f1f5f9", tertiary: "#0284c7", tertiaryContainer: "#e0f2fe",
-      barMuted: "#94a3b8", barActive: "#334155"
+      barMuted: "#94a3b8", barActive: "#334155",
+      nav: "#c2c9d2", navInactive: "#323b4a", navActive: "#334155", navActiveText: "#ffffff"
     },
     dark: {
       bg: "#0c0f14", surface: "#13171f", surfaceLowest: "#080a0e", surfaceLow: "#161b24",
@@ -4706,7 +4737,8 @@ const MATERIAL_PALETTES = {
       border: "#2e3747", outline: "#546075", text: "#f1f5f9", muted: "#98a3b3", accent: "#cbd5e1",
       onPrimary: "#0f172a", primaryContainer: "#334155", onPrimaryContainer: "#f1f5f9",
       secondary: "#94a3b8", secondaryContainer: "#1e293b", tertiary: "#38bdf8", tertiaryContainer: "#0c4a6e",
-      barMuted: "#475569", barActive: "#38bdf8"
+      barMuted: "#475569", barActive: "#38bdf8",
+      nav: "#434d5e", navInactive: "#d2d8e0", navActive: "#cbd5e1", navActiveText: "#0f172a"
     }
   },
   burgundy_klasik: {
@@ -4724,7 +4756,8 @@ const MATERIAL_PALETTES = {
       border: "#EAC4CE", outline: "#9E6B77", text: "#2B060E", muted: "#7A4A55", accent: "#9E1B32",
       onPrimary: "#FFFFFF", primaryContainer: "#F8D7DE", onPrimaryContainer: "#4A0E1C",
       secondary: "#E5486B", secondaryContainer: "#FFE4EB", tertiary: "#6E0F22", tertiaryContainer: "#F5D0D8",
-      barMuted: "#E8A3B3", barActive: "#9E1B32"
+      barMuted: "#E8A3B3", barActive: "#9E1B32",
+      nav: "#e3b4bf", navInactive: "#4f252e", navActive: "#9E1B32", navActiveText: "#FFFFFF"
     },
     dark: {
       bg: "#180509", surface: "#260910", surfaceLowest: "#120306", surfaceLow: "#21070D",
@@ -4732,7 +4765,8 @@ const MATERIAL_PALETTES = {
       border: "#591624", outline: "#8A4656", text: "#FFF5F7", muted: "#D4A5B0", accent: "#FF8FAB",
       onPrimary: "#2B060E", primaryContainer: "#6E0F22", onPrimaryContainer: "#FFD6E0",
       secondary: "#E5486B", secondaryContainer: "#4D1120", tertiary: "#FF8FAB", tertiaryContainer: "#5E1526",
-      barMuted: "#6E2335", barActive: "#FF8FAB"
+      barMuted: "#6E2335", barActive: "#FF8FAB",
+      nav: "#5f2030", navInactive: "#f0d9de", navActive: "#FF8FAB", navActiveText: "#2B060E"
     }
   }
 };
@@ -5145,6 +5179,10 @@ function applyMaterialPaletteCSS(isDark) {
   rootStyle.setProperty("--md-on-primary-container", tokens.onPrimaryContainer);
   rootStyle.setProperty("--md-bar-muted", tokens.barMuted);
   rootStyle.setProperty("--md-bar-active", tokens.barActive);
+  rootStyle.setProperty("--wk-nav", tokens.nav || tokens.surfaceHighest);
+  rootStyle.setProperty("--wk-nav-inactive", tokens.navInactive || tokens.text);
+  rootStyle.setProperty("--wk-nav-active", tokens.navActive || tokens.accent);
+  rootStyle.setProperty("--wk-nav-active-text", tokens.navActiveText || tokens.onPrimary);
 
   if (!stEl) {
     stEl = document.createElement("style");
@@ -5187,6 +5225,14 @@ function applyMaterialPaletteCSS(isDark) {
       --md-on-primary-container: ${tokens.onPrimaryContainer} !important;
       --md-bar-muted: ${tokens.barMuted} !important;
       --md-bar-active: ${tokens.barActive} !important;
+      --wk-nav: ${tokens.nav || tokens.surfaceHighest} !important;
+      --wk-nav-inactive: ${tokens.navInactive || tokens.text} !important;
+      --wk-nav-active: ${tokens.navActive || tokens.accent} !important;
+      --wk-nav-active-text: ${tokens.navActiveText || tokens.onPrimary} !important;
+      --wk-nav-shadow: 0 14px 34px ${tokens.accent}4d, 0 3px 10px ${tokens.accent}29 !important;
+      --wk-fade-solid: ${tokens.bg} !important;
+      --wk-fade-mid: ${tokens.bg}f0 !important;
+      --wk-fade-clear: ${tokens.bg}00 !important;
       --wk-glass-bar-bg: ${glassBarBg} !important;
       --wk-glass-card-bg: ${glassCardBg} !important;
       --wk-sheet-bg: ${sheetBg} !important;
@@ -5259,8 +5305,8 @@ function applyMaterialPaletteCSS(isDark) {
         if (/^[0-9a-f]{6}$/i.test(h)) return `${parseInt(h.slice(0,2),16)}, ${parseInt(h.slice(2,4),16)}, ${parseInt(h.slice(4,6),16)}`;
         return isDark ? "12, 20, 37" : "255, 255, 255";
       })()} !important;
-      --ng-ctrl-bg: ${isDark ? "#16223a" : tokens.surface} !important;
-      --ng-ctrl-border: ${isDark ? "rgba(255, 255, 255, 0.12)" : tokens.border} !important;
+      --ng-ctrl-bg: ${tokens.surfaceSubtle} !important;
+      --ng-ctrl-border: ${tokens.border} !important;
       --ng-user-bubble: ${tokens.surfaceSubtle} !important;
       --ng-user-bg: ${tokens.primaryContainer} !important;
       --ng-user-fg: ${tokens.onPrimaryContainer} !important;
@@ -5269,7 +5315,16 @@ function applyMaterialPaletteCSS(isDark) {
       --ng-border: ${tokens.border} !important;
       --ng-send-bg: ${tokens.accent} !important;
       --ng-send-fg: ${tokens.onPrimary} !important;
+      --ng-text: ${tokens.text} !important;
+      --ng-active-step: ${tokens.text} !important;
+      --ng-done-step: ${tokens.muted} !important;
+      --ng-line: ${tokens.border} !important;
+      --ng-wajik-bg: ${tokens.accent} !important;
+      --ng-wajik-face: ${tokens.onPrimary} !important;
+      --ng-close-bg: ${tokens.surfaceHigh} !important;
+      --ng-close-fg: ${tokens.text} !important;
     }
+    html .nawak-reply-text, html.wk-dark .nawak-reply-text { color: ${tokens.text} !important; }
     html, html.wk-dark {
       --wk-bubble-bg: ${isDark ? tokens.surfaceSubtle : tokens.surface};
       --wk-bubble-border: ${isDark ? tokens.accent + "52" : tokens.accent + "38"};
@@ -5283,9 +5338,7 @@ function applyMaterialPaletteCSS(isDark) {
       stroke: ${tokens.primaryContainer} !important;
     }
     html .wk-bottom-scrim, html.wk-dark .wk-bottom-scrim {
-      --wk-nav-scrim-bg: ${isDark
-        ? `linear-gradient(to bottom, rgba(4, 7, 13, 0) 0%, color-mix(in srgb, ${tokens.bg} 44%, transparent) 55%, color-mix(in srgb, ${tokens.bg} 86%, transparent) 100%)`
-        : `linear-gradient(to bottom, color-mix(in srgb, ${tokens.bg} 0%, transparent) 0%, color-mix(in srgb, ${tokens.bg} 56%, transparent) 56%, color-mix(in srgb, ${tokens.bg} 88%, transparent) 100%)`};
+      --wk-nav-scrim-bg: linear-gradient(to bottom, ${tokens.bg}00 0%, ${tokens.bg}8c 52%, ${tokens.bg}e6 82%, ${tokens.bg} 100%) !important;
     }
     html .wk-select-menu, html.wk-dark .wk-select-menu {
       --wk-select-bg: ${isDark ? (tokens.surfaceLow || tokens.surface) + "f2" : (tokens.surface || "#ffffff") + "f5"};
