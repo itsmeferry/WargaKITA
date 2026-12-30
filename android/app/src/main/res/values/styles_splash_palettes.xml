@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 20 Splash styles for Dynamic Launcher Icon activity-aliases (no -night qualifier needed). -->
+<resources>
+    <style name="Theme.WargaKITA.Splash.samudra_dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#071022</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_samudra_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.samudra_light" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#edf5ff</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_samudra_light</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.wargakita_green_dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#061611</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_wargakita_green_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.wargakita_green_light" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#ebf9f2</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_wargakita_green_light</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.mint_lavender_dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#081416</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_mint_lavender_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.mint_lavender_light" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#edfbf6</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_mint_lavender_light</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.lavender_violet_dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#0e091b</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_lavender_violet_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.lavender_violet_light" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#f3eefe</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_lavender_violet_light</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.lime_citrus_dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#0e1307</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_lime_citrus_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.lime_citrus_light" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#f4fae7</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_lime_citrus_light</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.krem_hangat_dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#140e09</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_krem_hangat_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.krem_hangat_light" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#fbf4e8</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_krem_hangat_light</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.koral_senja_dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#170c0b</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_koral_senja_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.koral_senja_light" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#fdf1ee</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_koral_senja_light</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.teal_nusantara_dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#061416</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_teal_nusantara_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.teal_nusantara_light" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#ebf9f9</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_teal_nusantara_light</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.slate_minimal_dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#0a0d12</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_slate_minimal_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.slate_minimal_light" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#f1f5f9</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_slate_minimal_light</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.burgundy_klasik_dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#170408</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_burgundy_klasik_dark</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+    <style name="Theme.WargaKITA.Splash.burgundy_klasik_light" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#fdf2f4</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_burgundy_klasik_light</item>
+        <item name="postSplashScreenTheme">@style/Theme.WargaKITA</item>
+    </style>
+</resources>

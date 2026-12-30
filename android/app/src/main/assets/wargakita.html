@@ -4320,12 +4320,12 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.2.4";
-const APP_VERSION_CODE = 75;
+const APP_VERSION = "v2.2.5";
+const APP_VERSION_CODE = 76;
 const APP_RELEASE_NOTES = [
-  "Semua dropdown kini rapi: ikon panah selalu di dalam pill dan teks panjang terpotong halus tanpa menabrak ikon.",
-  "Fade bawah navbar diperkuat, teks halaman hilang bersih di balik pill navbar sampai area gesture.",
-  "Perpindahan menu dan scroll daftar panjang lebih halus, dengan efek tekan dan getaran ringan yang nyaman disentuh."
+  "Splash screen native Android 12+ kini memakai safe-zone 0.58 sehingga logo Vector Dome v3 tidak lagi terpotong mask lingkaran.",
+  "Warna latar dan logo splash native otomatis mengikuti palet serta mode Dark/Light dari 20 ikon launcher aktif sejak frame pertama.",
+  "Sinkronisasi warna decorView Android dengan preferensi launcher aktif agar transisi ke Splash Screen WebView v3 mulus tanpa kedipan."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";

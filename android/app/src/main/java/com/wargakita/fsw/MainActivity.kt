@@ -938,7 +938,17 @@ class MainActivity : AppCompatActivity() {
             return try {
                 val target = "alias_${paletteId}_$mode"
                 val prefs = getSharedPreferences("wk_launcher_icon", Context.MODE_PRIVATE)
-                if (prefs.getString("active_alias", null) == target) return false
+                if (prefs.getString("active_alias", null) == target) {
+                    if (prefs.getString("active_palette", null) != paletteId ||
+                        prefs.getString("active_mode", null) != mode
+                    ) {
+                        prefs.edit()
+                            .putString("active_palette", paletteId)
+                            .putString("active_mode", mode)
+                            .apply()
+                    }
+                    return false
+                }
                 val pm = packageManager
                 fun component(alias: String) =
                     android.content.ComponentName(packageName, "$packageName.$alias")
@@ -959,7 +969,11 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                 }
-                prefs.edit().putString("active_alias", target).apply()
+                prefs.edit()
+                    .putString("active_alias", target)
+                    .putString("active_palette", paletteId)
+                    .putString("active_mode", mode)
+                    .apply()
                 true
             } catch (_: Exception) {
                 false
@@ -1713,16 +1727,62 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun splashBgHexFor(paletteId: String?, mode: String?): String? {
+        if (paletteId.isNullOrBlank() || mode.isNullOrBlank()) return null
+        return when ("${paletteId}_$mode") {
+            "samudra_dark" -> "#071022"
+            "samudra_light" -> "#edf5ff"
+            "wargakita_green_dark" -> "#061611"
+            "wargakita_green_light" -> "#ebf9f2"
+            "mint_lavender_dark" -> "#081416"
+            "mint_lavender_light" -> "#edfbf6"
+            "lavender_violet_dark" -> "#0e091b"
+            "lavender_violet_light" -> "#f3eefe"
+            "lime_citrus_dark" -> "#0e1307"
+            "lime_citrus_light" -> "#f4fae7"
+            "krem_hangat_dark" -> "#140e09"
+            "krem_hangat_light" -> "#fbf4e8"
+            "koral_senja_dark" -> "#170c0b"
+            "koral_senja_light" -> "#fdf1ee"
+            "teal_nusantara_dark" -> "#061416"
+            "teal_nusantara_light" -> "#ebf9f9"
+            "slate_minimal_dark" -> "#0a0d12"
+            "slate_minimal_light" -> "#f1f5f9"
+            "burgundy_klasik_dark" -> "#170408"
+            "burgundy_klasik_light" -> "#fdf2f4"
+            else -> null
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         splashScreen.setOnExitAnimationListener { splashScreenView -> splashScreenView.remove() }
         super.onCreate(savedInstanceState)
+        val iconPrefs = getSharedPreferences("wk_launcher_icon", Context.MODE_PRIVATE)
+        var savedPalette = iconPrefs.getString("active_palette", null)
+        var savedMode = iconPrefs.getString("active_mode", null)
+        if (savedPalette.isNullOrBlank() || savedMode.isNullOrBlank()) {
+            val alias = iconPrefs.getString("active_alias", null)
+            if (alias != null && alias.startsWith("alias_")) {
+                val raw = alias.removePrefix("alias_")
+                when {
+                    raw.endsWith("_dark") -> {
+                        savedPalette = raw.removeSuffix("_dark")
+                        savedMode = "dark"
+                    }
+                    raw.endsWith("_light") -> {
+                        savedPalette = raw.removeSuffix("_light")
+                        savedMode = "light"
+                    }
+                }
+            }
+        }
         val splashNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
-        window.decorView.setBackgroundColor(
-            if (splashNight) Color.parseColor("#071022") else Color.parseColor("#edf5ff")
-        )
+        val bgHex = splashBgHexFor(savedPalette, savedMode)
+            ?: if (splashNight) "#071022" else "#edf5ff"
+        window.decorView.setBackgroundColor(Color.parseColor(bgHex))
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)

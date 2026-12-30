@@ -48,7 +48,8 @@
             android:enabled="true"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_samudra_dark"
-            android:roundIcon="@mipmap/ic_launcher_samudra_dark">
+            android:roundIcon="@mipmap/ic_launcher_samudra_dark"
+            android:theme="@style/Theme.WargaKITA.Splash.samudra_dark">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -61,7 +62,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_samudra_light"
-            android:roundIcon="@mipmap/ic_launcher_samudra_light">
+            android:roundIcon="@mipmap/ic_launcher_samudra_light"
+            android:theme="@style/Theme.WargaKITA.Splash.samudra_light">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -74,7 +76,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_wargakita_green_dark"
-            android:roundIcon="@mipmap/ic_launcher_wargakita_green_dark">
+            android:roundIcon="@mipmap/ic_launcher_wargakita_green_dark"
+            android:theme="@style/Theme.WargaKITA.Splash.wargakita_green_dark">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -87,7 +90,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_wargakita_green_light"
-            android:roundIcon="@mipmap/ic_launcher_wargakita_green_light">
+            android:roundIcon="@mipmap/ic_launcher_wargakita_green_light"
+            android:theme="@style/Theme.WargaKITA.Splash.wargakita_green_light">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -100,7 +104,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_mint_lavender_dark"
-            android:roundIcon="@mipmap/ic_launcher_mint_lavender_dark">
+            android:roundIcon="@mipmap/ic_launcher_mint_lavender_dark"
+            android:theme="@style/Theme.WargaKITA.Splash.mint_lavender_dark">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -113,7 +118,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_mint_lavender_light"
-            android:roundIcon="@mipmap/ic_launcher_mint_lavender_light">
+            android:roundIcon="@mipmap/ic_launcher_mint_lavender_light"
+            android:theme="@style/Theme.WargaKITA.Splash.mint_lavender_light">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -126,7 +132,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_lavender_violet_dark"
-            android:roundIcon="@mipmap/ic_launcher_lavender_violet_dark">
+            android:roundIcon="@mipmap/ic_launcher_lavender_violet_dark"
+            android:theme="@style/Theme.WargaKITA.Splash.lavender_violet_dark">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -139,7 +146,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_lavender_violet_light"
-            android:roundIcon="@mipmap/ic_launcher_lavender_violet_light">
+            android:roundIcon="@mipmap/ic_launcher_lavender_violet_light"
+            android:theme="@style/Theme.WargaKITA.Splash.lavender_violet_light">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -152,7 +160,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_lime_citrus_dark"
-            android:roundIcon="@mipmap/ic_launcher_lime_citrus_dark">
+            android:roundIcon="@mipmap/ic_launcher_lime_citrus_dark"
+            android:theme="@style/Theme.WargaKITA.Splash.lime_citrus_dark">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -165,7 +174,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_lime_citrus_light"
-            android:roundIcon="@mipmap/ic_launcher_lime_citrus_light">
+            android:roundIcon="@mipmap/ic_launcher_lime_citrus_light"
+            android:theme="@style/Theme.WargaKITA.Splash.lime_citrus_light">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -178,7 +188,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_krem_hangat_dark"
-            android:roundIcon="@mipmap/ic_launcher_krem_hangat_dark">
+            android:roundIcon="@mipmap/ic_launcher_krem_hangat_dark"
+            android:theme="@style/Theme.WargaKITA.Splash.krem_hangat_dark">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -191,7 +202,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_krem_hangat_light"
-            android:roundIcon="@mipmap/ic_launcher_krem_hangat_light">
+            android:roundIcon="@mipmap/ic_launcher_krem_hangat_light"
+            android:theme="@style/Theme.WargaKITA.Splash.krem_hangat_light">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -204,7 +216,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_koral_senja_dark"
-            android:roundIcon="@mipmap/ic_launcher_koral_senja_dark">
+            android:roundIcon="@mipmap/ic_launcher_koral_senja_dark"
+            android:theme="@style/Theme.WargaKITA.Splash.koral_senja_dark">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -217,7 +230,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_koral_senja_light"
-            android:roundIcon="@mipmap/ic_launcher_koral_senja_light">
+            android:roundIcon="@mipmap/ic_launcher_koral_senja_light"
+            android:theme="@style/Theme.WargaKITA.Splash.koral_senja_light">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -230,7 +244,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_teal_nusantara_dark"
-            android:roundIcon="@mipmap/ic_launcher_teal_nusantara_dark">
+            android:roundIcon="@mipmap/ic_launcher_teal_nusantara_dark"
+            android:theme="@style/Theme.WargaKITA.Splash.teal_nusantara_dark">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -243,7 +258,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_teal_nusantara_light"
-            android:roundIcon="@mipmap/ic_launcher_teal_nusantara_light">
+            android:roundIcon="@mipmap/ic_launcher_teal_nusantara_light"
+            android:theme="@style/Theme.WargaKITA.Splash.teal_nusantara_light">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -256,7 +272,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_slate_minimal_dark"
-            android:roundIcon="@mipmap/ic_launcher_slate_minimal_dark">
+            android:roundIcon="@mipmap/ic_launcher_slate_minimal_dark"
+            android:theme="@style/Theme.WargaKITA.Splash.slate_minimal_dark">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -269,7 +286,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_slate_minimal_light"
-            android:roundIcon="@mipmap/ic_launcher_slate_minimal_light">
+            android:roundIcon="@mipmap/ic_launcher_slate_minimal_light"
+            android:theme="@style/Theme.WargaKITA.Splash.slate_minimal_light">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -282,7 +300,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_burgundy_klasik_dark"
-            android:roundIcon="@mipmap/ic_launcher_burgundy_klasik_dark">
+            android:roundIcon="@mipmap/ic_launcher_burgundy_klasik_dark"
+            android:theme="@style/Theme.WargaKITA.Splash.burgundy_klasik_dark">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -295,7 +314,8 @@
             android:enabled="false"
             android:label="WargaKITA"
             android:icon="@mipmap/ic_launcher_burgundy_klasik_light"
-            android:roundIcon="@mipmap/ic_launcher_burgundy_klasik_light">
+            android:roundIcon="@mipmap/ic_launcher_burgundy_klasik_light"
+            android:theme="@style/Theme.WargaKITA.Splash.burgundy_klasik_light">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

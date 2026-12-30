@@ -9,6 +9,13 @@
 > Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
 <details open>
+  <summary><strong>v2.2.5 (VC 76) — Splash Native Android 12+ Safe-Zone & 20 Palet</strong></summary>
+  - **Safe-Zone 0.58:** `ic_splash_logo_foreground.xml` dan 20 drawable `ic_splash_logo_&lt;palette&gt;_&lt;mode&gt;.xml` membungkus seluruh path Vector Dome v3 di `<group pivotX="512" pivotY="512" scaleX="0.58" scaleY="0.58">` agar logo tidak terpotong mask lingkaran Android 12+.
+  - **20 Style Splash Per Ikon Aktif:** Menambahkan `styles_splash_palettes.xml` dan memasang `android:theme` pada 20 `<activity-alias>` sehingga warna latar dan logo splash native otomatis mengikuti palet &amp; mode Dark/Light ikon launcher sejak frame pertama.
+  - **Sinkronisasi `decorView`:** `MainActivity.kt` menyimpan `active_palette` &amp; `active_mode` ke `SharedPreferences` saat `setLauncherIcon()` dipanggil dan menyamakan warna `window.decorView` di `onCreate()` sebelum `enableEdgeToEdge()`, dengan handoff instan tanpa fade-out ke Splash Screen WebView v3.
+</details>
+
+<details>
   <summary><strong>v2.2.4 (VC 75) — Dropdown Global, Fade Navbar & Smooth UI</strong></summary>
 
   - **Dropdown Global:** Semua dropdown kini memakai chevron rapi di dalam pill dengan ruang kanan aman, teks panjang terpotong ellipsis, dan kolom berdampingan seimbang di layar sempit.

@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSION-v2.2.4%20%7C%20VC%2075-1d4ed8?style=for-the-badge&amp;labelColor=0F172A" alt="Version v2.2.4 (VC 75)" />
+  <img src="https://img.shields.io/badge/VERSION-v2.2.5%20%7C%20VC%2076-1d4ed8?style=for-the-badge&amp;labelColor=0F172A" alt="Version v2.2.5 (VC 76)" />
   <img src="https://img.shields.io/badge/ANDROID-17%20%7C%20API%2037-1d3d61?style=for-the-badge&amp;labelColor=0F172A" alt="Android 17 API 37" />
   <img src="https://img.shields.io/badge/DESIGN-MATERIAL%203%20%E2%80%A2%2010%20PALET-0284c7?style=for-the-badge&amp;labelColor=0F172A" alt="Material 3 Expressive 10 Palet" />
   <img src="https://img.shields.io/badge/PLATFORM-ANDROID%20%2B%20WEB%20PWA-2563eb?style=for-the-badge&amp;labelColor=0F172A" alt="Android and Web PWA" />
@@ -40,10 +40,10 @@
 
 <p align="center"><img src="docs/branding/readme/tagline-card.svg" alt="4 Pilar WargaKITA" width="100%" /></p>
 
-### Rilis Terbaru — v2.2.4 (VC 75)
-- **Dropdown Global:** Chevron semua dropdown rapi di dalam pill, teks panjang ellipsis, dan kolom seimbang di layar sempit.
-- **Fade Navbar:** Teks halaman hilang bersih di balik pill navbar sampai area gesture, mode Terang dan Gelap.
-- **Smooth & Feel Touch:** Perpindahan menu, efek tekan, haptic ringan, dan scroll daftar panjang lebih halus 60fps tanpa blur berat.
+### Rilis Terbaru — v2.2.5 (VC 76)
+- **Splash Safe-Zone 0.58:** `ic_splash_logo_foreground.xml` dan 20 drawable palet membungkus seluruh path Vector Dome v3 di `<group pivotX="512" pivotY="512" scaleX="0.58" scaleY="0.58">` agar tidak terpotong mask lingkaran Android 12+.
+- **20 Style Splash Per Ikon Aktif:** Menambahkan `styles_splash_palettes.xml` dan memasang `android:theme` pada 20 `<activity-alias>` sehingga background & logo splash native otomatis mengikuti ikon launcher sejak frame pertama.
+- **Sinkronisasi `decorView`:** `MainActivity.kt` menyimpan `active_palette` & `active_mode` ke `SharedPreferences` di `setLauncherIcon()` dan menyamakan warna `window.decorView` di `onCreate()` sebelum `enableEdgeToEdge()`.
 
 <details>
 <summary><strong>Lihat ringkasan rilis sebelumnya (v2.0.0 – v2.2.3)</strong></summary>
@@ -269,7 +269,7 @@
 2. **Backend Express &amp; WebSocket (`server.ts` + Supabase Realtime):** Kanal WebSocket `/ws` dan saluran `wk_realtime_dashboard_<tenantId>_v1` untuk siaran info lingkungan serta sinyal pembaruan APK real-time.
 3. **WebView Origin Bridge &amp; Updater APK Native:** `WebViewAssetLoader` + jembatan pesan terketik `WKNative` (`speak_text`, `stop_speak`, unduh APK dengan notifikasi progres), serta vendor lokal terverifikasi SHA-256.
 4. **Asisten AI Hibrida &amp; Offline Assets:** Edge Function `nawak-ai` + *silent fallback* NLU 5 lapis lokal, OCR &amp; pembaca dokumen lokal (*Tesseract.js, PDF.js, Mammoth.js, SheetJS, jsPDF*), dan aset audio/WebP offline.
-5. **Build, Pengujian &amp; Rilis APK Otomatis:** GitHub Actions membangun APK Android (`versionCode = 75`, `versionName = "2.2.4"`) untuk dipublikasikan ke **GitHub Releases**.
+5. **Build, Pengujian &amp; Rilis APK Otomatis:** GitHub Actions membangun APK Android (`versionCode = 76`, `versionName = "2.2.5"`) untuk dipublikasikan ke **GitHub Releases**.
 
 ---
 
