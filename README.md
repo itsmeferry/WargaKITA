@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSION-v2.2.3%20%7C%20VC%2074-1d4ed8?style=for-the-badge&amp;labelColor=0F172A" alt="Version v2.2.3 (VC 74)" />
+  <img src="https://img.shields.io/badge/VERSION-v2.2.4%20%7C%20VC%2075-1d4ed8?style=for-the-badge&amp;labelColor=0F172A" alt="Version v2.2.4 (VC 75)" />
   <img src="https://img.shields.io/badge/ANDROID-17%20%7C%20API%2037-1d3d61?style=for-the-badge&amp;labelColor=0F172A" alt="Android 17 API 37" />
   <img src="https://img.shields.io/badge/DESIGN-MATERIAL%203%20%E2%80%A2%2010%20PALET-0284c7?style=for-the-badge&amp;labelColor=0F172A" alt="Material 3 Expressive 10 Palet" />
   <img src="https://img.shields.io/badge/PLATFORM-ANDROID%20%2B%20WEB%20PWA-2563eb?style=for-the-badge&amp;labelColor=0F172A" alt="Android and Web PWA" />
@@ -40,12 +40,15 @@
 
 <p align="center"><img src="docs/branding/readme/tagline-card.svg" alt="4 Pilar WargaKITA" width="100%" /></p>
 
-### Rilis Terbaru — v2.2.3 (VC 74)
-- **Hotfix FAB Pill:** Tombol Tambah Warga, Catat Bayar, dan Catat Kas tidak lagi melar full-width setelah diklik dan kembali; tetap ramping di pojok kanan bawah.
-- **Pill Bulan Seragam:** Ukuran 178×36px dan posisi baris pertama pojok kanan atas sejajar judul diseragamkan di menu Data KK & Iuran dan Kas RT.
+### Rilis Terbaru — v2.2.4 (VC 75)
+- **Dropdown Global:** Chevron semua dropdown rapi di dalam pill, teks panjang ellipsis, dan kolom seimbang di layar sempit.
+- **Fade Navbar:** Teks halaman hilang bersih di balik pill navbar sampai area gesture, mode Terang dan Gelap.
+- **Smooth & Feel Touch:** Perpindahan menu, efek tekan, haptic ringan, dan scroll daftar panjang lebih halus 60fps tanpa blur berat.
 
 <details>
-<summary><strong>Lihat ringkasan rilis sebelumnya (v2.0.0 – v2.2.2)</strong></summary>
+<summary><strong>Lihat ringkasan rilis sebelumnya (v2.0.0 – v2.2.3)</strong></summary>
+
+- **v2.2.3 (VC 74):** Hotfix FAB pill tidak melar dan pill bulan seragam di Data KK & Iuran dan Kas RT.
 
 - **v2.2.2 (VC 73):** Splash Screen v3 full-body, handoff native Android 12+, dan audit-fix UI.
 
@@ -266,7 +269,7 @@
 2. **Backend Express &amp; WebSocket (`server.ts` + Supabase Realtime):** Kanal WebSocket `/ws` dan saluran `wk_realtime_dashboard_<tenantId>_v1` untuk siaran info lingkungan serta sinyal pembaruan APK real-time.
 3. **WebView Origin Bridge &amp; Updater APK Native:** `WebViewAssetLoader` + jembatan pesan terketik `WKNative` (`speak_text`, `stop_speak`, unduh APK dengan notifikasi progres), serta vendor lokal terverifikasi SHA-256.
 4. **Asisten AI Hibrida &amp; Offline Assets:** Edge Function `nawak-ai` + *silent fallback* NLU 5 lapis lokal, OCR &amp; pembaca dokumen lokal (*Tesseract.js, PDF.js, Mammoth.js, SheetJS, jsPDF*), dan aset audio/WebP offline.
-5. **Build, Pengujian &amp; Rilis APK Otomatis:** GitHub Actions membangun APK Android (`versionCode = 74`, `versionName = "2.2.3"`) untuk dipublikasikan ke **GitHub Releases**.
+5. **Build, Pengujian &amp; Rilis APK Otomatis:** GitHub Actions membangun APK Android (`versionCode = 75`, `versionName = "2.2.4"`) untuk dipublikasikan ke **GitHub Releases**.
 
 ---
 

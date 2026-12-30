@@ -9,6 +9,14 @@
 > Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
 <details open>
+  <summary><strong>v2.2.4 (VC 75) — Dropdown Global, Fade Navbar & Smooth UI</strong></summary>
+
+  - **Dropdown Global:** Semua dropdown kini memakai chevron rapi di dalam pill dengan ruang kanan aman, teks panjang terpotong ellipsis, dan kolom berdampingan seimbang di layar sempit.
+  - **Fade Navbar:** Scrim bawah navbar diperkuat sampai solid di area gesture, sehingga teks halaman hilang bersih di balik pill navbar pada mode Terang dan Gelap.
+  - **Smooth & Feel Touch:** Perpindahan lima menu, efek tekan, haptic ringan, dan scroll daftar panjang dibuat lebih halus 60fps tanpa blur berat di area scroll, dengan dukungan reduced-motion.
+</details>
+
+<details>
   <summary><strong>v2.2.3 (VC 74) — Hotfix FAB Pill & Pill Bulan Seragam</strong></summary>
 
   - **Hotfix FAB Pill:** Ripple tidak lagi menimpa posisi fixed/absolute tombol Tambah Warga, Catat Bayar, dan Catat Kas (juga tombol melayang NawakAI), sehingga pill tidak melar full-width setelah diklik dan kembali; tetap ramping di pojok kanan bawah.
