@@ -4170,12 +4170,12 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.2.1";
-const APP_VERSION_CODE = 72;
+const APP_VERSION = "v2.2.2";
+const APP_VERSION_CODE = 73;
 const APP_RELEASE_NOTES = [
-  "Pill menu aktif navbar dinamis kini ramping selebar isi ikon dan label saja, rata kiri, tidak lagi kelebaran.",
-  "Good shadow tinted aksen palet kini diterapkan menyeluruh ke kartu, pill, FAB, header, navbar, sheet, dan modal.",
-  "Fading header dibuat transparan dan sempit agar efeknya halus dan tidak terlihat kelebaran."
+  "Splash Screen v3 baru: logo full-body melayang, sapuan tangan pengayom menjadi siluet Vector Dome, enam pill fitur, dan loader empat titik yang halus mengikuti palet dan mode.",
+  "Splash native Android kini transparan bersih dan langsung menyambung ke splash aplikasi tanpa splash ganda.",
+  "Audit-fix UI: tombol dan pill proporsional, shadow lebih halus, fader lembut, navbar tanpa bounce, warna NawakAI mengikuti palet, dan celah composer ditutup."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";
