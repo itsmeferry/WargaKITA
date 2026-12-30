@@ -4053,12 +4053,12 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.1.8";
-const APP_VERSION_CODE = 69;
+const APP_VERSION = "v2.1.9";
+const APP_VERSION_CODE = 70;
 const APP_RELEASE_NOTES = [
-  "Ikon launcher diperbarui memakai icon pack resmi v3, tetap mengikuti palet warna dan mode Gelap/Terang yang dipilih.",
-  "Tersedia 10 palet resmi dalam varian dark dan light, plus ikon monochrome untuk ikon tematik Android 13+.",
-  "Hanya satu ikon launcher yang aktif pada satu waktu, sehingga tidak ada ikon aplikasi ganda."
+  "Tema global Light/Dark disesuaikan: teks semua menu termasuk NawakAI terbaca, navbar bawah berlabel jelas, fading header dan footer halus.",
+  "Tampilan borderless dengan good shadow tinted mengikuti palet, solid tonal anti-lag, blur hanya pada nav dan sheet.",
+  "Sentuhan Material dengan ripple, active scale seragam, target sentuh minimum 48px, dan teks minimum 12px."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";

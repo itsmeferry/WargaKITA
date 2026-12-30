@@ -9,6 +9,14 @@
 > Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
 <details open>
+  <summary><strong>v2.1.9 (VC 70) — Tema Global Light/Dark, Borderless & Touch Material</strong></summary>
+
+  - **Tema Global Light/Dark:** Token palet menjadi sumber tunggal untuk teks dan surface di semua menu termasuk NawakAI, navbar bawah tonal berlabel dengan pill aktif jelas, serta fading header dan footer halus tanpa blur berat.
+  - **Borderless & Good Shadow:** Border global dihapus, pemisah memakai tonal dan spacing, shadow tinted mengikuti aksen palet, kartu solid tonal anti-lag dengan blur hanya pada nav dan sheet.
+  - **Touch Material:** Ripple dan state layer Material, active scale seragam, target sentuh minimum 48px, dan teks minimum 12px agar terbaca di semua palet Terang/Gelap.
+</details>
+
+<details>
   <summary><strong>v2.1.8 (VC 69) — Icon Pack Launcher v3</strong></summary>
 
   - **Icon Pack Launcher v3:** Dua puluh ikon launcher palet dark/light dan ikon monochrome diperbarui memakai icon pack resmi v3 (HD 600dpi), tetap mengikuti palet warna dan mode Gelap/Terang yang dipilih.
