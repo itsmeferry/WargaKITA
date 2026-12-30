@@ -2885,6 +2885,38 @@
     .wk-bottom-scrim{height:calc(52px + var(--wk-inset-bottom));opacity:.55}
     @media(max-width:359px){.wk-bottom-nav{left:10px;right:10px;padding:0 6px;gap:2px}.wk-bottom-nav .wk-nav-item{flex-basis:44px;width:44px}.wk-bottom-nav .wk-nav-item.active{width:auto;padding:0 10px}.wk-bottom-nav .wk-nav-label{font-size:11.5px}}
     @media(prefers-reduced-motion:reduce){.wk-bottom-nav .wk-nav-item,.wk-bottom-nav .wk-nav-label{transition:none}}
+
+    /* Dropdown global, fade navbar, smooth 60fps + feel touch (adaptasi vanilla) */
+    html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+    .scroll-area{scroll-behavior:smooth}
+    button,a,select,[role="button"],[role="tab"],.interactive-card{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .app-select-wrap{position:relative;display:flex;align-items:center;width:100%;min-width:0;flex:1 1 auto}
+    .grid:has(>.app-select-wrap)>*{min-width:0}
+    select{min-width:0;max-width:100%;padding-right:42px !important;appearance:none;-webkit-appearance:none;background-image:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:transform 110ms cubic-bezier(0.2,0,0,1),background-color 180ms ease,opacity 140ms ease}
+    .app-select-wrap>select{width:100%}
+    .app-select-wrap>select:active{transform:scale(0.98)}
+    select:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+    .app-select-chevron{position:absolute;right:16px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:var(--md-sys-color-on-surface-variant);opacity:0.78;pointer-events:none;flex-shrink:0;transition:transform 200ms cubic-bezier(0.22,1,0.36,1)}
+    .app-select-wrap.is-open .app-select-chevron{transform:translateY(-50%) rotate(180deg)}
+    @keyframes wkDropDownIn{from{opacity:0;transform:translate3d(0,-4px,0) scale(0.98)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+    @keyframes wkDropUpIn{from{opacity:0;transform:translate3d(0,4px,0) scale(0.98)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+    .wk-select-menu{animation-duration:200ms;backdrop-filter:none;-webkit-backdrop-filter:none}
+    :root{--wk-nav-clearance:calc(108px + var(--wk-inset-bottom))}
+    .wk-bottom-scrim{height:calc(104px + var(--wk-inset-bottom));opacity:1;z-index:28;pointer-events:none;background:var(--wk-nav-scrim-bg,linear-gradient(to bottom,transparent 0%,rgba(243,246,252,0.55) 30%,rgba(243,246,252,0.92) 55%,rgba(243,246,252,1) 72%,rgba(243,246,252,1) 100%));backdrop-filter:none;-webkit-backdrop-filter:none}
+    html.wk-dark .wk-bottom-scrim{background:var(--wk-nav-scrim-bg,linear-gradient(to bottom,transparent 0%,rgba(4,7,13,0.55) 30%,rgba(4,7,13,0.92) 55%,rgba(4,7,13,1) 72%,rgba(4,7,13,1) 100%))}
+    .wk-bottom-nav{z-index:30;transform:translate3d(0,0,0);backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+    .wk-bottom-nav .wk-nav-item{transition:padding 260ms cubic-bezier(0.22,1,0.36,1),background-color 220ms cubic-bezier(0.22,1,0.36,1),color 180ms cubic-bezier(0.22,1,0.36,1),transform 160ms cubic-bezier(0.22,1,0.36,1)}
+    .wk-bottom-nav .wk-nav-item svg{transform:scale(0.92);transition:transform 220ms cubic-bezier(0.22,1,0.36,1)}
+    .wk-bottom-nav .wk-nav-item.active svg{transform:scale(1)}
+    @keyframes tabEnterSmooth{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+    .scroll-area.fade-in{animation:tabEnterSmooth 220ms cubic-bezier(0.22,1,0.36,1) both;will-change:transform,opacity}
+    .touch-press,button,[role="button"],a.btn-accent,.wk-nav-item{transition:transform 120ms cubic-bezier(0.2,0,0,1),opacity 140ms ease,background-color 180ms ease}
+    .wk-bottom-nav .wk-nav-item{transition:padding 260ms cubic-bezier(0.22,1,0.36,1),background-color 220ms cubic-bezier(0.22,1,0.36,1),color 180ms cubic-bezier(0.22,1,0.36,1),transform 160ms cubic-bezier(0.22,1,0.36,1)}
+    button:active:not(:disabled),[role="button"]:active,a.btn-accent:active,.wk-nav-item:active{transform:scale(0.96)}
+    button.flat-card:active,button.flat-card-sm:active,.interactive-card:active{transform:scale(0.985)}
+    .wk-glass-bar,.wk-nav-rail,.wk-select-backdrop,.wk-select-menu,.flat-card,.flat-card-sm{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+    .list-row-perf{content-visibility:auto;contain-intrinsic-size:auto 88px}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}button:active,[role="button"]:active,.wk-nav-item:active,.app-select-wrap>select:active{transform:none}}
   </style>
   <!-- WargaKITA Splash Screen v3: Full-Body Reveal -> Hand Sweep (60fps GPU) -->
   <style id="wk-splash-style">
@@ -5641,7 +5673,7 @@ function applyMaterialPaletteCSS(isDark) {
       stroke: ${tokens.primaryContainer} !important;
     }
     html .wk-bottom-scrim, html.wk-dark .wk-bottom-scrim {
-      --wk-nav-scrim-bg: linear-gradient(to bottom, ${tokens.bg}00 0%, ${tokens.bg}4d 45%, ${tokens.bg}99 78%, ${tokens.bg}d9 100%) !important;
+      --wk-nav-scrim-bg: linear-gradient(to bottom, ${tokens.bg}00 0%, ${tokens.bg}8c 30%, ${tokens.bg}eb 55%, ${tokens.bg} 72%, ${tokens.bg} 100%) !important;
     }
     html .wk-select-menu, html.wk-dark .wk-select-menu {
       --wk-select-bg: ${isDark ? (tokens.surfaceLow || tokens.surface) + "f2" : (tokens.surface || "#ffffff") + "f5"};
@@ -5853,6 +5885,16 @@ function showConfirmModal({ title = "Konfirmasi Tindakan", message = "Apakah And
   };
 }
 
+function triggerLightHaptic() {
+  try {
+    const now = Date.now();
+    if (now - (window.__wkLastHapticTs || 0) < 90) return;
+    window.__wkLastHapticTs = now;
+    if (navigator.vibrate) navigator.vibrate(8);
+  } catch (_) {}
+}
+window.triggerLightHaptic = triggerLightHaptic;
+
 function openBlurSelectPicker(sel) {
   if (!sel || sel.disabled) return;
   const ex = document.getElementById("wkBlurSelectOverlay");
@@ -5916,6 +5958,8 @@ function openBlurSelectPicker(sel) {
   ov.appendChild(menu);
   document.body.appendChild(ov);
   sel.dataset.wkSelectOpen = "1";
+  if (sel.parentElement) sel.parentElement.classList.add("is-open");
+  triggerLightHaptic();
   window.wkSyncBackState();
 
   const settleMenu = () => {
@@ -5930,6 +5974,7 @@ function openBlurSelectPicker(sel) {
     document.removeEventListener("scroll", onOuterScroll, true);
     window.removeEventListener("resize", onResize);
     delete sel.dataset.wkSelectOpen;
+    if (sel.parentElement) sel.parentElement.classList.remove("is-open");
   };
   const closeMenu = (immediate = false) => {
     if (closed) return;
@@ -5998,6 +6043,7 @@ function openBlurSelectPicker(sel) {
       if (changed) sel.dispatchEvent(new Event("change", { bubbles: true }));
     }
     window.__wkLastBlurSelectTs = Date.now();
+    triggerLightHaptic();
     setTimeout(() => closeMenu(false), 75);
   };
 
@@ -6082,6 +6128,13 @@ if (!window.__wkSelectScrollGuardInit) {
 
 function setupCustomSelectPickers(root = document) {
   root.querySelectorAll("select").forEach(sel => {
+    if (sel.parentNode && !(sel.parentElement && sel.parentElement.classList.contains("app-select-wrap"))) {
+      const wrap = document.createElement("span");
+      wrap.className = "app-select-wrap";
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+      wrap.insertAdjacentHTML("beforeend", '<svg class="app-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+    }
     if (sel.dataset.wkBlurBound) return;
     sel.dataset.wkBlurBound = "1";
     let tStartX = 0, tStartY = 0, tStartTime = 0, tMoved = false, lastTouchEnd = 0, lastTouchOpenTs = 0;
@@ -8998,7 +9051,7 @@ function renderWargaCardsHtml(list) {
     const dobText = r.birth_date ? ` • ${formatBirthDateShort(r.birth_date)}` : "";
     return `
       ${groupHdrHtml}
-      <button type="button" data-view-warga="${r.id}" class="w-full flat-card-sm p-3 flex items-start gap-2.5 text-left hover:border-blue-200 transition ${cardTone}">
+      <button type="button" data-view-warga="${r.id}" class="w-full flat-card-sm list-row-perf p-3 flex items-start gap-2.5 text-left hover:border-blue-200 transition ${cardTone}">
         <div class="w-9 h-9 rounded-full bg-[#eff6ff] text-[#1d4ed8] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${state.wargaSortMode !== "az" && r._kkOrderIdx ? r._kkOrderIdx : (r.full_name || "W").split(" ").map(p => p[0]).slice(0,2).join("")}</div>
         <div class="min-w-0 flex-1 space-y-0.5">
           <div class="flex items-start justify-between gap-2">
@@ -9098,7 +9151,7 @@ function getFilteredKKData() {
 function renderKKCardsHtml(list) {
   if (list.length === 0) return `<div class="flat-card p-6 text-center text-xs text-slate-500 col-span-full">Tidak ada KK ditemukan.</div>`;
   return list.map(h => `
-    <button type="button" data-open-kk="${h.id}" class="w-full flat-card p-3.5 text-left hover:opacity-95 transition space-y-2">
+    <button type="button" data-open-kk="${h.id}" class="w-full flat-card list-row-perf p-3.5 text-left hover:opacity-95 transition space-y-2">
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0 flex-1">
           <p class="text-sm font-semibold text-slate-800 truncate">${escHtml(h.headName)}</p>
@@ -9363,7 +9416,7 @@ function renderCashListItemsHtml(list, perms = getPerms()) {
     const hasReceipt = !!(tx._receiptUrl || state.receiptStore[tx.reference_number] || state.receiptStore[tx.payment_id] || state.receiptStore[tx.id]);
     const rKey = state.receiptStore[tx.reference_number] ? tx.reference_number : (state.receiptStore[tx.payment_id] ? tx.payment_id : tx.id);
     return `
-      <div class="py-3 space-y-1.5">
+      <div class="py-3 space-y-1.5 list-row-perf">
         <div data-view-tx="${escHtml(tx.id)}" class="flex items-start justify-between gap-2.5 cursor-pointer hover:opacity-90 rounded-xl p-1 -m-1 transition">
           <div class="min-w-0 flex-1 space-y-0.5">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -20703,14 +20756,25 @@ function bindScreenEvents() {
     }, { passive: true });
   }
   document.querySelectorAll("[data-nav]").forEach(btn => btn.onclick = () => {
+    const nextTab = btn.getAttribute("data-nav");
+    if (nextTab === state.activeTab && !state.settingsOpen && !state.selectedHouseholdId) return;
     clearTimeout(window.__wkWargaSearchT);
     clearTimeout(window.__wkKkSearchT);
-    state.activeTab = btn.getAttribute("data-nav");
+    triggerLightHaptic();
+    state.activeTab = nextTab;
     state.settingsOpen = false;
     state.settingsSubView = "";
     state.selectedHouseholdId = null;
+    const nav = btn.closest ? btn.closest(".wk-bottom-nav") : null;
+    if (nav) {
+      nav.querySelectorAll(".wk-nav-item").forEach(item => {
+        const active = item.getAttribute("data-nav") === nextTab;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-current", active ? "page" : "false");
+      });
+    }
     triggerNawakContextualTip(state.activeTab);
-    render();
+    requestAnimationFrame(() => render());
   });
   const quickToggleThemeBtn = document.getElementById("quickToggleThemeBtn");
   if (quickToggleThemeBtn) {
