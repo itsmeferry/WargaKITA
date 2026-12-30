@@ -9,6 +9,14 @@
 > Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
 <details open>
+  <summary><strong>v2.2.0 (VC 71) — Navbar Dinamis & Visual Ramping</strong></summary>
+
+  - **Navbar Dinamis:** Menu aktif pada navbar bawah melebar horizontal menampilkan ikon dan label, empat menu lain tampil ikon saja, dengan transisi spring halus dan dukungan reduced-motion.
+  - **Visual Ramping:** Pill sort/search/filter, header Beranda, dan tombol Tambah Warga disesuaikan proporsional tidak lagi raksasa; ikon profil berbentuk bulat.
+  - **Tampilan Bersih:** Teks sapaan dan label Superuser di Beranda serta chip SUPERUSER di Lainnya dihapus.
+</details>
+
+<details>
   <summary><strong>v2.1.9 (VC 70) — Tema Global Light/Dark, Borderless & Touch Material</strong></summary>
 
   - **Tema Global Light/Dark:** Token palet menjadi sumber tunggal untuk teks dan surface di semua menu termasuk NawakAI, navbar bawah tonal berlabel dengan pill aktif jelas, serta fading header dan footer halus tanpa blur berat.

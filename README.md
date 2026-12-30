@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/VERSION-v2.1.9%20%7C%20VC%2070-1d4ed8?style=for-the-badge&amp;labelColor=0F172A" alt="Version v2.1.9 (VC 70)" />
+  <img src="https://img.shields.io/badge/VERSION-v2.2.0%20%7C%20VC%2071-1d4ed8?style=for-the-badge&amp;labelColor=0F172A" alt="Version v2.2.0 (VC 71)" />
   <img src="https://img.shields.io/badge/ANDROID-17%20%7C%20API%2037-1d3d61?style=for-the-badge&amp;labelColor=0F172A" alt="Android 17 API 37" />
   <img src="https://img.shields.io/badge/DESIGN-MATERIAL%203%20%E2%80%A2%2010%20PALET-0284c7?style=for-the-badge&amp;labelColor=0F172A" alt="Material 3 Expressive 10 Palet" />
   <img src="https://img.shields.io/badge/PLATFORM-ANDROID%20%2B%20WEB%20PWA-2563eb?style=for-the-badge&amp;labelColor=0F172A" alt="Android and Web PWA" />
@@ -40,13 +40,15 @@
 
 <p align="center"><img src="docs/branding/readme/tagline-card.svg" alt="4 Pilar WargaKITA" width="100%" /></p>
 
-### Rilis Terbaru — v2.1.9 (VC 70)
-- **Tema Global Light/Dark:** Token palet menjadi sumber tunggal teks dan surface semua menu termasuk NawakAI, navbar bawah tonal berlabel dengan pill aktif jelas, serta fading header dan footer halus tanpa blur berat.
-- **Borderless & Good Shadow:** Border global dihapus, shadow tinted mengikuti aksen palet, kartu solid tonal anti-lag dengan blur hanya pada nav dan sheet.
-- **Touch Material:** Ripple dan state layer Material, active scale seragam, target sentuh minimum 48px, dan teks minimum 12px.
+### Rilis Terbaru — v2.2.0 (VC 71)
+- **Navbar Dinamis:** Menu aktif navbar bawah melebar menampilkan ikon dan label, menu lain ikon saja, berpindah dengan transisi spring halus.
+- **Visual Ramping:** Pill, header Beranda, dan tombol Tambah Warga proporsional; ikon profil bulat.
+- **Tampilan Bersih:** Teks sapaan dan label Superuser di Beranda dihapus.
 
 <details>
-<summary><strong>Lihat ringkasan rilis sebelumnya (v2.0.0 – v2.1.8)</strong></summary>
+<summary><strong>Lihat ringkasan rilis sebelumnya (v2.0.0 – v2.1.9)</strong></summary>
+
+- **v2.1.9 (VC 70):** Tema global Light/Dark, borderless good shadow tinted, touch Material ripple dan teks minimum 12px.
 
 - **v2.1.8 (VC 69):** Icon pack launcher v3 untuk 10 palet dark/light plus monochrome, satu alias aktif, dan toast sinkron tema.
 
@@ -259,7 +261,7 @@
 2. **Backend Express &amp; WebSocket (`server.ts` + Supabase Realtime):** Kanal WebSocket `/ws` dan saluran `wk_realtime_dashboard_<tenantId>_v1` untuk siaran info lingkungan serta sinyal pembaruan APK real-time.
 3. **WebView Origin Bridge &amp; Updater APK Native:** `WebViewAssetLoader` + jembatan pesan terketik `WKNative` (`speak_text`, `stop_speak`, unduh APK dengan notifikasi progres), serta vendor lokal terverifikasi SHA-256.
 4. **Asisten AI Hibrida &amp; Offline Assets:** Edge Function `nawak-ai` + *silent fallback* NLU 5 lapis lokal, OCR &amp; pembaca dokumen lokal (*Tesseract.js, PDF.js, Mammoth.js, SheetJS, jsPDF*), dan aset audio/WebP offline.
-5. **Build, Pengujian &amp; Rilis APK Otomatis:** GitHub Actions membangun APK Android (`versionCode = 70`, `versionName = "2.1.9"`) untuk dipublikasikan ke **GitHub Releases**.
+5. **Build, Pengujian &amp; Rilis APK Otomatis:** GitHub Actions membangun APK Android (`versionCode = 71`, `versionName = "2.2.0"`) untuk dipublikasikan ke **GitHub Releases**.
 
 ---
 
