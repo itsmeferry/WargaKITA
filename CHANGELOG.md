@@ -9,6 +9,14 @@
 > Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
 <details open>
+  <summary><strong>v2.2.2 (VC 73) — Splash Screen v3 & Audit-Fix UI</strong></summary>
+
+  - **Splash Screen v3:** Logo full-body melayang tanpa kotak dan orbit, tokoh tengah muncul lebih dulu, tokoh kiri-kanan menyusul, tangan pengayom menyapu menjadi siluet Vector Dome, lalu enam pill fitur meluncur bergantian dengan loader empat titik; animasi 60fps GPU-only mengikuti palet dan mode Gelap/Terang.
+  - **Handoff Native Android 12+:** Ikon splash sistem transparan bersih dengan latar mengikuti mode, langsung masuk ke splash aplikasi tanpa jeda atau splash ganda.
+  - **Audit-Fix UI:** Tombol dan pill kembali proporsional, shadow massal dan siku dimatikan, fader dilembutkan, navbar tanpa bounce, warna NawakAI mengikuti palet, dan celah composer ditutup.
+</details>
+
+<details>
   <summary><strong>v2.2.1 (VC 72) — Navbar Ramping, Good Shadow & Fading Header</strong></summary>
 
   - **Navbar Ramping:** Pill menu aktif navbar dinamis kini selebar isi ikon dan label saja dengan posisi rata kiri, tidak lagi kelebaran memenuhi sisa bar; empat menu lain tampil ikon saja tersebar proporsional.
