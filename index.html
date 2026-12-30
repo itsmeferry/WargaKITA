@@ -1616,16 +1616,15 @@
       border-radius: 18px;
       font-size: 11.4px;
       line-height: 1.38;
-      background: #ffffff;
-      color: #0f172a;
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--color-text);
       border: 0;
       box-shadow: var(--wk-shadow-soft);
       animation: nawakBubbleFloat 3.4s ease-in-out infinite;
     }
     html.wk-dark .nawak-bubble-card {
-      background: #182540 !important;
-      color: #f1f5f9 !important;
-      border-color: rgba(255, 255, 255, 0.14) !important;
+      background: var(--md-sys-color-surface-container-high) !important;
+      color: var(--color-text) !important;
       box-shadow: var(--wk-shadow-soft);
     }
     .nawak-bubble-text {
@@ -1639,8 +1638,11 @@
       position: absolute;
       top: 6px;
       right: 6px;
-      width: 16px;
-      height: 16px;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      min-height: 22px;
+      flex-shrink: 0;
       border-radius: 9999px;
       padding: 0;
       border: 0;
@@ -1654,9 +1656,10 @@
       color: #64748b;
     }
     html.wk-dark .nawak-bubble-close {
-      background: rgba(255, 255, 255, 0.12);
-      color: #cbd5e1;
+      background: var(--md-sys-color-surface-container-highest);
+      color: var(--color-text);
     }
+    .nawak-bubble-close::after { content: ""; position: absolute; inset: -6px; }
     .nawak-bubble-close:active { transform: scale(0.9); }
     .nawak-bubble.tail-right .nawak-bubble-card { border-bottom-right-radius: 6px; }
     .nawak-bubble.tail-left .nawak-bubble-card { border-bottom-left-radius: 6px; }
@@ -1666,12 +1669,12 @@
       top: var(--nw-tail-top, 50%);
       width: 10px;
       height: 10px;
-      background: #ffffff;
+      background: var(--md-sys-color-surface-container-high);
       transform: translateY(-50%) rotate(45deg);
       border-radius: 1.5px;
     }
     html.wk-dark .nawak-bubble-card::before {
-      background: #182540;
+      background: var(--md-sys-color-surface-container-high);
     }
     .nawak-bubble.tail-right .nawak-bubble-card::before {
       right: -5px;
@@ -1793,25 +1796,26 @@
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
-      bottom: 72px;
+      bottom: calc(78px + var(--wk-inset-bottom));
       z-index: 35;
       width: 34px;
       height: 34px;
+      min-width: 34px;
+      min-height: 34px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.94);
-      color: #0f172a;
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--color-text);
       border: 0;
       box-shadow: var(--wk-shadow-soft);
       transition: opacity 180ms ease, transform 160ms ease;
       cursor: pointer;
     }
     html.wk-dark .nawak-scroll-bottom-btn {
-      background: #16223a;
-      color: #f8fafc;
-      border-color: rgba(255, 255, 255, 0.14);
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--color-text);
       box-shadow: var(--wk-shadow-soft);
     }
     .nawak-scroll-bottom-btn:active { transform: translateX(-50%) scale(0.9) !important; }
@@ -2010,7 +2014,7 @@
     }
     #nawakChatScroll {
       padding-top: 68px !important;
-      padding-bottom: 92px !important;
+      padding-bottom: 112px !important;
     }
     .nawak-sheet-handle {
       position: absolute;
@@ -2121,9 +2125,9 @@
     html.wk-dark .nawak-header-scrim #nawakClearBtn,
     html.wk-dark .nawak-header-scrim #closeModalBtn,
     html.wk-dark .nawak-header-scrim .nawak-header-pill {
-      background: #16223a !important;
+      background: var(--ng-ctrl-bg) !important;
       border: 0;
-      color: #f8fafc !important;
+      color: var(--ng-text) !important;
       box-shadow: var(--wk-shadow-soft);
     }
     #nawakComposerArea,
@@ -2133,9 +2137,9 @@
       right: 0;
       bottom: 0;
       z-index: 30;
-      padding: 0 16px max(12px, var(--wk-inset-bottom));
+      padding: 10px 16px max(12px, var(--wk-inset-bottom));
       pointer-events: none;
-      background: transparent !important;
+      background: linear-gradient(to bottom, transparent 0%, var(--wk-sheet-bg) 26%, var(--wk-sheet-bg) 100%) !important;
       border: 0 !important;
       border-top: 0 !important;
       backdrop-filter: none !important;
@@ -2166,9 +2170,9 @@
       transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
     }
     html.wk-dark .nawak-plus-detached {
-      background: #16223a;
+      background: var(--ng-ctrl-bg);
       border: 0;
-      color: #f8fafc;
+      color: var(--ng-text);
       box-shadow: var(--wk-shadow-soft);
     }
     .nawak-plus-detached:active { transform: scale(0.94); }
@@ -2189,7 +2193,7 @@
       transition: border-color 180ms ease, background 180ms ease;
     }
     html.wk-dark .nawak-composer-capsule {
-      background: #16223a;
+      background: var(--ng-ctrl-bg);
       border: 0;
       box-shadow: var(--wk-shadow-soft);
     }
@@ -2458,8 +2462,7 @@
       -webkit-backdrop-filter: none;
     }
     html.wk-dark .nawak-attach-popover {
-      background: #16223a;
-      border-color: rgba(255, 255, 255, 0.14);
+      background: var(--ng-ctrl-bg);
       box-shadow: var(--wk-shadow-raised);
     }
     .nawak-attach-popover.is-hidden,
@@ -2784,13 +2787,15 @@
 
     /* Tema global tahap 2: borderless, good shadow tinted, solid tonal, anti-lag */
     :root{
-      --wk-shadow-soft:0 10px 28px rgba(29,78,216,.13),0 2px 8px rgba(29,78,216,.07);
-      --wk-shadow-raised:0 16px 38px rgba(29,78,216,.16),0 3px 10px rgba(29,78,216,.08);
+      --wk-shadow-soft:0 4px 14px rgba(29,78,216,.08),0 1px 4px rgba(0,0,0,.06);
+      --wk-shadow-raised:0 10px 26px rgba(29,78,216,.11),0 2px 8px rgba(0,0,0,.09);
+      --wk-nav-shadow:0 8px 24px rgba(0,0,0,.10),0 2px 6px rgba(29,78,216,.09);
       --shadow-card:var(--wk-shadow-soft);
     }
     html.wk-dark{
-      --wk-shadow-soft:0 10px 28px rgba(0,0,0,.34),0 2px 8px rgba(0,0,0,.22);
-      --wk-shadow-raised:0 16px 38px rgba(0,0,0,.42),0 3px 10px rgba(0,0,0,.26);
+      --wk-shadow-soft:0 4px 14px rgba(0,0,0,.22),0 1px 4px rgba(0,0,0,.22);
+      --wk-shadow-raised:0 10px 26px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.28);
+      --wk-nav-shadow:0 8px 24px rgba(0,0,0,.32),0 2px 6px rgba(0,0,0,.16);
       --shadow-card:var(--wk-shadow-soft);
     }
     .flat-card,.flat-card-sm,.m3-tonal-surface,.m3-hero-tonal,.m3-primary-card,.wk-bento-tile,.wk-header-pill,.wk-count-pill,.wk-hero-loc-chip,.wk-approval-card,.wk-pending-pill,.wk-arrears-box,.wk-arrears-year-card,.nawak-bubble-card,.nawak-home-card,.nawak-attach-popover,.wk-select-menu,.wk-blur-sheet,.wk-bottom-sheet,.app-shell{
@@ -2828,8 +2833,8 @@
       -webkit-tap-highlight-color:transparent;touch-action:manipulation;
       transition:transform 160ms var(--motion-spring),opacity 140ms ease;
     }
-    button,[role="button"]{min-height:48px}
-    .wk-nav-item,.fab-btn,.wk-header-pill-btn,.wk-gear-pill-btn,.wk-back-pill-btn,.wk-notif-dismiss-btn,.nawak-float-btn,.nawak-scroll-bottom-btn,.nawak-carousel-btn{min-width:48px;min-height:48px}
+    /* Audit-fix: tanpa min-height global; kontrol utama proporsional per komponen
+       (navbar 44, header/back 38, gear 40, FAB 42, scroll-bottom 34, float 52) */
     .fab-btn{width:56px;height:56px}
     button:active,[role="button"]:active,a.btn-accent:active,.wk-nav-item:active{transform:scale(.97)}
     @media (hover:hover){
@@ -2848,13 +2853,8 @@
       .wk-ripple{display:none}
     }
     /* Revisi visual: navbar dinamis + pill/header/FAB ramping, disesuaikan aplikasi resmi */
-    :root{--wk-nav-clearance:calc(58px + 12px + var(--wk-inset-bottom) + 16px)}
-    .wk-bottom-nav{height:58px;padding:5px;gap:4px;left:12px;right:12px;bottom:calc(10px + var(--wk-inset-bottom));max-width:560px;margin:0 auto}
-    .wk-bottom-nav .wk-nav-item{flex:0 0 48px;min-width:48px;min-height:48px;height:48px;flex-direction:row;gap:0;padding:0;border-radius:9999px;transition:flex-grow 480ms cubic-bezier(.22,1.25,.36,1),background-color 300ms ease,color 220ms ease,transform 160ms var(--motion-spring)}
-    .wk-bottom-nav .wk-nav-item.active{flex:1 1 auto;height:48px;padding:0 14px;gap:0}
-    .wk-bottom-nav .wk-nav-item svg,.wk-bottom-nav .wk-nav-item.active svg{width:21px;height:21px}
-    .wk-bottom-nav .wk-nav-label{font-size:12px;max-width:0;opacity:0;overflow:hidden;transform:translate3d(-5px,0,0);transition:max-width 480ms cubic-bezier(.22,1.25,.36,1),opacity 220ms ease,transform 380ms cubic-bezier(.22,1,.36,1),margin-left 480ms cubic-bezier(.22,1.25,.36,1)}
-    .wk-bottom-nav .wk-nav-item.active .wk-nav-label{max-width:88px;opacity:1;margin-left:7px;transform:translate3d(0,0,0);transition-delay:0s,.12s,.08s,0s}
+    :root{--wk-nav-clearance:calc(60px + 16px + var(--wk-inset-bottom) + 20px)}
+    /* navbar: aturan final ada di blok audit-fix di bawah (60px dock, 44px pill, tanpa bounce) */
     .scroll-area.fade-in ~ .wk-bottom-nav .wk-nav-item.active{animation:none}
     .wk-header-pill{padding:3px;gap:2px}
     .wk-header-pill-btn{min-width:38px;min-height:38px;width:38px;height:38px}
@@ -2863,20 +2863,26 @@
     button.h-8{min-height:32px}button.h-9{min-height:36px}button.h-10{min-height:40px}button.h-11{min-height:44px}
     .fab-btn{width:auto;height:42px;min-height:42px;padding:0 16px;bottom:calc(76px + var(--wk-inset-bottom));right:14px;font-size:12.5px;border-radius:9999px}
     .app-shell.mobile-mode .fab-btn{bottom:calc(76px + var(--wk-inset-bottom));right:14px}
-    @media(max-width:359px){.wk-bottom-nav{left:10px;right:10px;height:56px;padding:4px;gap:2px}.wk-bottom-nav .wk-nav-item{flex-basis:44px;min-width:44px;height:48px}.wk-bottom-nav .wk-nav-item.active{padding:0 10px}.wk-bottom-nav .wk-nav-label{font-size:11.5px}}
-    @media(prefers-reduced-motion:reduce){.wk-bottom-nav .wk-nav-item,.wk-bottom-nav .wk-nav-label{transition:none}}
+    /* media navbar kecil + reduced-motion: di blok audit-fix di bawah */
 
-    /* Perbaikan navbar ramping rata kiri + good shadow menyeluruh + fading header transparan sempit */
-    .wk-bottom-nav{justify-content:space-between}
-    .wk-bottom-nav .wk-nav-item{flex:0 0 48px;justify-content:center}
-    .wk-bottom-nav .wk-nav-item.active{flex:0 0 auto;justify-content:flex-start;padding:0 16px 0 14px;box-shadow:var(--wk-shadow-soft)}
-    .flat-card,.flat-card-sm,.m3-tonal-surface,.m3-hero-tonal,.m3-primary-card,.wk-glass-card,.wk-bento-tile,.wk-kpi-box,.wk-approval-card,.wk-arrears-box,.wk-arrears-year-card,.nawak-bubble-card,.nawak-home-card,.nawak-doc-card,.nawak-md-card,.nawak-process-box,.wk-header-pill,.wk-count-pill,.wk-month-pill,.wk-hero-loc-chip,.wk-pending-pill,.btn-accent,.fab-btn{box-shadow:var(--wk-shadow-soft)}
-    .wk-select-menu,.wk-bottom-sheet,.wk-blur-sheet,.nawak-attach-popover,.nawak-gemini-modal,.wk-bottom-nav{box-shadow:var(--wk-shadow-raised)}
+    /* Audit-fix: navbar ala Nashira (tanpa bounce/reflow flex), good shadow tertib, fader ramping */
+    .wk-bottom-nav{height:60px;padding:0 8px;gap:4px;max-width:412px;left:12px;right:12px;bottom:calc(10px + var(--wk-inset-bottom));border-radius:999px;display:flex;align-items:center;justify-content:space-between;border:0;box-shadow:var(--wk-nav-shadow);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2)}
+    .wk-bottom-nav .wk-nav-item{height:44px;min-height:44px;min-width:44px;width:44px;padding:0;flex:0 0 auto;flex-direction:row;gap:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:transparent;box-shadow:none;transition:padding 240ms cubic-bezier(0.22,1,0.36,1),background-color 220ms ease-out,color 180ms ease-out,transform 160ms ease-out}
+    .wk-bottom-nav .wk-nav-item.active{width:auto;height:44px;min-height:44px;padding:0 14px;gap:7px;flex:0 0 auto;flex-shrink:0;justify-content:flex-start;box-shadow:none !important}
+    html.wk-nav-follow-theme .wk-bottom-nav .wk-nav-item.active{background:var(--wk-nav-active);color:var(--wk-nav-active-text);box-shadow:none !important}
+    .wk-bottom-nav .wk-nav-item svg,.wk-bottom-nav .wk-nav-item.active svg{width:20px;height:20px}
+    .wk-bottom-nav .wk-nav-label{font-size:12.5px;font-weight:600;letter-spacing:0.01em;line-height:1;white-space:nowrap;max-width:0;opacity:0;overflow:hidden;margin:0;pointer-events:none;transform:translate3d(-4px,0,0);transition:max-width 240ms cubic-bezier(0.22,1,0.36,1),opacity 180ms ease-out,transform 220ms cubic-bezier(0.22,1,0.36,1)}
+    .wk-bottom-nav .wk-nav-item.active .wk-nav-label{max-width:84px;opacity:1;margin-left:0;transform:translate3d(0,0,0)}
+    .flat-card,.m3-hero-tonal,.m3-primary-card,.wk-bento-tile,.nawak-bubble-card,.nawak-home-card,.nawak-doc-card,.nawak-md-card,.wk-header-pill,.fab-btn{box-shadow:var(--wk-shadow-soft)}
+    .flat-card-sm,.wk-kpi-box,.wk-arrears-box,.wk-arrears-year-card,.wk-approval-card,.wk-count-pill,.wk-month-pill,.wk-hero-loc-chip,.wk-pending-pill,.nawak-process-box,.btn-accent{box-shadow:none !important}
+    .wk-select-menu,.wk-bottom-sheet,.wk-blur-sheet,.nawak-attach-popover,.nawak-gemini-modal{box-shadow:var(--wk-shadow-raised)}
+    #editKKNumberBtn{display:inline-flex;align-items:center;justify-content:center;height:28px;min-height:0;padding:0 10px;border-radius:9999px;border:0;box-shadow:none;background:var(--md-primary-container);color:var(--md-on-primary-container);font-size:11px;font-weight:600;line-height:1;white-space:nowrap;flex-shrink:0}
     .wk-sticky-header{background:transparent;box-shadow:none}
-    .wk-sticky-header.is-scrolled{background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-    .wk-sticky-header::after{bottom:-14px;height:14px;background:linear-gradient(to bottom,var(--wk-fade-mid,transparent) 0%,transparent 100%);opacity:.55}
-    .wk-bottom-scrim{height:calc(72px + var(--wk-inset-bottom));opacity:.7}
-    @media(max-width:359px){.wk-bottom-nav .wk-nav-item{flex-basis:44px}.wk-bottom-nav .wk-nav-item.active{flex:0 0 auto;padding:0 12px 0 11px}}
+    .wk-sticky-header.is-scrolled{background:linear-gradient(to bottom,var(--wk-fade-solid) 0%,var(--wk-fade-mid) 100%);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+    .wk-sticky-header::after{bottom:-10px;height:10px;background:linear-gradient(to bottom,var(--wk-fade-mid,transparent) 0%,transparent 100%);opacity:.45}
+    .wk-bottom-scrim{height:calc(52px + var(--wk-inset-bottom));opacity:.55}
+    @media(max-width:359px){.wk-bottom-nav{left:10px;right:10px;padding:0 6px;gap:2px}.wk-bottom-nav .wk-nav-item{flex-basis:44px;width:44px}.wk-bottom-nav .wk-nav-item.active{width:auto;padding:0 10px}.wk-bottom-nav .wk-nav-label{font-size:11.5px}}
+    @media(prefers-reduced-motion:reduce){.wk-bottom-nav .wk-nav-item,.wk-bottom-nav .wk-nav-label{transition:none}}
   </style>
   <!-- WargaKITA Splash Screen v3: Full-Body Reveal -> Hand Sweep (60fps GPU) -->
   <style id="wk-splash-style">
@@ -5406,12 +5412,12 @@ function applyMaterialPaletteCSS(isDark) {
       --wk-nav-inactive: ${tokens.navInactive || tokens.text} !important;
       --wk-nav-active: ${tokens.navActive || tokens.accent} !important;
       --wk-nav-active-text: ${tokens.navActiveText || tokens.onPrimary} !important;
-      --wk-nav-shadow: 0 14px 34px ${tokens.accent}33, 0 3px 10px ${tokens.accent}1f !important;
-      --wk-shadow-soft: 0 10px 28px ${tokens.accent}21, 0 2px 8px ${tokens.accent}12 !important;
-      --wk-shadow-raised: 0 16px 38px ${tokens.accent}29, 0 3px 10px ${tokens.accent}14 !important;
+      --wk-nav-shadow: 0 8px 24px rgba(0,0,0,${isDark ? "0.32" : "0.10"}), 0 2px 6px ${tokens.accent}16 !important;
+      --wk-shadow-soft: 0 4px 14px ${tokens.accent}14, 0 1px 4px rgba(0,0,0,${isDark ? "0.22" : "0.06"}) !important;
+      --wk-shadow-raised: 0 10px 26px ${tokens.accent}1c, 0 2px 8px rgba(0,0,0,${isDark ? "0.28" : "0.09"}) !important;
       --shadow-card: var(--wk-shadow-soft) !important;
       --wk-fade-solid: ${tokens.bg} !important;
-      --wk-fade-mid: ${tokens.bg}f0 !important;
+      --wk-fade-mid: ${tokens.bg}b8 !important;
       --wk-fade-clear: ${tokens.bg}00 !important;
       --wk-glass-bar-bg: ${glassBarBg} !important;
       --wk-glass-card-bg: ${glassCardBg} !important;
@@ -5518,7 +5524,7 @@ function applyMaterialPaletteCSS(isDark) {
       stroke: ${tokens.primaryContainer} !important;
     }
     html .wk-bottom-scrim, html.wk-dark .wk-bottom-scrim {
-      --wk-nav-scrim-bg: linear-gradient(to bottom, ${tokens.bg}00 0%, ${tokens.bg}8c 52%, ${tokens.bg}e6 82%, ${tokens.bg} 100%) !important;
+      --wk-nav-scrim-bg: linear-gradient(to bottom, ${tokens.bg}00 0%, ${tokens.bg}4d 45%, ${tokens.bg}99 78%, ${tokens.bg}d9 100%) !important;
     }
     html .wk-select-menu, html.wk-dark .wk-select-menu {
       --wk-select-bg: ${isDark ? (tokens.surfaceLow || tokens.surface) + "f2" : (tokens.surface || "#ffffff") + "f5"};
@@ -9106,7 +9112,7 @@ function renderHouseholdDetail(householdId) {
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-slate-400 font-medium truncate"><strong class="font-mono text-slate-800">${formatKKDisplay(h, perms.canUnmaskNik)}</strong></span>
-            ${["developer_admin","pak_rt","wakil_rt"].includes(state.profile?.role) ? `<button id="editKKNumberBtn" data-kk-id="${h.id}" type="button" class="px-2 py-0.5 rounded-lg bg-[#eff6ff] border border-blue-200 text-[#1d4ed8] text-[10px] font-bold shrink-0">Edit No. KK</button>` : ""}
+            ${["developer_admin","pak_rt","wakil_rt"].includes(state.profile?.role) ? `<button id="editKKNumberBtn" data-kk-id="${h.id}" type="button" class="shrink-0">Edit No. KK</button>` : ""}
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             ${isDeceasedHousehold(h, members) ? `<span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold wk-badge-deceased">Meninggal Dunia</span>` : ""}
