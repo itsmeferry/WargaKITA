@@ -4204,11 +4204,12 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.2.3";
-const APP_VERSION_CODE = 74;
+const APP_VERSION = "v2.2.4";
+const APP_VERSION_CODE = 75;
 const APP_RELEASE_NOTES = [
-  "Hotfix tombol Tambah Warga, Catat Bayar, dan Catat Kas: pill FAB tidak lagi melar selebar layar setelah diklik dan kembali, tetap ramping di pojok kanan bawah.",
-  "Pill bulan kini seragam ukuran dan posisinya di menu Data KK & Iuran dan Kas RT, selalu di pojok kanan atas sejajar judul."
+  "Semua dropdown kini rapi: ikon panah selalu di dalam pill dan teks panjang terpotong halus tanpa menabrak ikon.",
+  "Fade bawah navbar diperkuat, teks halaman hilang bersih di balik pill navbar sampai area gesture.",
+  "Perpindahan menu dan scroll daftar panjang lebih halus, dengan efek tekan dan getaran ringan yang nyaman disentuh."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";
