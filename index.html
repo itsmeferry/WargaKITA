@@ -2820,6 +2820,33 @@
     [class*="divide-"]>:not([hidden])~:not([hidden]){border-top-width:0 !important;border-bottom-width:0 !important}
     .border,.border-t,.border-b,.border-l,.border-r,[class*="border-slate"],[class*="border-blue"],[class*="border-emerald"],[class*="border-rose"],[class*="border-amber"],[class*="border-orange"],[class*="border-indigo"],[class*="border-sky"]{border-width:0 !important}
     .nawak-bubble-card::before{display:none}
+
+    /* Tema global tahap 3: touch feel Material, ripple/state layer, teks minimum, GPU */
+    :root{--wk-state-layer:rgba(29,78,216,.10);--wk-ripple:rgba(29,78,216,.18)}
+    html.wk-dark{--wk-state-layer:rgba(255,255,255,.10);--wk-ripple:rgba(255,255,255,.20)}
+    button,[role="button"],a.btn-accent,.wk-nav-item{
+      -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+      transition:transform 160ms var(--motion-spring),opacity 140ms ease;
+    }
+    button,[role="button"]{min-height:48px}
+    .wk-nav-item,.fab-btn,.wk-header-pill-btn,.wk-gear-pill-btn,.wk-back-pill-btn,.wk-notif-dismiss-btn,.nawak-float-btn,.nawak-scroll-bottom-btn,.nawak-carousel-btn{min-width:48px;min-height:48px}
+    .fab-btn{width:56px;height:56px}
+    button:active,[role="button"]:active,a.btn-accent:active,.wk-nav-item:active{transform:scale(.97)}
+    @media (hover:hover){
+      button:hover,[role="button"]:hover{box-shadow:inset 0 0 0 999px var(--wk-state-layer)}
+    }
+    button:focus-visible,[role="button"]:focus-visible,a:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+    .wk-ripple-host{position:relative;overflow:hidden}
+    .wk-ripple{position:absolute;border-radius:999px;background:var(--wk-ripple);pointer-events:none;transform:scale(0);opacity:.55;will-change:transform,opacity;z-index:0}
+    /* Teks minimum: body 12px, label 11px hanya badge/pill span */
+    .text-\[9px\],.text-\[9\.5px\],.text-\[10px\],.text-\[10\.5px\],.text-\[11px\],.text-\[11\.5px\]{font-size:12px !important;line-height:1.35}
+    span.rounded-full.text-\[9px\],span.rounded-full.text-\[9\.5px\],span.rounded-full.text-\[10px\],span.rounded-full.text-\[10\.5px\],span.rounded-full.text-\[11px\],span.rounded-full.text-\[11\.5px\]{font-size:11px !important}
+    .wk-bottom-nav .wk-nav-label{font-size:11px}
+    @media (prefers-reduced-motion:reduce){
+      button,[role="button"],a.btn-accent,.wk-nav-item{transition:none}
+      button:active,[role="button"]:active,a.btn-accent:active,.wk-nav-item:active{transform:none}
+      .wk-ripple{display:none}
+    }
   </style>
   <!-- WargaKITA Splash Screen: Fondasi Kebersamaan (Fresh Light, 3.4s) -->
   <style id="wk-splash-style">
@@ -21450,5 +21477,35 @@ document.addEventListener("pointerdown", () => {
 }, { once: true, passive: true });
 
 </script>
+
+  <script>
+  /* Tema global tahap 3: ripple Material (transform/opacity saja, GPU) */
+  (function(){
+    if (window.__wkRippleInstalled) return; window.__wkRippleInstalled = true;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+    document.addEventListener('pointerdown', function(e){
+      var host = e.target && e.target.closest ? e.target.closest('button,[role="button"],a.btn-accent,.wk-nav-item') : null;
+      if (!host || host.disabled) return;
+      var rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      host.classList.add('wk-ripple-host');
+      var size = Math.max(rect.width, rect.height) * 2;
+      var span = document.createElement('span');
+      span.className = 'wk-ripple';
+      span.style.width = span.style.height = size + 'px';
+      span.style.left = ((e.clientX - rect.left) - size / 2) + 'px';
+      span.style.top = ((e.clientY - rect.top) - size / 2) + 'px';
+      host.appendChild(span);
+      var anim = span.animate(
+        [{ transform: 'scale(0)', opacity: 0.55 }, { transform: 'scale(1)', opacity: 0 }],
+        { duration: 420, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+      );
+      var done = function(){ if (span.parentNode) span.parentNode.removeChild(span); };
+      if (anim && anim.finished && anim.finished.then) anim.finished.then(done, done);
+      else setTimeout(done, 460);
+    }, { passive: true });
+  })();
+  </script>
 </body>
 </html>
