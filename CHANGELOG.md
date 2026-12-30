@@ -9,6 +9,14 @@
 > Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
 <details open>
+  <summary><strong>v2.1.8 (VC 69) — Icon Pack Launcher v3</strong></summary>
+
+  - **Icon Pack Launcher v3:** Dua puluh ikon launcher palet dark/light dan ikon monochrome diperbarui memakai icon pack resmi v3 (HD 600dpi), tetap mengikuti palet warna dan mode Gelap/Terang yang dipilih.
+  - **Satu Ikon Launcher:** Dua puluh activity-alias dengan hanya satu alias aktif dipertahankan, sehingga perubahan ikon tidak membuat ikon aplikasi ganda di layar utama.
+  - **Sinkron Tema:** Pemilihan palet dan toggle mode tetap memperbarui ikon melalui bridge native terallowlist, disertai toast ringkas bahwa perubahan terlihat di layar utama.
+</details>
+
+<details>
   <summary><strong>v2.1.7 (VC 68) — Dynamic Launcher Icon Mengikuti Palet & Mode Tema</strong></summary>
 
   - **Dynamic Launcher Icon:** Ikon aplikasi di layar utama kini otomatis mengikuti palet warna dan mode Gelap/Terang yang dipilih, dengan 10 palet resmi dalam varian dark dan light serta ikon monochrome untuk ikon tematik Android 13+.
