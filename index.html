@@ -736,8 +736,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: space-between;
+      width: 178px;
+      min-width: 178px;
       height: 36px;
-      min-width: 176px;
       padding: 0 8px;
       border-radius: 9999px;
       font-size: 12.5px;
@@ -2841,7 +2842,8 @@
       button:hover,[role="button"]:hover{box-shadow:inset 0 0 0 999px var(--wk-state-layer)}
     }
     button:focus-visible,[role="button"]:focus-visible,a:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
-    .wk-ripple-host{position:relative;overflow:hidden}
+    .wk-ripple-host:not(.fab-btn):not(.nawak-float-btn):not(.nawak-scroll-bottom-btn):not(.nawak-bubble-close){position:relative}
+    .wk-ripple-host{overflow:hidden}
     .wk-ripple{position:absolute;border-radius:999px;background:var(--wk-ripple);pointer-events:none;transform:scale(0);opacity:.55;will-change:transform,opacity;z-index:0}
     /* Teks minimum: body 12px, label 11px hanya badge/pill span */
     .text-\[9px\],.text-\[9\.5px\],.text-\[10px\],.text-\[10\.5px\],.text-\[11px\],.text-\[11\.5px\]{font-size:12px !important;line-height:1.35}
@@ -2861,7 +2863,7 @@
     .wk-gear-pill-btn{min-width:40px;min-height:40px;height:40px;padding:0 11px}
     .wk-back-pill-btn{min-width:38px;min-height:38px;width:38px;height:38px}
     button.h-8{min-height:32px}button.h-9{min-height:36px}button.h-10{min-height:40px}button.h-11{min-height:44px}
-    .fab-btn{width:auto;height:42px;min-height:42px;padding:0 16px;bottom:calc(76px + var(--wk-inset-bottom));right:14px;font-size:12.5px;border-radius:9999px}
+    .fab-btn{width:auto !important;display:inline-flex !important;height:42px;min-height:42px;padding:0 16px;bottom:calc(76px + var(--wk-inset-bottom));right:14px;font-size:12.5px;border-radius:9999px}
     .app-shell.mobile-mode .fab-btn{bottom:calc(76px + var(--wk-inset-bottom));right:14px}
     /* media navbar kecil + reduced-motion: di blok audit-fix di bawah */
 
@@ -4170,12 +4172,11 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.2.2";
-const APP_VERSION_CODE = 73;
+const APP_VERSION = "v2.2.3";
+const APP_VERSION_CODE = 74;
 const APP_RELEASE_NOTES = [
-  "Splash Screen v3 baru: logo full-body melayang, sapuan tangan pengayom menjadi siluet Vector Dome, enam pill fitur, dan loader empat titik yang halus mengikuti palet dan mode.",
-  "Splash native Android kini transparan bersih dan langsung menyambung ke splash aplikasi tanpa splash ganda.",
-  "Audit-fix UI: tombol dan pill proporsional, shadow lebih halus, fader lembut, navbar tanpa bounce, warna NawakAI mengikuti palet, dan celah composer ditutup."
+  "Hotfix tombol Tambah Warga, Catat Bayar, dan Catat Kas: pill FAB tidak lagi melar selebar layar setelah diklik dan kembali, tetap ramping di pojok kanan bawah.",
+  "Pill bulan kini seragam ukuran dan posisinya di menu Data KK & Iuran dan Kas RT, selalu di pojok kanan atas sejajar judul."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";
@@ -9041,18 +9042,16 @@ function renderKKList() {
   const header = `
     <div class="space-y-2">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <h2 class="text-[20px] font-bold text-slate-800 leading-tight whitespace-nowrap">${escHtml(tr("kk_title"))}</h2>
-          <span id="kkCountLabel" class="wk-count-pill wk-num shrink-0">${list.length} KK</span>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <p class="text-[11px] text-slate-500 wk-num min-w-0">${hijauCnt} ${escHtml(tr("kpi_paid_word"))} dari ${wajibBayarCnt} KK wajib bayar (${compliancePct}%)</p>
+        <h2 class="text-[20px] font-bold text-slate-800 leading-tight whitespace-nowrap min-w-0">${escHtml(tr("kk_title"))}</h2>
         <div class="wk-month-pill m3-tonal-surface">
           <button id="prevMonthBtn" type="button" aria-label="Bulan Sebelumnya" class="wk-month-pill-btn">&lsaquo;</button>
           <span class="wk-month-pill-label">${IC.calendar("text-[#1d4ed8]")} <span>${MONTHS[state.periodMonth - 1]} ${state.periodYear}</span></span>
           <button id="nextMonthBtn" type="button" aria-label="Bulan Berikutnya" class="wk-month-pill-btn">&rsaquo;</button>
         </div>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-[11px] text-slate-500 wk-num min-w-0">${hijauCnt} ${escHtml(tr("kpi_paid_word"))} dari ${wajibBayarCnt} KK wajib bayar (${compliancePct}%)</p>
+        <span id="kkCountLabel" class="wk-count-pill wk-num shrink-0">${list.length} KK</span>
       </div>
     </div>
   `;
@@ -9299,18 +9298,18 @@ function renderCashRT() {
   const chartColors = pal.chartColors || CAT_COLORS;
 
   const header = `
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="min-w-0">
-        <h2 class="text-[20px] font-bold text-slate-800 leading-tight">${escHtml(tr("cash_title"))}</h2>
-        <p class="text-[11px] text-slate-500 truncate">${escHtml(tr("cash_sub"))}</p>
-      </div>
-      <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
-        ${s.pendingCount > 0 ? `<button data-open-notif="1" type="button" class="px-2.5 h-9 rounded-full wk-pending-pill text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap">${s.pendingCount} ${escHtml(tr("status_pending"))}</button>` : ''}
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-[20px] font-bold text-slate-800 leading-tight min-w-0">${escHtml(tr("cash_title"))}</h2>
         <div class="wk-month-pill m3-tonal-surface">
           <button id="prevMonthBtn" type="button" aria-label="Bulan Sebelumnya" class="wk-month-pill-btn">&lsaquo;</button>
           <span class="wk-month-pill-label">${IC.calendar("text-[#1d4ed8]")} <span>${MONTHS[state.periodMonth - 1]} ${state.periodYear}</span></span>
           <button id="nextMonthBtn" type="button" aria-label="Bulan Berikutnya" class="wk-month-pill-btn">&rsaquo;</button>
         </div>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-[11px] text-slate-500 truncate min-w-0">${escHtml(tr("cash_sub"))}</p>
+        ${s.pendingCount > 0 ? `<button data-open-notif="1" type="button" class="px-2.5 h-9 rounded-full wk-pending-pill text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0">${s.pendingCount} ${escHtml(tr("status_pending"))}</button>` : ''}
       </div>
     </div>
   `;
@@ -21625,6 +21624,8 @@ document.addEventListener("pointerdown", () => {
       if (!host || host.disabled) return;
       var rect = host.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
+      const pos = window.getComputedStyle(host).position;
+      if (pos === 'static') host.style.position = 'relative';
       host.classList.add('wk-ripple-host');
       var size = Math.max(rect.width, rect.height) * 2;
       var span = document.createElement('span');

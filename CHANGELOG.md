@@ -9,6 +9,13 @@
 > Navigasinya cepat: klik tiap kartu rilis di bawah untuk membuka atau menutup detail perubahan. Daftar tautan terkait: [README.md](README.md) • [VERSIONING.md](VERSIONING.md) • [docs/project/CHANGELOG.md](docs/project/CHANGELOG.md).
 
 <details open>
+  <summary><strong>v2.2.3 (VC 74) — Hotfix FAB Pill & Pill Bulan Seragam</strong></summary>
+
+  - **Hotfix FAB Pill:** Ripple tidak lagi menimpa posisi fixed/absolute tombol Tambah Warga, Catat Bayar, dan Catat Kas (juga tombol melayang NawakAI), sehingga pill tidak melar full-width setelah diklik dan kembali; tetap ramping di pojok kanan bawah.
+  - **Pill Bulan Seragam:** Ukuran pill bulan dikunci 178×36px dan posisinya diseragamkan di baris pertama pojok kanan atas sejajar judul pada menu Data KK & Iuran dan Kas RT, dengan subtitle serta badge di baris kedua.
+</details>
+
+<details>
   <summary><strong>v2.2.2 (VC 73) — Splash Screen v3 & Audit-Fix UI</strong></summary>
 
   - **Splash Screen v3:** Logo full-body melayang tanpa kotak dan orbit, tokoh tengah muncul lebih dulu, tokoh kiri-kanan menyusul, tangan pengayom menyapu menjadi siluet Vector Dome, lalu enam pill fitur meluncur bergantian dengan loader empat titik; animasi 60fps GPU-only mengikuti palet dan mode Gelap/Terang.
