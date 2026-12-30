@@ -4083,12 +4083,12 @@ function saveProfileExtra(uid, obj) {
   try { localStorage.setItem(tKey("profile_extra_" + uid), JSON.stringify(obj)); } catch (_) {}
 }
 
-const APP_VERSION = "v2.2.0";
-const APP_VERSION_CODE = 71;
+const APP_VERSION = "v2.2.1";
+const APP_VERSION_CODE = 72;
 const APP_RELEASE_NOTES = [
-  "Navbar bawah kini dinamis: menu aktif melebar menampilkan ikon dan label, menu lain tampil ikon saja, berpindah dengan animasi halus.",
-  "Pill, header, dan tombol Tambah Warga lebih ramping dan proporsional, dengan ikon profil berbentuk bulat.",
-  "Teks sapaan dan label Superuser di Beranda dihapus agar tampilan lebih bersih."
+  "Pill menu aktif navbar dinamis kini ramping selebar isi ikon dan label saja, rata kiri, tidak lagi kelebaran.",
+  "Good shadow tinted aksen palet kini diterapkan menyeluruh ke kartu, pill, FAB, header, navbar, sheet, dan modal.",
+  "Fading header dibuat transparan dan sempit agar efeknya halus dan tidak terlihat kelebaran."
 ];
 const APP_BUILD_EPOCH = 1796266000000;
 const APP_APPLICATION_ID = "com.wargakita.fsw";
